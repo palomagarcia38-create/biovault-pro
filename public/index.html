@@ -546,6 +546,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
 .source-notice{font-size:11px;line-height:1.6;color:#e6c99a;border:1px solid #705629;border-radius:12px;padding:10px;margin:10px 0;background:#241e14;}.training-summary{font-size:13px;line-height:1.8;color:#b7d5df;}#repNotes{white-space:pre-wrap;overflow-wrap:anywhere;}.training-summary strong{color:#75efdb;}.training-summary p{margin:12px 0;}
 @media(max-width:440px){#homeSummary{padding:14px;}#homeSummary #homePersonName{font-size:21px;}.home-actions button{font-size:11px;}.home-measures .home-current strong{font-size:25px;}}
 
+.metric-chart-selection {margin-top:10px;min-height:22px;font-size:12px;line-height:1.5;color:#b9e9e9;}
 </style>
   <link rel="stylesheet" href="training.css">
 </head>
@@ -797,7 +798,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
       <div id="subView-chart" class="hidden relative">
         <div class="chart-controls"><label>Indicador<select id="chartMetricSelect" onchange="renderEvolutionChart()"><option value="all">Todos os indicadores</option><option value="weight">Peso corporal</option><option value="fat">Gordura corporal</option><option value="muscle">Músculo esquelético</option><option value="visceral">Gordura visceral</option><option value="bmi">IMC</option><option value="rm">Metabolismo em repouso</option><option value="bodyAge">Idade corporal</option><option value="whr">Cintura / quadril</option><option value="waist">Cintura</option><option value="hip">Quadril</option></select></label><label>Período<select id="chartPeriodSelect" onchange="renderEvolutionChart()"><option value="0">Todo o histórico</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">3 meses (90 dias)</option><option value="180">6 meses (180 dias)</option><option value="365">12 meses (365 dias)</option></select></label></div>
         <p id="chartPeriodNote"></p><p id="chartStatus" class="text-xs text-slate-400"></p>
-        <div id="combinedChartSection"><h3 class="combined-chart-heading">Resumo combinado • peso, gordura e músculo</h3><div class="combined-chart"><canvas id="bioChart"></canvas></div></div>
+        <div id="combinedChartSection"><h3 class="combined-chart-heading">Resumo combinado • peso, gordura e músculo</h3><div class="combined-chart"><canvas id="bioChart"></canvas></div><p id="combinedChartSelection" class="metric-chart-selection" aria-live="polite">Toque nos pontos para consultar data e valores sem cobrir o gráfico.</p></div>
         <div id="metricChartGrid"></div>
       </div>
 
@@ -1590,7 +1591,7 @@ function metricChartOptions(definition,values,goal) {
   return {
     responsive:true,maintainAspectRatio:false,animation:false,
     interaction:{mode:'nearest',axis:'x',intersect:false},layout:{padding:{top:12,right:8,bottom:4}},
-    plugins:{legend:{display:false},bioshapeGoal:{value:goal},tooltip:{backgroundColor:'#0b2639',titleColor:'#f0f9ff',bodyColor:'#d9edf8',borderColor:'#356079',borderWidth:1,padding:12,cornerRadius:10,titleFont:{size:13},bodyFont:{size:12}}},
+    plugins:{legend:{display:false},bioshapeGoal:{value:goal},tooltip:{enabled:false}},
     scales:{
       x:{offset:true,border:{display:false},ticks:{color:'#a3bece',maxTicksLimit:4,maxRotation:0,font:{size:12}},grid:{display:false}},
       y:{min:range.min,max:range.max,border:{display:false},title:{display:true,text:definition.unit,color:'#a3bece',align:'end',font:{size:12}},
@@ -1617,14 +1618,18 @@ function renderMetricGallery(list,allReadings) {
     const comparison=Number.isFinite(diff)?`Δ ${diff>0?'+':''}${chartNumber(diff,d.digits??1)} ${d.deltaUnit}`:'Comparação indisponível (dados, unidades ou equipamento)';
     const excluded=list.filter(r=>!comparableMetric(selected,r,d.key)).length;
     const goal=chartGoalValue(d.key,selected),goalText=goal!==null?`Meta ${chartNumber(goal,d.digits??1)} ${d.unit}`:'';
-    return `<section class="metric-chart-card" style="--metric-color:${d.color}" aria-label="Gráfico de ${d.label}"><header><h3>${d.label}</h3><span style="color:${d.color}">${value}</span></header><p class="metric-chart-comparison">${comparison} • Referência ${baseline?dateLabel(baseline.date):'—'} / selecionada ${selected?dateLabel(selected.date):'—'}${excluded?` • ${excluded} registro(s) incompatível(is), preservado(s) no histórico.`:''}</p><div class="metric-chart-canvas"><canvas id="metricChart-${d.key}" role="img" aria-label="Evolução de ${d.label}, em ${d.unit}${goalText?'. '+goalText:''}"></canvas></div><div class="metric-chart-legend"><span><i aria-hidden="true"></i>Pesagens</span>${goalText?`<span class="chart-goal"><i aria-hidden="true"></i>${goalText}</span>`:''}</div><p class="metric-chart-empty" id="metricChartEmpty-${d.key}"></p></section>`;
+    return `<section class="metric-chart-card" style="--metric-color:${d.color}" aria-label="Gráfico de ${d.label}"><header><h3>${d.label}</h3><span style="color:${d.color}">${value}</span></header><p class="metric-chart-comparison">${comparison} • Referência ${baseline?dateLabel(baseline.date):'—'} / selecionada ${selected?dateLabel(selected.date):'—'}${excluded?` • ${excluded} registro(s) incompatível(is), preservado(s) no histórico.`:''}</p><div class="metric-chart-canvas"><canvas id="metricChart-${d.key}" role="img" aria-label="Evolução de ${d.label}, em ${d.unit}${goalText?'. '+goalText:''}"></canvas></div><p class="metric-chart-selection" id="metricChartSelection-${d.key}" aria-live="polite">Toque em um ponto para consultar os valores sem cobrir o gráfico.</p><div class="metric-chart-legend"><span><i aria-hidden="true"></i>Pesagens</span>${goalText?`<span class="chart-goal"><i aria-hidden="true"></i>${goalText}</span>`:''}</div><p class="metric-chart-empty" id="metricChartEmpty-${d.key}"></p></section>`;
   }).join('');
   for(const d of definitions) {
     const values=list.map(r=>{const value=comparableMetric(selected,r,d.key)?d.value(r):NaN;return Number.isFinite(value)?value:null;});
     if(!values.some(v=>v!==null)){$('metricChartEmpty-'+d.key).textContent='Sem valores comparáveis deste indicador nesta janela.';continue;}
     const deviceMetric=['fat','muscle','visceral','bodyAge'].includes(d.key);
     const goal=chartGoalValue(d.key,selected),options=metricChartOptions(d,values,goal);
-    options.plugins.tooltip.callbacks={label:ctx=>`${d.label}: ${chartNumber(ctx.parsed.y,d.digits??1)} ${d.unit} • ${equipmentInfo(list[ctx.dataIndex]).label}`};
+    options.onClick=(_event,elements)=>{
+       const index=elements?.[0]?.index;
+       if(index===undefined||values[index]===null)return;
+       $('metricChartSelection-'+d.key).textContent=`${dateLabel(list[index].date)} · ${d.label}: ${chartNumber(values[index],d.digits??1)} ${d.unit} · ${equipmentInfo(list[index]).label}`;
+     };
     metricCharts.push(new Chart($('metricChart-'+d.key),{type:'line',plugins:[chartGoalLine],data:{labels:list.map(r=>dateLabel(r.date)),datasets:[{label:`${d.label} (${d.unit})`,data:values,borderColor:d.color,backgroundColor:d.color+'12',borderWidth:2.5,fill:'origin',pointBackgroundColor:'#071827',pointBorderColor:d.color,pointBorderWidth:2,pointRadius:list.map(r=>r.id===selectedReadingId?5:3),pointHoverRadius:7,pointHitRadius:18,showLine:!deviceMetric||sourceChartLines(list),spanGaps:false,tension:0}]},options}));
   }
 }
@@ -1986,7 +1991,13 @@ function renderEvolutionChart(list = visibleReadings()) {
   const goalNotes=[weightGoal!==null?`peso ${chartNumber(weightGoal)} kg`:'',fatGoal!==null?`gordura ${chartNumber(fatGoal)}%`:'',muscleGoal!==null?`músculo ${chartNumber(muscleGoal)}%`:''].filter(Boolean);
   if(goalNotes.length)$('chartStatus').textContent+=' Linhas tracejadas: metas de '+goalNotes.join('; ')+'.';
   const lineStyle={tension:0,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,pointHitRadius:16,pointBackgroundColor:'#071827'};
-  chartInst = new Chart($('bioChart'),{type:'line',plugins:[chartGoalLine],data:{labels:list.map(r=>dateLabel(r.date)),datasets:[
+  options.onClick=(_event,elements)=>{
+     const index=elements?.[0]?.index;
+     if(index===undefined)return;
+     const details=[['Peso',weightValues[index],'kg'],['Gordura',fatValues[index],'%'],['Músculo',muscleValues[index],'%']].filter(([,v])=>v!==null).map(([name,v,u])=>name+': '+chartNumber(v,1)+' '+u);
+     $('combinedChartSelection').textContent=dateLabel(list[index].date)+' · '+details.join(' · ');
+   };
+   chartInst = new Chart($('bioChart'),{type:'line',plugins:[chartGoalLine],data:{labels:list.map(r=>dateLabel(r.date)),datasets:[
     {...lineStyle,label:'Peso (kg)',data:weightValues,borderColor:'#00f0ff',yAxisID:'kg'},
     {...lineStyle,label:'Gordura (%)',showLine:sourceChartLines(list),spanGaps:false,data:fatValues,borderColor:'#f59e0b',yAxisID:'percent'},
     {...lineStyle,label:'Músculo esquelético (%)',showLine:sourceChartLines(list),spanGaps:false,data:muscleValues,borderColor:'#10b981',yAxisID:'percent'}
