@@ -857,7 +857,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
   <div id="newWeighingModal" role="dialog" aria-modal="true" aria-labelledby="weighingModalTitle" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 no-print">
     <div class="panel-dark cyber-panel hud-corners rounded-2xl w-full max-w-lg p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 id="weighingModalTitle" class="font-extrabold text-sm text-white">Seu perfil e nova medição</h3>
+        <h3 id="weighingModalTitle" tabindex="-1" class="font-extrabold text-sm text-white">Seu perfil e nova medição</h3>
         <button onclick="closeNewWeighingModal()" aria-label="Fechar medição" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
       </div>
 
@@ -2164,23 +2164,60 @@ function switchSubView(tab) {
   for (const k of ['alerts','chart','goals','history']) { $('subView-'+k).classList.toggle('hidden',k!==tab); $('subBtn-'+k).className=`px-3 py-2 rounded-lg ${k===tab?'bg-sky-500/20 text-sky-300 font-bold':'text-slate-400 font-semibold'}`; $('subBtn-'+k).setAttribute('aria-selected',String(k===tab)); }
   renderEvolutionChart(); updateGoalsBox();
 }
+
+function updateWeighingProfileSummary(autoExpand=false){
+  const name=cleanPersonName($('mPersonName').value),age=$('mAge').value,sex=$('mSex').value;
+  const complete=!!name&&number(age)>=18&&['F','M'].includes(sex);
+  if(autoExpand)$('weighingProfileDetails').open=!complete;
+  $('weighingProfileSummary').textContent=complete?
+    name.split(' ')[0]+' · '+age+' anos · '+(sex==='F'?'Feminino':'Masculino'):
+    'Complete nome, idade e sexo';
+}
+function syncWeighingViewport(){
+  const view=window.visualViewport,modal=$('newWeighingModal');
+  const height=Math.round(view?.height||window.innerHeight),top=Math.round(view?.offsetTop||0);
+  modal.style.setProperty('--weighing-viewport-height',Math.max(200,height)+'px');
+  modal.style.setProperty('--weighing-viewport-top',Math.max(0,top)+'px');
+  if(!modal.classList.contains('hidden'))requestAnimationFrame(scrollWeighingFieldIntoView);
+}
+function scrollWeighingFieldIntoView(){
+  if($('newWeighingModal').classList.contains('hidden'))return;
+  const active=document.activeElement,scroll=$('weighingForm');
+  if(!active||!scroll.contains(active))return;
+  const bounds=scroll.getBoundingClientRect(),field=active.getBoundingClientRect();
+  if(field.bottom>bounds.bottom-20)scroll.scrollTop+=field.bottom-bounds.bottom+28;
+  else if(field.top<bounds.top+14)scroll.scrollTop-=bounds.top+14-field.top;
+}
+function restoreWeighingViewport(){
+  const modal=$('newWeighingModal');
+  modal.style.removeProperty('--weighing-viewport-height');
+  modal.style.removeProperty('--weighing-viewport-top');
+}
+
 function autoCalcModalBmi() { const bmi=calcBmiValue($('mWeight').value,$('mHeight').value); $('mBmi').value=Number.isFinite(bmi)?bmi.toFixed(1):''; $('mBmiBadge').textContent=Number.isFinite(bmi)?classifyBmi(bmi,number($('mAge').value)).label:'—'; }
 function openNewWeighingModal() {
   closeMetricDetail();if(saving)return;editingReadingId=null;
   $('weighingForm').reset();const prefs=readJSON(PREFS_KEY,{})||{};
   $('weighingModalTitle').textContent='Seu perfil e nova medição';$('btnSaveWeighing').textContent='Salvar medição';
   $('mDate').value=localDate();$('mPersonName').value=cleanPersonName(prefs.name||currentUser?.displayName||$('profileNameInput').value);
-  $('mPersonName').readOnly=!!currentUser;
-  $('mPersonName').closest('label').hidden=!!currentUser;
+  $('mPersonName').readOnly=!!currentUser&&!!$('mPersonName').value;
+  $('mPersonName').closest('label').hidden=!!currentUser&&!!$('mPersonName').value;
   $('mAge').value=prefs.age??currentReading?.age??'';$('mSex').value=prefs.sex||currentReading?.sex||'';
   $('mHeight').value=prefs.height??currentReading?.height??'';
+  $('weighingExtraDetails').open=false;updateWeighingProfileSummary(true);
   $('saveStatus').textContent='';updateMeasurementSourceForm();autoCalcModalBmi();$('newWeighingModal').classList.remove('hidden');
-  ($('mPersonName').value?$('mWeight'):$('mPersonName')).focus();
+  syncWeighingViewport();$('weighingModalTitle').focus({preventScroll:true});
 }
-function closeNewWeighingModal() { if (!saving) {$('newWeighingModal').classList.add('hidden');editingReadingId=null;} }
+function closeNewWeighingModal() { if (!saving) {$('newWeighingModal').classList.add('hidden');editingReadingId=null;restoreWeighingViewport();} }
 function pickProto(p) { if (!['Em jejum','Hidratado','Pós-treino','Final do dia'].includes(p)) return; selectedProto=p; document.querySelectorAll('.proto-opt').forEach(b=>{const active=b.textContent.includes(p);b.className=`proto-opt px-2.5 py-1.5 rounded-lg border font-bold ${active?'border-sky-500 bg-sky-500/15 text-sky-300':'border-slate-700 text-slate-400'}`;b.setAttribute('aria-pressed',String(active));}); }
 async function saveWeighing(event) {
-  event.preventDefault();if(saving||!$('weighingForm').reportValidity())return;
+  event.preventDefault();if(saving)return;
+  if(!$('weighingForm').checkValidity()){
+    const invalid=$('weighingForm').querySelector(':invalid');
+    const section=invalid?.closest('details');if(section)section.open=true;
+    requestAnimationFrame(()=>{invalid?.focus();$('weighingForm').reportValidity();scrollWeighingFieldIntoView();});
+    return;
+  }
   const personName=cleanPersonName($('mPersonName').value);if(!personName){$('saveStatus').textContent='Como você se chama? Informe seu nome para identificar a medição.';return;}
   const old=editingReadingId?readings.find(r=>r.id===editingReadingId&&!r._deleted):null;
   if(editingReadingId&&(!old||inFlight.has(old.id))){$('saveStatus').textContent='Aguarde a sincronização ou reabra a medição antes de editar.';return;}
@@ -2198,7 +2235,7 @@ async function saveWeighing(event) {
   try{
     if(!persist()){readings=before;$('saveStatus').textContent='A medição não foi salva. Os campos foram mantidos para você tentar novamente.';return;}
     profilePersonId=item.personId;$('profileNameInput').value=personName;$('heightCmInput').value=item.height;$('realAgeInput').value=item.age;$('sexSelect').value=item.sex;saveProfilePrefs();
-    selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');
+    selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');restoreWeighingViewport();
     anchorGoalBaseline(item);
     if(!old&&!goalConfigured()&&!readJSON(GOALS_KEY,{}).dismissed)openGoalPlan();
     notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':'Medição salva para '+personName+'. Acompanhe a sincronização no topo.');void flushPending();
@@ -2337,7 +2374,8 @@ function editReading(id){
   for(const [key,id]of Object.entries(fields))$(id).value=record[key]??(key==='height'?p.height:'');
   if(record.rmMethod==='harris-benedict-1984')$('mRm').value='';
   $('saveStatus').textContent='O registro mantém o mesmo identificador. A versão anterior fica no backup.';
-  autoCalcModalBmi();$('mWeight').focus();
+  updateWeighingProfileSummary(true);$('weighingExtraDetails').open=true;
+  autoCalcModalBmi();$('weighingModalTitle').focus({preventScroll:true});
 }
 // Names stay on this device until authenticated, per-account storage is in place.
 function cloudMeasurementPayload(record){
@@ -2523,6 +2561,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){void conn
 $('goalPlanModal').addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();deferGoalPlan();}if(event.key==='Tab'){const items=[...$('goalPlanModal').querySelectorAll('input,select,button')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('trainingModal').addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();window.BioshapeTraining?.back();}if(event.key==='Tab'){const nodes=[...$('trainingModal').querySelectorAll('button,input,select,textarea,a')].filter(el=>!el.disabled&&el.getClientRects().length>0),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('backupFileInput').addEventListener('change',event=>void previewBackupFile(event.target.files[0]));
+window.visualViewport?.addEventListener('resize',syncWeighingViewport);
+window.visualViewport?.addEventListener('scroll',syncWeighingViewport);
+window.addEventListener('resize',syncWeighingViewport);
+$('weighingForm').addEventListener('focusin',()=>requestAnimationFrame(scrollWeighingFieldIntoView));
+for(const id of ['mAge','mSex','mPersonName'])$(id).addEventListener('change',()=>updateWeighingProfileSummary(false));
 initializeBottomNavigation();
 initializeHoloControls();
 loadProfilePrefs();
