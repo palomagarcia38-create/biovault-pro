@@ -547,6 +547,34 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
 @media(max-width:440px){#homeSummary{padding:14px;}#homeSummary #homePersonName{font-size:21px;}.home-actions button{font-size:11px;}.home-measures .home-current strong{font-size:25px;}}
 
 .metric-chart-selection {margin-top:10px;min-height:22px;font-size:12px;line-height:1.5;color:#b9e9e9;}
+
+/* v5.3.2 — entrada de pesagens, painéis opcionais e teclado móvel */
+#newWeighingModal{z-index:150;inset:auto 0 auto 0;top:var(--weighing-viewport-top,0px);height:var(--weighing-viewport-height,100dvh);max-height:none;align-items:center;justify-content:center;padding:8px 12px 10px;overflow:hidden;box-sizing:border-box;}
+#newWeighingModal>div{display:flex;flex-direction:column;height:min(100%,750px);max-height:100%;min-height:0;overflow:hidden;padding:14px;gap:10px;}
+#newWeighingModal>div>div:first-child{flex:none;align-items:center;margin:0;}
+#newWeighingModal #weighingModalTitle{font-size:17px;line-height:1.4;}
+#weighingForm{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 18px;scroll-padding:18px 0 100px;}
+#weighingForm input,#weighingForm select,#weighingForm textarea{font-size:16px;min-height:48px;box-sizing:border-box;border-radius:11px;padding:11px 12px;}
+#weighingForm input:focus,#weighingForm select:focus,#weighingForm textarea:focus{outline:2px solid #67e8f9;outline-offset:1px;border-color:#67e8f9;}
+#weighingForm .person-field{min-width:0;font-size:12px;gap:5px;}
+#weighingForm .person-field input,#weighingForm .person-field select,#weighingForm .person-field textarea{margin-top:0;width:100%;background:#061625;border:1px solid #31566c;color:#edfaff;}
+.weighing-details{border:1px solid #284a5d;background:#071b2a;border-radius:13px;overflow:visible;margin:12px 0;}
+.weighing-details>summary{cursor:pointer;list-style:none;min-height:55px;padding:15px;color:#c4ecf4;font-size:14px;font-weight:750;display:flex;flex-direction:column;justify-content:center;gap:5px;}
+.weighing-details>summary::-webkit-details-marker{display:none;}
+.weighing-details>summary small{display:block;font-size:11px;font-weight:400;color:#95b7c6;}
+.weighing-details[open]>summary{border-bottom:1px solid #25495d;}
+.weighing-details .measurement-section{border:0;border-radius:0;padding:12px;}
+.weighing-extras-content{padding:12px;display:grid;gap:12px;}
+.weighing-primary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.weighing-primary-grid>label:first-child{grid-column:1/-1;}
+#weighingForm #mWeight{font-size:21px;font-weight:800;border-color:#52d7e4;}
+#weighingForm #mBmi{font-size:18px;min-height:0;padding:4px;width:70px;}
+#weighingForm .weighing-save-area{position:sticky;bottom:-18px;z-index:3;background:linear-gradient(180deg,#071521ef,#071521);border-top:1px solid #285266;padding:12px 0 4px;}
+#weighingForm #btnSaveWeighing{min-height:52px;font-size:15px;font-weight:800;}
+#weighingForm #saveStatus{font-size:12px;line-height:1.5;}
+@media(max-width:390px){#newWeighingModal{padding-left:7px;padding-right:7px;}#newWeighingModal>div{padding:12px;} .weighing-primary-grid{gap:9px;}}
+@media(min-width:700px){#newWeighingModal>div{height:min(92%,750px);}}
+
 </style>
   <link rel="stylesheet" href="training.css">
 </head>
@@ -840,37 +868,37 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
         <button type="button" onclick="pickProto('Final do dia')" class="proto-opt px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-400 font-bold">🌙 Final do dia</button>
       </div>
 
-      <form id="weighingForm" onsubmit="saveWeighing(event)" class="space-y-3 text-xs">
-<fieldset class="measurement-section"><legend>1. Quem está se acompanhando?</legend>
+      <form id="weighingForm" onsubmit="saveWeighing(event)" novalidate class="space-y-3 text-xs">
+<details id="weighingProfileDetails" class="weighing-details" open><summary>Meu perfil <small id="weighingProfileSummary">Nome, idade e sexo</small></summary><fieldset class="measurement-section"><legend>Perfil</legend>
 <label class="person-field">Seu nome<input id="mPersonName" type="text" maxlength="80" autocomplete="name" placeholder="Ex.: Paloma" required /></label>
 <div class="person-form-grid"><label class="person-field">Idade (anos)<input id="mAge" type="number" min="18" max="120" step="1" required oninput="autoCalcModalBmi()" /></label>
 <label class="person-field">Sexo de referência<select id="mSex" required><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select></label></div>
 <p class="form-hint">Seu perfil fica vinculado à conta ou a este aparelho no modo local. Idade e sexo são usados somente nas referências aplicáveis ao registro.</p>
-</fieldset><fieldset class="measurement-section"><legend>2. Sua nova medição</legend>
+</fieldset></details><fieldset class="measurement-section"><legend>Pesagem</legend>
 <p class="form-hint">Transcreva os resultados da sua balança ou laudo. Além de peso e altura, preencha apenas o que estiver disponível; confirme as unidades.
-</p><div class="source-fields"><select id="mEquipmentProfile" hidden inert aria-hidden="true" tabindex="-1"><option value="unspecified">Não informado</option><option value="omron">Legado</option><option value="other">Origem informada</option></select><label class="person-field" id="mEquipmentNameField">Origem do resultado (opcional)<input id="mEquipment" type="text" maxlength="120" placeholder="Balança, exame ou laboratório — preenchimento opcional" /></label></div><p id="measurementReferenceNote" class="form-hint">Usamos as mesmas faixas de acompanhamento do app, conforme sexo, idade e unidade, mesmo sem informar a origem. Não são diagnóstico.</p>
-        <div class="grid grid-cols-3 gap-2">
+</p><div class="weighing-primary-grid">
           <label class="block text-[11px] text-slate-400">Data<input type="date" id="mDate" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-slate-700 text-white" /></label>
-          <label class="block text-[11px] text-slate-400">Peso (kg) *<input type="number" step=".1" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" /></label>
-          <label class="block text-[11px] text-sky-400">Altura (cm) *<input type="number" step=".1" min="100" max="220" id="mHeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" /></label>
+          <label class="block text-[11px] text-slate-400">Peso (kg) *<input type="number" step=".1" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
+          <label class="block text-[11px] text-sky-400">Altura (cm) *<input type="number" step=".1" min="100" max="220" id="mHeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
         </div>
         <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] text-sky-300">IMC calculado automaticamente:</span>
           <div class="flex items-center gap-2"><input type="number" id="mBmi" readonly aria-label="IMC calculado" class="w-16 bg-transparent text-right font-extrabold mono text-white" /><span id="mBmiBadge" class="text-[10px] px-2 py-1 rounded-md">--</span></div>
         </div>
-        <div class="person-form-grid source-fields"><label class="person-field">Tipo de músculo<select id="mMuscleKind" onchange="updateMeasurementSourceForm()"><option value="skeletal">Músculo esquelético</option><option value="total">Massa muscular total</option></select></label><label class="person-field">Unidade do músculo<select id="mMuscleUnit" onchange="updateMeasurementSourceForm()"><option value="percent">% do peso corporal</option><option value="kg">kg</option></select></label><label class="person-field">Unidade visceral<select id="mVisceralUnit" onchange="updateMeasurementSourceForm()"><option value="index">Índice / nível do equipamento</option><option value="cm2">Área estimada · cm²</option></select></label></div>
+        <details id="weighingExtraDetails" class="weighing-details"><summary>Outros resultados <small>Gordura, músculo, metabolismo e medidas (opcional)</small></summary><div class="weighing-extras-content"><div class="person-form-grid source-fields"><label class="person-field">Tipo de músculo<select id="mMuscleKind" onchange="updateMeasurementSourceForm()"><option value="skeletal">Músculo esquelético</option><option value="total">Massa muscular total</option></select></label><label class="person-field">Unidade do músculo<select id="mMuscleUnit" onchange="updateMeasurementSourceForm()"><option value="percent">% do peso corporal</option><option value="kg">kg</option></select></label><label class="person-field">Unidade visceral<select id="mVisceralUnit" onchange="updateMeasurementSourceForm()"><option value="index">Índice / nível do equipamento</option><option value="cm2">Área estimada · cm²</option></select></label></div>
         <p class="form-hint">Copie somente o percentual do peso corporal; “% do ideal” e massa magra não equivalem a músculo. Resultados adicionais podem ser preservados nas observações.</p>
-        <div class="grid grid-cols-2 gap-2.5"><label class="block text-[11px] text-slate-400">Gordura Corporal (%)<input type="number" step=".1" min="1" max="100" id="mFat" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
-<label class="block text-[11px] text-slate-400"><span id="mMuscleLabel">Músculo</span><input type="number" step=".1" min="0.1" max="500" id="mMuscle" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
-<label class="block text-[11px] text-slate-400"><span id="mVisceralLabel">Gordura visceral</span><input type="number" step="0.1" min="0.1" max="1000" id="mVisc" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
+        <div class="grid grid-cols-2 gap-2.5"><label class="block text-[11px] text-slate-400">Gordura Corporal (%)<input type="number" step=".1" min="1" max="100" id="mFat" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400"><span id="mMuscleLabel">Músculo</span><input type="number" step=".1" min="0.1" max="500" id="mMuscle" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400"><span id="mVisceralLabel">Gordura visceral</span><input type="number" step="0.1" min="0.1" max="1000" id="mVisc" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
 <label class="block text-[11px] text-slate-400">Idade Corporal (anos)<input type="number" step="1" min="1" max="120" id="mBodyAge" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
-<label class="block text-[11px] text-slate-400">Metabolismo em repouso (kcal, opcional)<input type="number" step="1" min="1" max="10000" id="mRm" placeholder="Do laudo ou cálculo automático" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
-<label class="block text-[11px] text-slate-400">Cintura (cm)<input type="number" step=".1" min="1" max="300" id="mWaist" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
-<label class="block text-[11px] text-slate-400">Quadril (cm)<input type="number" step=".1" min="1" max="300" id="mHip" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label></div>
+<label class="block text-[11px] text-slate-400">Metabolismo em repouso (kcal, opcional)<input type="number" step="1" min="1" max="10000" id="mRm" placeholder="Do laudo ou cálculo automático" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400">Cintura (cm)<input type="number" step=".1" min="1" max="300" id="mWaist" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400">Quadril (cm)<input type="number" step=".1" min="1" max="300" id="mHip" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label></div>
         <p class="text-[10px] text-slate-400">Se o metabolismo ficar vazio, uma estimativa por equação será identificada como calculada no aplicativo e no relatório.</p>
-        </fieldset>
-        <label class="person-field">Observações / outros resultados do exame (opcional)<textarea id="mNotes" maxlength="2000" rows="3" placeholder="Copie o indicador, valor, unidade e referência do laudo. Não há classificação automática deste texto."></textarea></label><p id="saveStatus" class="text-xs text-amber-300" role="status" aria-live="polite"></p>
-        <button type="submit" id="btnSaveWeighing" class="w-full py-3 rounded-xl neon-btn text-slate-950 hud-font font-extrabold text-xs">Salvar pesagem</button>
+        <div class="source-fields"><select id="mEquipmentProfile" hidden inert aria-hidden="true" tabindex="-1"><option value="unspecified">Não informado</option><option value="omron">Legado</option><option value="other">Origem informada</option></select><label class="person-field" id="mEquipmentNameField">Origem do resultado (opcional)<input id="mEquipment" type="text" maxlength="120" placeholder="Balança, exame ou laboratório — preenchimento opcional" /></label></div><p id="measurementReferenceNote" class="form-hint">Usamos as mesmas faixas de acompanhamento do app, conforme sexo, idade e unidade, mesmo sem informar a origem. Não são diagnóstico.</p>
+        <label class="person-field">Observações / outros resultados do exame (opcional)<textarea id="mNotes" maxlength="2000" rows="3" placeholder="Copie o indicador, valor, unidade e referência do laudo. Não há classificação automática deste texto."></textarea></label></div></details></fieldset>
+        <div class="weighing-save-area"><p id="saveStatus" class="text-xs text-amber-300" role="status" aria-live="polite"></p>
+        <button type="submit" id="btnSaveWeighing" class="w-full py-3 rounded-xl neon-btn text-slate-950 hud-font font-extrabold text-xs">Salvar pesagem</button></div>
       </form>
     </div>
   </div>
