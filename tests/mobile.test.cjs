@@ -11,14 +11,14 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  await page.goto('http://127.0.0.1:35669/');await page.getByRole('heading',{name:'Seu corpo. Sua evolução.'}).waitFor();
  assert(await page.locator('#appRoot').evaluate(e=>e.inert));assert(await page.getByRole('button',{name:'Entrar na minha conta',exact:true}).isVisible());
  await page.screenshot({path:'build/login-mobile.png'});
- await page.getByRole('button',{name:'Criar conta',exact:true}).click();assert(await page.getByLabel('Como você se chama?',{exact:true}).isVisible());
+ await page.getByRole('tab',{name:'Criar conta',exact:true}).click();assert(await page.getByLabel('Como você se chama?',{exact:true}).isVisible());
  await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();
  assert(!(await page.locator('#appRoot').evaluate(e=>e.inert)));
  assert.equal(await page.locator('#homeWeight').textContent(),'Sem pesagem');
  assert.equal(await page.locator('#homeHeight').textContent(),'Não informada');
  await page.locator('#homeAddWeighing').click();
  for(const[id,value]of Object.entries({mPersonName:'Pessoa de teste',mAge:'28',mHeight:'165',mWeight:'65'}))await page.locator('#'+id).fill(value);
- await page.locator('#mSex').selectOption('F');await page.locator('#btnSaveWeighing').click();await page.locator('#newWeighingModal.hidden').waitFor();
+ await page.locator('#mSex').selectOption('F');await page.locator('#btnSaveWeighing').click();await page.locator('#newWeighingModal').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Definir mais tarde',exact:true}).click();
  assert.equal(await page.locator('#personContextName').textContent(),'Oi, Pessoa!');
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('biovault_local_readings')));assert.equal(saved.length,1);assert.equal(saved[0].weight,65);assert.equal(saved[0].equipment,null);
@@ -26,7 +26,7 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  assert.equal(await page.locator('#bottomNav').evaluate(e=>getComputedStyle(e).position),'fixed');
  assert.deepEqual(await page.locator('#bottomNav button span').allTextContents(),['Inicial','Comparações gráficas','Treino','Configuração']);
  for(const width of [360,393,768]){await page.setViewportSize({width,height:852});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`build/dashboard-${width}.png`,fullPage:true});}
- await page.locator('#bottomNav [data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Seu treino começa aqui/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
+ await page.locator('#bottomNav [data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Cadastre sua ficha/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
  await page.locator('#bottomNav [data-app-nav="chart"]').click();await page.locator('#quickPanelBody #subView-chart').waitFor();await page.keyboard.press('Escape');
  await page.reload();await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();assert.equal(await page.locator('#personContextName').textContent(),'Oi, Pessoa!');
  await page.getByRole('button',{name:'Entrar',exact:true}).click();assert(await page.locator('#appRoot').evaluate(e=>e.inert));
