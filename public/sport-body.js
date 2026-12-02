@@ -105,17 +105,20 @@
             const trim=(shorts && (y>.588 || y<.380)) || (jersey && (y<.672 || y>neckline-.003));
             const hairline=.948+.014*Math.min(1,z/.070)-.010*Math.min(1,x/.050);
             const hair=y>hairline || (y>.897 && z<.008+(y-.90)*.60);
-            const colors=hair?hairTone:trim?goldTone:(shorts||jersey)?fabric:skin;
+            // Right-hand view is an anatomical-style illustration, not a regional tissue measurement.
+            const tissue=limb>.5||y<.49?[175,103,88]:y>.55&&y<.73?[215,164,76]:[168,98,82];
+            const colors=ghost?(hair?[124,121,115]:y>.885?[183,174,160]:tissue):hair?hairTone:trim?goldTone:(shorts||jersey)?fabric:skin;
             for(let h=0;h<3;h++)pixels.data[n+h]=colors[h]*light;
             pixels.data[n+3]=ghost?226:255;
           }
         }
       }
     }
-    const span=Math.max(.17,...positions.filter((_,i)=>i%3===0).map(Math.abs));
-    const scale=Math.min(height*.935,width*.31/span);
-    view(profile?-.12:2.68,width*.77,scale*.82,(height-scale*.82)*.70,true);
-    view(profile?1.42:-.10,width*.37,scale,(height-scale)*.55,false);
+    let span=.17;for(let i=0;i<positions.length;i+=3)span=Math.max(span,Math.abs(positions[i]));
+    const scale=Math.min(height*.95,width*.235/span);
+    const top=(height-scale)*.55;
+    view(profile?1.42:-.04,width*.75,scale,top,true);
+    view(profile?1.42:-.04,width*.25,scale,top,false);
     ctx.putImageData(pixels,0,0);
   }
   window.SportBody={
