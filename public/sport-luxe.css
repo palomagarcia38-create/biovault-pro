@@ -1,0 +1,90 @@
+:root{--sport-bg:#100f0e;--sport-panel:#1c1a17;--sport-gold:#f1c467;--sport-text:#f6f1e7;--sport-muted:#b7ad9a;--sport-line:#433d30}
+@media screen{
+body.pb-20,#appRoot,#appHeader{background:var(--sport-bg)!important;color:var(--sport-text)}
+body::before,body::after{display:none!important}
+#appHeader{padding:0 14px;backdrop-filter:none}
+#appHeader>div{max-width:680px;padding:12px 0 0;background:none!important;box-shadow:none}
+#appHeader .brand-row{min-height:43px;justify-content:flex-start;border-bottom:1px solid var(--sport-line);padding-bottom:8px}
+#appHeader .brand-icon{display:grid;place-items:center;width:31px;height:31px;background:linear-gradient(145deg,#ffe1a0,#ba8838);border-radius:10px;color:#241d11;box-shadow:none;font-size:16px}
+#appHeader .brand-copy{text-align:left}
+#appHeader .brand-copy h1{font:italic 750 23px/1.1 system-ui;color:#fff9e9;letter-spacing:-1.2px;text-shadow:none}
+#appHeader .model-label{font:600 8px/1.5 system-ui;letter-spacing:.14em;color:#b4a895;margin:1px 0 0}
+#appHeader .brand-refresh{position:absolute;right:0;top:0;bottom:auto;font:600 11px system-ui;min-height:36px;padding:6px 10px;background:#211e18;color:#ead5aa;border:1px solid var(--sport-line);border-radius:12px}
+#syncPill{display:none}
+#appHeader #homeSummary{border:0;background:none;padding:0;margin:12px 0 6px}
+.sport-greeting{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#homeSummary #personContext{margin:0;gap:0}
+#homeSummary #personContextName{color:#fbf5e9;font:720 clamp(21px,5vw,29px)/1.14 system-ui;letter-spacing:-.055em}
+#homeSummary #personContextMeta{font:400 11px/1.5 system-ui;color:var(--sport-muted);margin-top:2px}
+#homeWeightDate{color:#c4b9a4;font:500 10px/1.25 system-ui;padding:6px 8px;border-radius:8px;border:1px solid #393328;max-width:124px;text-align:center}
+.sport-stage{position:relative;isolation:isolate;display:grid;align-items:center;grid-template-columns:24% 52% 24%;height:clamp(198px,27dvh,276px);margin-top:8px;background:radial-gradient(ellipse at 55% 82%,#4b3c24 0,transparent 55%),linear-gradient(145deg,#131211,#1a1814);border:1px solid #40392c;border-radius:17px;overflow:hidden;padding:5px 7px 18px;box-sizing:border-box}
+.sport-stage-menu{display:grid;gap:5px;z-index:2}
+.sport-stage-menu button{display:flex;align-items:center;gap:5px;text-align:left;min-height:32px;font:600 10px system-ui;border:1px solid #494232;border-radius:7px;padding:5px;background:#1d1b17;color:#e5dfd2}
+.sport-stage-menu i{width:12px;color:#cfb577;text-align:center}
+.sport-stage-menu #sportView{color:#241b0b;background:linear-gradient(120deg,#ffe8ae,#d6a84f);border-color:#e7c481}
+#sportView i{color:inherit}
+.sport-model{position:relative;align-self:stretch;min-width:0}
+#sportCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2}
+#sportBodyEmpty{position:absolute;top:50%;left:6px;right:6px;color:var(--sport-muted);text-align:center;font-size:11px}
+.sport-orbit{position:absolute;bottom:1%;left:12%;right:7%;height:8%;border:1px solid #b78b497d;border-radius:50%;background:radial-gradient(ellipse,#f1b75a38,transparent 70%);box-shadow:0 0 18px #ebad3729}
+.sport-composition{position:relative;align-self:center;padding:9px 6px;background:#191815e8;border:1px solid #494233;border-radius:10px}
+.sport-composition h3{font:650 10px system-ui;color:#f4e5c7;margin:0 0 7px}
+.sport-composition button{display:block;text-align:left;border-left:2px solid #daa94e;padding-left:5px;margin:6px 0;width:100%}
+.sport-composition button+button{border-color:#aeab8e}
+.sport-composition span,.sport-stats span{display:block;color:#c1b7a4;font:500 10px/1.3 system-ui}
+.sport-composition b{color:#fff2cf;font:700 14px/1.35 system-ui;white-space:nowrap}
+#sportEstimate{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:500 9px/1 system-ui;color:#c3b291}
+.sport-stats{display:grid;grid-template-columns:1.45fr repeat(3,1fr);gap:5px;margin:7px 0}
+.sport-stats button,.sport-chart,.sport-goal{color:var(--sport-text);border:1px solid #443e32;border-radius:12px;background:linear-gradient(140deg,#22201b,#181715)}
+.sport-stats button{padding:9px 3px;min-width:0;text-align:center}
+.sport-stats b,.sport-stats strong{display:block;font:680 17px/1.25 system-ui;letter-spacing:-.045em;margin-top:2px}
+.sport-stats strong{color:#ffe0a1}
+.sport-chart{padding:10px 12px 3px}
+.sport-chart header,.sport-goal button{display:flex;justify-content:space-between;align-items:center}
+.sport-chart h2{font:700 16px/1.2 system-ui;letter-spacing:-.035em}
+.sport-chart header button{color:#ddc389;font:600 11px system-ui;min-height:26px}
+.sport-tabs{display:flex;gap:4px;margin:3px 0 0}
+.sport-tabs button{padding:4px 10px;border-radius:20px;color:#bfb7a7;font:600 10px system-ui;min-height:25px}
+.sport-tabs button[aria-pressed=true]{background:#e6ba64;color:#21180c}
+#sportTrend{min-height:52px;color:#bdb3a2;font-size:12px;padding:4px 0}
+#sportTrend svg{width:100%;display:block;height:75px;overflow:visible}
+#sportTrend text{fill:#b5ad9d;font:9px system-ui}
+.sport-goal{margin-top:7px;padding:5px 12px}
+.sport-goal button{gap:8px;width:100%;min-height:32px;font:600 12px system-ui;text-align:left}
+.sport-goal button i,.sport-goal b{color:#f0c777}
+.sport-goal button span{flex:1}
+.sport-goal progress{width:100%;height:4px;accent-color:var(--sport-gold);margin-bottom:5px}
+#homeSummary .home-actions{display:block;margin-top:8px}
+#homeSummary #homeAddWeighing{width:100%;min-height:43px;border-radius:12px;font:720 15px system-ui;box-shadow:0 4px 16px #b0822528}
+#appHeader #accountBar{padding:4px 0;margin:0;color:#a99f8d}#accountBar button{background:#1c1a15;border:1px solid #484232;color:#dbd1bb}
+#profileDrawer:not([open])>summary{position:static;min-height:29px;font-size:11px;padding:3px 9px;color:#c2b79e}
+#profileDrawer:not([open]){height:auto}
+#profileDrawer[open]{background:#1b1916;border-color:var(--sport-line)}
+.sport-profile-meta{font-size:12px;color:var(--sport-muted);padding:8px}
+#sportAnalysis{max-width:680px;margin:9px auto;color:var(--sport-text)}
+#sportAnalysis>summary{margin:0 14px;padding:13px 0;border-top:1px solid var(--sport-line);cursor:pointer;font-weight:650}
+#sportAnalysis>summary span{float:right;color:var(--sport-muted);font:11px system-ui;margin-top:4px}
+#sportAnalysis #bioMap{background:#141310}
+#sportAnalysisBody{display:none}
+#sportAnalysisBody[data-ready=true]{display:block;position:absolute;width:100%;height:100%;inset:0;object-fit:contain;z-index:2}
+#sportAnalysisBody[data-ready=true]~#measuredHolo,#sportAnalysisBody[data-ready=true]~.live-visceral{visibility:hidden}
+#bottomNav{background:#151410f5!important;border-color:#48402e!important}
+#bottomNav button{color:#b3a991!important}#bottomNav button[aria-current=page],#bottomNav button[aria-current=page] i{color:#f1c669!important;text-shadow:none!important;background:#302a1c}
+#authScreen{background:radial-gradient(ellipse at 40% 15%,#383020,#0f0e0d 70%)}
+.auth-card,.goal-modal-card,#weighingForm .weighing-save-area{background:#1a1917;border-color:#4a4232}
+.auth-primary,.auth-tabs button[aria-selected=true]{background:#e4b866;color:#21190c}
+#appRoot button:active,.sport-stage-menu button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:no-preference){#homeSummary{animation:sportReveal .28s ease-out}.sport-stage-menu button,.sport-tabs button,.home-actions button,#bottomNav button{transition:transform .15s ease,background-color .15s ease}.sport-orbit{animation:sportPulse 4s ease-in-out infinite}@keyframes sportPulse{50%{box-shadow:0 0 20px #ffcb6245}}@keyframes sportReveal{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}}
+}
+@media screen{
+#accountBar #syncPill{position:static;display:inline-block;font:600 9px system-ui;max-width:115px;overflow-wrap:anywhere;color:#c6b88b}
+#accountBar #accountEmail{min-width:0}
+#homeSummary .sport-goal progress{display:block;width:100%;appearance:none;border:0;border-radius:6px;overflow:hidden;background:#39342b}
+#homeSummary .sport-goal progress[hidden]{display:none}
+.sport-goal progress::-webkit-progress-bar{background:#39342b}
+.sport-goal progress::-webkit-progress-value{background:linear-gradient(90deg,#b88a3a,#fedb86)}
+@media(prefers-reduced-motion:no-preference){
+#quickPanelModal:not(.hidden)>div,#trainingModal:not(.hidden)>div,#newWeighingModal:not(.hidden)>div,#metricDetailModal:not(.hidden)>div{animation:sportReveal .20s ease-out}
+}
+}
+@media print{#sportAnalysis>summary{display:none}}
