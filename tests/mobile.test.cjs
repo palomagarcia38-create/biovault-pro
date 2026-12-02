@@ -24,9 +24,9 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('biovault_local_readings')));assert.equal(saved.length,1);assert.equal(saved[0].weight,65);assert.equal(saved[0].equipment,null);
  assert.equal(await page.locator('#homeWeight').textContent(),'65.0 kg');
  assert.equal(await page.locator('#bottomNav').evaluate(e=>getComputedStyle(e).position),'fixed');
- assert.deepEqual(await page.locator('#bottomNav button span').allTextContents(),['Inicial','Comparações gráficas','Treino','Configuração']);
+ assert.deepEqual(await page.locator('#bottomNav button span').allTextContents(),['Início','Evolução','Nova','Corpo','Metas']);
  for(const width of [360,393,768]){await page.setViewportSize({width,height:852});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`build/dashboard-${width}.png`,fullPage:true});}
- await page.locator('#bottomNav [data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Cadastre sua ficha/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
+ await page.locator('[data-app-nav="settings"]').click();await page.locator('[data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Cadastre sua ficha/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
  await page.locator('#bottomNav [data-app-nav="chart"]').click();await page.locator('#quickPanelBody #subView-chart').waitFor();await page.keyboard.press('Escape');
  await page.reload();await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();assert.equal(await page.locator('#personContextName').textContent(),'Oi, Pessoa!');
  await page.getByRole('button',{name:'Entrar',exact:true}).click();assert(await page.locator('#appRoot').evaluate(e=>e.inert));

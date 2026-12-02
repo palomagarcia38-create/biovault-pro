@@ -27,7 +27,7 @@
     if(!configured||!present(target))return;
     $('sportGoalTitle').textContent='Meta de peso · '+value(target,'kg');
     const result=api.goalMetricProgress(plan.baseline?.weight,r?.weight,target);
-    if(present(r?.weight))$('sportGoalRemaining').textContent='Diferença até a meta: '+value(Math.abs(Number(target)-Number(r.weight)),'kg');
+    if(present(r?.weight))$('sportGoalRemaining').textContent=(result.reached?'Meta atingida':'Distância até a meta · '+value(Math.abs(Number(target)-Number(r.weight)),'kg'));
     if(result.available){p.hidden=false;p.value=result.progress;$('sportGoalValue').textContent=Math.round(result.progress)+'%';}
   }
   function draw(){
@@ -49,7 +49,7 @@
     $('sportRm').textContent=value(r?api.readingBasal(r):null,'',0);
     $('sportBmi').textContent=value(r?api.calcBmiValue(r.weight,api.profile(r).height):null);
     const count=r?['waist','hip','armLeft','armRight','thighLeft','thighRight'].filter(k=>r[k]>0).length:0;
-    $('sportEstimate').textContent=r?'Modelo ilustrativo · '+count+'/6 medidas · *restante estimado':'';
+    $('sportEstimate').textContent=r?'Proporções estimadas · '+count+'/6 medidas':'';
     draw();trend();goal(plan,r);
   }};
   $('sportPeriod').addEventListener('change',()=>{if(api)trend();});

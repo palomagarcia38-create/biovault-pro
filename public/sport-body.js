@@ -121,6 +121,84 @@
     view(profile?1.42:-.04,width*.25,scale,top,false);
     ctx.putImageData(pixels,0,0);
   }
+  // Front-view artwork follows the same anthropometric scale factors as the 3D model.
+  // Separate arm and leg spans allow a left-side entry to alter that limb independently.
+  const illustrations=new Map();
+  function artwork(name){
+    if(!illustrations.has(name)){
+      const promise=(async()=>{
+        const img=new Image();img.src='assets/sport-'+name+'.webp';await img.decode();
+        const temp=document.createElement('canvas');temp.width=img.width;temp.height=img.height;
+        const ctx=temp.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+        const data=ctx.getImageData(0,0,img.width,img.height).data,rows=[];
+        for(let y=0;y<img.height;y++){
+          const runs=[];let left=-1;
+          for(let x=0;x<=img.width;x++){
+            const visible=x<img.width && data[(y*img.width+x)*4+3]>40;
+            if(visible && left<0)left=x;
+            if(!visible && left>=0){if(x-left>=2)runs.push([left,x]);left=-1;}
+          }
+          const merged=[];
+          for(const run of runs){
+            const prev=merged.at(-1);
+            if(prev && run[0]-prev[1]<4)prev[1]=run[1];else merged.push(run);
+          }
+          rows.push(merged);
+        }
+        return {img,rows};
+      })().catch(err=>{illustrations.delete(name);throw err;});
+      illustrations.set(name,promise);
+    }
+    return illustrations.get(name);
+  }
+  function shapedPortrait(source,shape,record){
+    const {img,rows}=source,ref=shape.refs,bulk=clamp(Math.sqrt(record.weight/(22*(record.height/100)**2)),.65,1.8);
+    const factor=(key,i)=>record[key]>0?clamp(record[key]/(record.height*ref[3*i]),.45,2.3):bulk;
+    const waist=factor('waist',0),hip=factor('hip',1);
+    const arm=[factor('armRight',2),factor('armLeft',2)],leg=[factor('thighRight',3),factor('thighLeft',3)];
+    const side=img.width/2, strips=[];let limit=side;
+    for(let y=0;y<img.height;y++){
+      const level=y/img.height,runs=rows[y];if(!runs.length)continue;
+      const trunk=interpolate(level,[[0,1],[.15,1],[.20,blend(1,bulk,.55)],[.28,bulk],[.385,waist],[.50,hip],[.57,hip],[.74,bulk],[1,1]]);
+      const split=level>.51?blend(0,1,clamp((level-.51)/.095,0,1)):0;
+      function strip(l,r,region,k){
+        if(r<=l)return;
+        let scale=trunk,center=(l+r)/2-side,shift=center*(trunk-1);
+        if(region==='arm'){
+          const t=interpolate(level,[[.17,0],[.26,1],[.35,.95],[.46,.55],[.55,.08]]);
+          scale=blend(1,arm[k],t);
+          shift=center*(interpolate(level,[[.2,blend(1,bulk,.55)],[.38,waist],[.51,hip]])-1);
+        }else if(region==='leg'){
+          const t=interpolate(level,[[.50,1],[.62,1],[.76,.44],[.88,.32],[.94,0]]);
+          scale=blend(trunk,blend(1,leg[k],t),split);
+          shift=center*(blend(trunk,blend(1,hip,clamp((.92-level)/.40,0,1)),split)-1);
+        }
+        const a=center+shift-(r-l)*scale/2,b=a+(r-l)*scale;
+        limit=Math.max(limit,Math.abs(a),Math.abs(b));strips.push([y,l,r,a,b]);
+      }
+      for(let i=0;i<runs.length;i++){
+        const [left,right]=runs[i],k=(left+right)/2<side?0:1;
+        const isArm=level>.18&&level<.58&&runs.length>=3&&(i===0||i===runs.length-1);
+        if(isArm)strip(left,right,'arm',k);
+        else if(level>.51 && left<side && right>side){strip(left,side,'leg',0);strip(side,right,'leg',1);}
+        else strip(left,right,level>.51?'leg':'body',k);
+      }
+    }
+    const dest=document.createElement('canvas');dest.width=Math.ceil(limit)*2+4;dest.height=img.height;
+    const ctx=dest.getContext('2d');
+    for(const [y,l,r,a,b] of strips)ctx.drawImage(img,l,y,r-l,1,dest.width/2+a,y,b-a,1);
+    return dest;
+  }
+  function renderFront(canvas,mesh,record,pair){
+    const shape=mesh.shapes[record.sex==='M'?'M':'F'];
+    const views=pair.map(source=>shapedPortrait(source,shape,record));
+    const height=640,gap=8,top=5;
+    const widths=views.map(v=>height*v.width/v.height);
+    canvas.width=Math.ceil(widths[0]+widths[1]+gap+4);canvas.height=height+2*top;
+    const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
+    ctx.drawImage(views[0],2,top,widths[0],height);
+    ctx.drawImage(views[1],2+widths[0]+gap,top,widths[1],height);
+  }
   window.SportBody={
     async draw(canvas,record,profile=false){
       const key=record?JSON.stringify([profile,...['sex','height','weight','waist','hip','armLeft','armRight','thighLeft','thighRight'].map(k=>record[k])]):'';
@@ -131,7 +209,15 @@
         meshPromise??=loadMesh();
         const mesh=await meshPromise;
         if(rendered.get(canvas)!==key)return;
-        render(canvas,mesh,record,profile);canvas.dataset.ready='true';
+        let pair;
+        if(!profile && ['M','F'].includes(record.sex)){
+          try{pair=await Promise.all([artwork(record.sex==='M'?'male':'female'),artwork('anatomy')]);}catch{}
+        }
+        if(rendered.get(canvas)!==key)return;
+        if(pair)renderFront(canvas,mesh,record,pair);
+        else render(canvas,mesh,record,profile);
+        canvas.dataset.mode=pair?'illustrated':'mesh';
+        canvas.dataset.ready='true';
       }catch{meshPromise=null;rendered.delete(canvas);canvas.dataset.ready='false';}
     }
   };

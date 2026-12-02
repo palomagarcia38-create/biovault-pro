@@ -151,3 +151,32 @@ body.pb-20,#appRoot,#appHeader{background:#080909!important;background-image:non
 #profileDrawer .sport-profile-meta button{padding:6px 8px;border:1px solid #665538;border-radius:8px;margin:3px;color:#f5ce7c}
 @media(max-width:350px){.sport-stage{height:220px}.sport-stage-menu button{font-size:8px}.sport-stats span{font-size:8px}.sport-stats strong{font-size:15px}.sport-composition b{font-size:12px}.sport-tabs button{padding:4px 9px}}
 }
+@media screen {
+  #appHeader { z-index:1; }
+  #homeSummary .sport-stage { height:clamp(202px,28dvh,294px); padding-bottom:12px; grid-template-columns:25% 49% 26%; overflow:visible; }
+  .sport-stage-menu { gap:5px; }
+  .sport-stage-menu button { min-height:clamp(32px,4.6dvh,42px); font-size:10px; }
+  .sport-composition button[data-sport-metric],.sport-composition .sport-other { margin:5px 0; }
+  .sport-composition .sport-views button { min-height:23px; font-size:9px; }
+  .sport-composition .sport-views { margin-top:2px; padding-top:3px; }
+  #sportEstimate { bottom:0; font:8px/1.2 system-ui; }
+  .sport-model { overflow:visible; }
+  #sportCanvas { object-fit:contain; }
+  .sport-orbit { height:4%; bottom:1%; left:5%; right:4%; }
+  .sport-chart { position:relative; padding:8px 10px 4px; }
+  .sport-chart header { min-height:18px; }
+  #sportPeriod { position:absolute; top:8px; right:9px; }
+  .sport-tabs { margin:1px 0 0 8%; }
+  .sport-tabs button { min-height:22px; }
+  #sportTrend { padding:0; }
+  #sportTrend svg { height:clamp(60px,9.6dvh,85px); }
+  .sport-goal { padding:5px 12px; }
+  #sportGoalRemaining { margin-bottom:4px; }
+  #homeSummary .home-actions { width:73%; margin:8px auto; }
+  #homeSummary #homeAddWeighing { min-height:43px; padding:7px 10px; }
+  #bottomNav { z-index:45; max-width:680px; }
+  #homeSummary .sport-stats { margin:4px 0 6px; padding:6px 3px; }
+  #homeWeightDate {max-width:120px;padding-left:22px;position:relative;}
+  #homeWeightDate::before {content:"\f073";font:900 13px 'Font Awesome 6 Free';position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#e6c46d;}
+  @media(max-height:740px) { #appHeader .brand-row{min-height:39px} #appHeader>div{padding-top:5px!important} #homeSummary .sport-stage{height:191px} .sport-stage-menu button{min-height:31px} .sport-chart #sportTrend svg{height:57px} }
+}

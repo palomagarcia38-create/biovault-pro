@@ -14,7 +14,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify_feed:
+    runs-on: ubuntu-latest
+    outputs:
+      packaged: ${{ steps.inspect.outputs.packaged }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: inspect
+        name: Check for an already signed in-app release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -r '.version' public/version.json)
+          code=$(jq -r '.versionCode' public/version.json)
+          apk="public/updates/BIOSHAPE_${version}.apk"
+          if [[ ! -f "$apk" || "$(jq -r '.version' public/updates/latest.json)" != "$version" ]]; then
+            echo "packaged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          expected=$(jq -r '.sha256' public/updates/latest.json)
+          echo "$expected  $apk" | sha256sum --check
+          test "$(jq -r '.versionCode' public/updates/latest.json)" = "$code"
+          test "$(jq -r '.apkUrl' public/updates/latest.json)" = "https://palomagarcia38-create.github.io/biovault-pro/$apk"
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/bioshape-certificate.txt"
+          grep -Fqx 'Signer #1 certificate SHA-256 digest: a1ec5b65625102af94cf2b83646496e88945a8aa6a01792bae60caa5d56249ef' "$RUNNER_TEMP/bioshape-certificate.txt"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/bioshape-package.txt"
+          grep -Fq "package: name='com.biovault.pro' versionCode='$code' versionName='$version'" "$RUNNER_TEMP/bioshape-package.txt"
+          echo "packaged=true" >> "$GITHUB_OUTPUT"
+
   release:
+    needs: verify_feed
+    if: needs.verify_feed.outputs.packaged != 'true' || github.event_name == 'workflow_dispatch'
     name: Build signed Android APK
     runs-on: ubuntu-latest
     steps:

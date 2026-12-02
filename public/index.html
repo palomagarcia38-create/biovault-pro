@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.5</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.6</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,8 +640,8 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.5
-        </button><button class="sport-settings" type="button" onclick="navigateApp('settings')" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
+          ↻ v5.3.6
+        </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
       <!-- CONTROLES SUPERIORES -->
@@ -649,8 +649,8 @@ body{background-color:#100f12}
         <div class="sport-greeting"><div id="personContext"><span id="personContextName">Seu acompanhamento</span><span id="personContextMeta"></span><strong id="homePersonName" hidden></strong></div><span id="homeWeightDate"></span></div>
         <section class="sport-stage" aria-label="Visual corporal">
           <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar vista frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
-          <div class="sport-model"><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Duas vistas do modelo corporal estimado"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
-          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Demais tecidos*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Visualização</span><button type="button" data-sport-view="front" aria-pressed="true">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
+          <div class="sport-model"><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Representação corporal e ilustração anatômica com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
+          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Visualização</span><button type="button" data-sport-view="front" aria-pressed="true">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
           <small id="sportEstimate"></small>
         </section>
         <div class="sport-stats"><button type="button" data-sport-metric="weight"><span>Peso atual</span><strong id="homeWeight">Sem pesagem</strong><small id="sportWeightDelta"></small></button><button type="button" data-sport-metric="bmi"><i class="fa-solid fa-weight-scale"></i><span>IMC</span><b id="sportBmi">—</b></button><button type="button" data-sport-metric="visceral"><i class="fa-solid fa-lungs"></i><span>Visceral</span><b id="sportVisceral">—</b></button><button type="button" data-sport-metric="bodyAge"><i class="fa-solid fa-calendar"></i><span>Idade corporal</span><b id="sportAge">—</b></button><button type="button" data-sport-metric="rm"><i class="fa-solid fa-fire"></i><span>TMB · kcal</span><b id="sportRm">—</b></button></div>
@@ -659,7 +659,7 @@ body{background-color:#100f12}
         <div class="home-actions"><button type="button" id="homeAddWeighing" class="neon-btn" data-home-action="weighing"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nova pesagem</button></div>
       </section>
       <details id="profileDrawer"><summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Perfil e ferramentas <i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary>
-      <div class="sport-profile-meta"><span>Altura <b id="homeHeight">Não informada</b></span><p id="homeWeightControl"></p><button type="button" id="goalRibbon" onclick="openGoalPlan()">Minhas metas</button><button type="button" onclick="openTraining()">Treinos</button><button type="button" onclick="openQuickPanel('history')">Histórico</button></div>
+      <div class="sport-profile-meta"><span>Altura <b id="homeHeight">Não informada</b></span><p id="homeWeightControl"></p><button type="button" id="goalRibbon" onclick="openGoalPlan()">Minhas metas</button><button type="button" data-app-nav="training">Treinos</button><button type="button" onclick="openQuickPanel('history')">Histórico</button></div>
       <div id="profileControls" class="flex flex-wrap items-center gap-2">
         <label class="person-name-control">Seu nome<input id="profileNameInput" type="text" maxlength="80" autocomplete="name" placeholder="Como você se chama?" onchange="saveProfilePrefs(); renderPersonContext()" /></label>
         <select id="sexSelect" onchange="saveProfilePrefs(); recomputeAll()" class="bg-[#081222] border border-slate-700/80 text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 outline-none">
@@ -1011,7 +1011,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.5</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.6</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1810,7 +1810,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.5';
+const APP_VERSION='5.3.6';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
