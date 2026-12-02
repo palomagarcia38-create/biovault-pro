@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Holographic HUD v5.3.2</title>
+  <title>BIOSHAPE • Holographic HUD v5.3.3</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -548,7 +548,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
 
 .metric-chart-selection {margin-top:10px;min-height:22px;font-size:12px;line-height:1.5;color:#b9e9e9;}
 
-/* v5.3.2 — entrada de pesagens, painéis opcionais e teclado móvel */
+/* v5.3.3 — entrada de pesagens, painéis opcionais e teclado móvel */
 #newWeighingModal{z-index:150;inset:auto 0 auto 0;top:var(--weighing-viewport-top,0px);height:var(--weighing-viewport-height,100dvh);max-height:none;align-items:center;justify-content:center;padding:8px 12px 10px;overflow:hidden;box-sizing:border-box;}
 #newWeighingModal>div{display:flex;flex-direction:column;height:min(100%,750px);max-height:100%;min-height:0;overflow:hidden;padding:14px;gap:10px;}
 #newWeighingModal>div>div:first-child{flex:none;align-items:center;margin:0;}
@@ -576,6 +576,24 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
 @media(min-width:700px){#newWeighingModal>div{height:min(92%,750px);}}
 
 #weighingForm .weighing-primary-grid label{font-size:13px;line-height:1.5;color:#bfdce6;} #weighingForm .weighing-extras-content label{font-size:12px;line-height:1.45;} #weighingForm .weighing-primary-grid #mWeight{background:#062031;}
+
+/* Sport Luxe: restrained black and gold, with separate clinical status colors. */
+:root{--shape-gold:#efc46b;--shape-gold-soft:#f7d994}
+body{background-color:#100f12}
+#measuredHolo{display:none;position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 7px #e9b94955);pointer-events:none}
+#holoPortrait[data-parametric=true] #measuredHolo{display:block}
+#holoPortrait[data-parametric=true] .holo-art-image{opacity:0!important}
+#holoPortrait[data-parametric=true] .live-visceral{opacity:.35}
+#holoPortrait[data-parametric=true] .holo-scan-sweep{border-color:#ffe5a4;background:linear-gradient(180deg,transparent 87%,#f5c76a10 93%,#ffdd8a55 100%);box-shadow:0 4px 16px #efc46b55}
+#holoViewToggle{position:absolute;z-index:5;top:5px;left:50%;transform:translateX(-50%);border:1px solid #efc46b66;background:#17140e;color:#ffe1a1;border-radius:12px;padding:5px 9px;font-size:11px;white-space:nowrap;min-height:30px}
+#holoStage>#holoStatus{color:#e6cd97;max-width:155%;white-space:normal;text-align:center}
+#weighingForm .body-measurements{border-top:1px solid #b18b433b;padding-top:14px;margin-top:14px}
+#weighingForm .body-measurements h3{font-weight:700;color:#f7d994;font-size:15px;margin-bottom:5px}
+#btnSaveWeighing,#homeAddWeighing{background:linear-gradient(135deg,#ffe2a1,#d5a343)!important;color:#21180a!important;border-color:#efc46b!important;transition:transform .17s ease,box-shadow .2s ease}
+#btnSaveWeighing:active,#homeAddWeighing:active{transform:scale(.98)}
+#weighingForm input:focus{outline:2px solid #efc46b;outline-offset:1px}
+#weighingForm #mWeight{border-color:#efc46b!important}
+@media(prefers-reduced-motion:reduce){#btnSaveWeighing,#homeAddWeighing{transition:none}}
 </style>
   <link rel="stylesheet" href="training.css">
 </head>
@@ -621,7 +639,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.2
+          ↻ v5.3.3
         </button>
       </div>
 
@@ -704,10 +722,10 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
             <button type="button" id="holoMode3d" data-holo-mode="3d" aria-pressed="false">3D</button>
             <button type="button" id="holoMode2d" data-holo-mode="2d" aria-pressed="false">2D</button>
           </div>
-          <div id="holoPortrait" data-warm="false" role="img" aria-label="Ilustração holográfica com varredura visual animada. As cores representam apenas as faixas dos indicadores, sem localização medida de gordura.">
+          <div id="holoPortrait" data-warm="false" role="img" aria-label="Modelo corporal geométrico estimado com varredura animada. Circunferências registradas ajustam a geometria; não é um escaneamento anatômico.">
             <img id="holoArtCool" class="holo-art-image" src="assets/hologram-neutral-cyan-v44.webp" alt="" width="1024" height="1536" fetchpriority="high" decoding="async" />
             <img id="holoArtWarm" class="holo-art-image" src="assets/hologram-neutral-amber-v44.webp" alt="" width="1024" height="1536" decoding="async" />
-            <span class="holo-scan-track" aria-hidden="true"><span class="holo-scan-sweep"></span></span>
+            <svg id="measuredHolo" viewBox="-80 0 160 230" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg><span class="holo-scan-track" aria-hidden="true"><span class="holo-scan-sweep"></span></span>
             <span id="portraitVisceralCore" class="live-visceral" aria-hidden="true"></span>
           </div>
           <div id="canvas3dContainer" class="hidden" tabindex="0" role="img" aria-label="Ilustração corporal 3D. Arraste na horizontal ou use as setas para girar."></div>
@@ -764,7 +782,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
           </div>
           <button type="button" id="holoAutoRotate" class="holo-auto hidden no-print" aria-pressed="false">Ativar rotação automática</button>
           <button type="button" id="holoScanBeam" class="holo-auto hidden no-print" aria-pressed="false" onclick="toggleHoloScan()">Ativar varredura</button>
-          <p id="holoStatus" class="text-[9px] mono text-cyan-200/70 text-center mt-2" role="status">Ilustração corporal</p>
+          <button type="button" id="holoViewToggle" class="no-print" aria-label="Alternar entre frente e perfil" hidden>Perfil</button><p id="holoStatus" class="text-[9px] mono text-cyan-200/70 text-center mt-2" role="status">Ilustração corporal</p>
         </div>
 
         <div class="col-span-4 space-y-2.5" id="rightCardsColumn"></div>
@@ -894,7 +912,10 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
 <label class="block text-[11px] text-slate-400">Idade Corporal (anos)<input type="number" step="1" min="1" max="120" id="mBodyAge" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" /></label>
 <label class="block text-[11px] text-slate-400">Metabolismo em repouso (kcal, opcional)<input type="number" step="1" min="1" max="10000" id="mRm" placeholder="Do laudo ou cálculo automático" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
 <label class="block text-[11px] text-slate-400">Cintura (cm)<input type="number" step=".1" min="1" max="300" id="mWaist" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
-<label class="block text-[11px] text-slate-400">Quadril (cm)<input type="number" step=".1" min="1" max="300" id="mHip" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label></div>
+<label class="block text-[11px] text-slate-400">Quadril (cm)<input type="number" step=".1" min="1" max="300" id="mHip" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label></div><div class="body-measurements"><h3>Medidas para seu holograma</h3><p class="form-hint">Opcionais, em centímetros. Meça cada braço relaxado no ponto médio entre ombro e cotovelo; cada coxa no ponto médio entre virilha e joelho. Use sempre a mesma técnica. Não preencha se não mediu.</p><div class="grid grid-cols-2 gap-2.5"><label class="block text-[11px] text-slate-400">Braço esquerdo (cm)<input type="number" step=".1" min="1" max="200" id="mArmLeft" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400">Braço direito (cm)<input type="number" step=".1" min="1" max="200" id="mArmRight" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400">Coxa esquerda (cm)<input type="number" step=".1" min="1" max="200" id="mThighLeft" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label>
+<label class="block text-[11px] text-slate-400">Coxa direita (cm)<input type="number" step=".1" min="1" max="200" id="mThighRight" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#07101f] border border-slate-700 font-bold mono text-white" inputmode="decimal" /></label></div></div>
         <p class="text-[10px] text-slate-400">Se o metabolismo ficar vazio, uma estimativa por equação será identificada como calculada no aplicativo e no relatório.</p>
         <div class="source-fields"><select id="mEquipmentProfile" hidden inert aria-hidden="true" tabindex="-1"><option value="unspecified">Não informado</option><option value="omron">Legado</option><option value="other">Origem informada</option></select><label class="person-field" id="mEquipmentNameField">Origem do resultado (opcional)<input id="mEquipment" type="text" maxlength="120" placeholder="Balança, exame ou laboratório — preenchimento opcional" /></label></div><p id="measurementReferenceNote" class="form-hint">Usamos as mesmas faixas de acompanhamento do app, conforme sexo, idade e unidade, mesmo sem informar a origem. Não são diagnóstico.</p>
         <label class="person-field">Observações / outros resultados do exame (opcional)<textarea id="mNotes" maxlength="2000" rows="3" placeholder="Copie o indicador, valor, unidade e referência do laudo. Não há classificação automática deste texto."></textarea></label></div></details></fieldset>
@@ -936,7 +957,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
       <p id="repSynthesis" class="text-slate-300 leading-relaxed"></p>
       </div>
 
-      <p class="text-[10px] text-slate-400">Relatório de acompanhamento de bioimpedância. Os algoritmos e as referências variam por equipamento; estimativas não são diagnóstico. O holograma é ilustrativo e não reconstrói anatomia nem gordura regional. O app mantém as faixas anteriores de acompanhamento (fonte: manual Omron HBF-514C), independentemente da origem informada, respeitando idade, sexo, definição e unidade. Elas não são faixas universais validadas para qualquer equipamento. Referências: <a href="https://omronhealthcare.com/storage/pdfs/1665708-0f_hbf-514c-z_e_m_web_alt_text_acc.pdf" target="_blank" rel="noopener noreferrer">Manual Omron HBF-514C</a>; <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight" target="_blank" rel="noopener noreferrer">OMS — IMC</a>; <a href="https://www.who.int/publications/i/item/9789241501491" target="_blank" rel="noopener noreferrer">OMS — Cintura e RCQ</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/15380917/" target="_blank" rel="noopener noreferrer">Princípios e limites da bioimpedância</a>.</p>
+      <p class="text-[10px] text-slate-400">Relatório de acompanhamento de bioimpedância. Os algoritmos e as referências variam por equipamento; estimativas não são diagnóstico. O holograma é uma estimativa geométrica: circunferências medidas ajustam o modelo; profundidade, proporções e regiões não medidas são aproximadas. Não reconstrói anatomia nem gordura regional. O app mantém as faixas anteriores de acompanhamento (fonte: manual Omron HBF-514C), independentemente da origem informada, respeitando idade, sexo, definição e unidade. Elas não são faixas universais validadas para qualquer equipamento. Referências: <a href="https://omronhealthcare.com/storage/pdfs/1665708-0f_hbf-514c-z_e_m_web_alt_text_acc.pdf" target="_blank" rel="noopener noreferrer">Manual Omron HBF-514C</a>; <a href="https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight" target="_blank" rel="noopener noreferrer">OMS — IMC</a>; <a href="https://www.who.int/publications/i/item/9789241501491" target="_blank" rel="noopener noreferrer">OMS — Cintura e RCQ</a>; <a href="https://pubmed.ncbi.nlm.nih.gov/15380917/" target="_blank" rel="noopener noreferrer">Princípios e limites da bioimpedância</a>.</p>
       <div class="flex gap-2 no-print">
         <button onclick="printReport()" class="flex-1 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">
           🖨️ Imprimir / Salvar PDF (A4)
@@ -980,7 +1001,7 @@ body.pb-20{padding-bottom:calc(var(--bottom-nav-height,calc(88px + env(safe-area
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.2</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.3</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Inicial</span></button>
@@ -1153,7 +1174,7 @@ function equipmentInfo(record={}) {
 function muscleUnit(record={}){return record.muscleUnit==='kg'?'kg':'percent';}
 function muscleKind(record={}){return record.muscleKind==='total'?'total':'skeletal';}
 function visceralUnit(record={}){return record.visceralUnit==='cm2'?'cm2':'index';}
-function metricUnit(record,key){return key==='muscle'?(muscleUnit(record)==='kg'?'kg':'%'):key==='visceral'?(visceralUnit(record)==='cm2'?'cm²':'nível'):({weight:'kg',fat:'%',bodyAge:'anos',rm:'kcal/dia',waist:'cm',hip:'cm',bmi:'kg/m²',whr:'RCQ'}[key]||'');}
+function metricUnit(record,key){return key==='muscle'?(muscleUnit(record)==='kg'?'kg':'%'):key==='visceral'?(visceralUnit(record)==='cm2'?'cm²':'nível'):({weight:'kg',fat:'%',bodyAge:'anos',rm:'kcal/dia',waist:'cm',hip:'cm',armLeft:'cm',armRight:'cm',thighLeft:'cm',thighRight:'cm',bmi:'kg/m²',whr:'RCQ'}[key]||'');}
 function muscleLabel(record){return muscleKind(record)==='total'?'Massa muscular total':'Músculo esquelético';}
 function usesAppReference(record,key){return (key!=='muscle'||(muscleUnit(record)==='percent'&&muscleKind(record)==='skeletal'))&&(key!=='visceral'||visceralUnit(record)==='index');}
 function omronReference(record,key){return usesAppReference(record,key);}
@@ -1259,6 +1280,61 @@ function holoAppearance(record, analyses = analyze(record)) {
     visceralColor:visceralHigh ? 0xff2a5f : analyses.visceral.neutral ? 0x94a3b8 : 0x10b981,
     thighColor:fatHigh ? 0xf59e0b : 0x0ea5e9};
 }
+
+/* Geometric anthropometric visualization: measured circumferences constrain elliptical
+   cross-sections (Ramanujan perimeter). Unmeasured depth, segment lengths and contour
+   are generic assumptions, not anatomical reconstruction or segmental fat estimates. */
+let measuredHoloAngle=0;
+function measuredBodyGeometry(record){
+  const valid=(key,max=300)=>{const v=number(record?.[key]);return Number.isFinite(v)&&v>0&&v<=max?v:null;};
+  const height=valid('height',220),weight=valid('weight',500);
+  if(!height||height<100||!weight)return null;
+  const base=Math.max(.68,Math.min(1.65,Math.sqrt(weight/(22*(height/100)**2))));
+  const keys=['waist','hip','armLeft','armRight','thighLeft','thighRight'];
+  const measured=Object.fromEntries(keys.map(k=>[k,valid(k,k==='waist'||k==='hip'?300:200)]));
+  // Circumference converted to ellipse semi-axes. Depth ratios are illustrative.
+  const section=(y,x,c,ratio)=>{const p=Math.PI*(3*(1+ratio)-Math.sqrt((3+ratio)*(1+3*ratio)));return {y:y*height,x,rx:c/p,rz:c/p*ratio};};
+  const waist=measured.waist??height*.43*base,hip=measured.hip??height*.55*base;
+  const armL=measured.armLeft??height*.165*base,armR=measured.armRight??height*.165*base;
+  const thighL=measured.thighLeft??height*.30*base,thighR=measured.thighRight??height*.30*base;
+  const torso=[section(.48,0,hip*.58,.70),section(.52,0,hip,.72),section(.57,0,hip*.94,.72),section(.63,0,waist,.72),section(.69,0,waist*.98+hip*.10,.70),section(.75,0,height*.53*base,.68),section(.80,0,height*.49*base,.65),section(.84,0,height*.24,.75),section(.87,0,height*.20,.85)];
+  const head=[section(.85,0,height*.15,.88),section(.89,0,height*.25,.85),section(.94,0,height*.31,.83),section(.975,0,height*.24,.85),section(1,0,.1,1)];
+  const limbs=[];
+  for(const [sign,arm,thigh] of [[-1,armR,thighR],[1,armL,thighL]]){
+    const shoulder=torso[6].rx+arm/(2*Math.PI)*.55;
+    const armAt=y=>sign*(shoulder+( .80-y)*height*.10);
+    limbs.push([section(.80,armAt(.80),arm*.72,.90),section(.76,armAt(.76),arm*.95,.88),section(.70,armAt(.70),arm,.88),section(.62,armAt(.62),arm*.75,.90),section(.57,armAt(.57),arm*.79,.90),section(.49,armAt(.49),arm*.50,.85),section(.455,armAt(.455),arm*.50,.65),section(.42,armAt(.42),arm*.20,.65)]);
+    const hipOffset=torso[1].rx*.52;
+    const legAt=y=>sign*(hipOffset+(.52-y)*height*.035);
+    limbs.push([section(.53,legAt(.53),thigh*.88,.85),section(.47,legAt(.47),thigh,.86),section(.39,legAt(.39),thigh*.96,.88),section(.30,legAt(.30),thigh*.70,.88),section(.26,legAt(.26),thigh*.60,.88),section(.19,legAt(.19),thigh*.69,.88),section(.09,legAt(.09),thigh*.43,.90),section(.045,legAt(.045),thigh*.38,.90),section(.008,legAt(.008),thigh*.49,.65)]);
+  }
+  return {height,measured,sections:[...limbs,torso,head],complete:keys.filter(k=>measured[k]!=null).length};
+}
+function renderMeasuredHolo(record){
+  const svg=$('measuredHolo'),portrait=$('holoPortrait'),toggle=$('holoViewToggle'),model=measuredBodyGeometry(record);
+  if(!model){portrait.dataset.parametric='false';svg.innerHTML='';toggle.hidden=true;return null;}
+  portrait.dataset.parametric='true';toggle.hidden=false;
+  const scale=210/model.height,angle=measuredHoloAngle,co=Math.cos(angle),si=Math.sin(angle),tilt=.045;
+  const p=(r,t)=>{const x=r.x+r.rx*Math.cos(t),z=r.rz*Math.sin(t),u=x*co+z*si,v=z*co-x*si;return [u*scale,218-r.y*scale+v*scale*tilt,v];};
+  const xy=a=>a[0].toFixed(2)+','+a[1].toFixed(2);
+  const faces=[],lines=[];let maxX=64;
+  for(const segment of model.sections){
+    const rings=segment.map(r=>Array.from({length:25},(_,i)=>p(r,i*2*Math.PI/24)));
+    for(const ring of rings)for(const point of ring)maxX=Math.max(maxX,Math.abs(point[0])+7);
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<24;j++){
+      const pts=[rings[i][j],rings[i][j+1],rings[i+1][j+1],rings[i+1][j]],depth=pts.reduce((s,q)=>s+q[2],0)/4;
+      const light=.18+.70*(.5+.5*Math.sin((j+.5)*2*Math.PI/24+angle));
+      faces.push({depth,html:'<path d="M'+pts.map(xy).join(' L')+' Z" fill="rgb('+Math.round(104+light*135)+','+Math.round(71+light*117)+','+Math.round(27+light*73)+')" fill-opacity=".86" stroke="#f6d68d" stroke-opacity=".27" stroke-width=".28"/>'});
+    }
+    for(const ring of rings)lines.push('<path d="M'+ring.map(xy).join(' L')+'" fill="none" stroke="#ffe3a1" stroke-opacity=".27" stroke-width=".40"/>');
+  }
+  svg.setAttribute('viewBox',(-maxX)+' 0 '+(maxX*2)+' 230');
+  svg.innerHTML='<ellipse cx="0" cy="220" rx="48" ry="5" stroke="#e6b85d" stroke-opacity=".65" fill="#a5792420"/><ellipse cx="0" cy="220" rx="34" ry="3" stroke="#e6b85d" stroke-opacity=".35" fill="none"/>'+faces.sort((a,b)=>a.depth-b.depth).map(f=>f.html).join('')+lines.join('');
+  svg.dataset.measuredCount=String(model.complete);
+  portrait.setAttribute('aria-label','Holograma estimado: '+model.complete+' de 6 circunferências registradas; demais proporções aproximadas.');
+  return model;
+}
+
 function updatePortraitState(record) {
   const state=holoAppearance(record);
   $('holoPortrait').dataset.warm=String(state.fatHigh);
@@ -1267,6 +1343,8 @@ function updatePortraitState(record) {
   $('portraitVisceralCore').style.color=`#${state.visceralColor.toString(16).padStart(6,'0')}`;
   $('holoPortrait').dataset.visceral=state.visceralHigh?'high':'normal';
   setHoloMode(holo.mode);
+  const model=renderMeasuredHolo(record);
+  if(model)$('holoStatus').textContent='Modelo estimado · '+model.complete+'/6 medidas · proporções aproximadas';
   scheduleBiometricLinks();
 }
 function scheduleBiometricLinks() {
@@ -1438,7 +1516,7 @@ function initHolo3D() {
     return true;
   } catch {disableHolo();return false;}
 }
-function updateHolo3DState(record) {if(record)updatePortraitState(record);setHoloMode('portrait');}
+function updateHolo3DState(record) {if(record)updatePortraitState(record);else{renderMeasuredHolo(null);setHoloMode('portrait');}}
 function disposeHolo() {
   if(!holo.renderer)return;
   holo.renderer.setAnimationLoop(null);holo.resizeObserver?.disconnect();holo.intersectionObserver?.disconnect();
@@ -1462,6 +1540,7 @@ function initializeHoloControls() {
   }
   document.addEventListener('visibilitychange',updateMotion);updateMotion();
   setHoloMode('portrait');window.addEventListener('resize',scheduleBiometricLinks);
+  $('holoViewToggle').addEventListener('click',()=>{measuredHoloAngle=measuredHoloAngle===0?Math.PI/2:0;$('holoViewToggle').textContent=measuredHoloAngle===0?'Perfil':'Frente';renderMeasuredHolo(currentReading);});
   for(const id of ['holoArtCool','holoArtWarm'])$(id).addEventListener('error',()=>{$('holoPortrait').dataset.unavailable='true';$('holoStatus').textContent='Holograma indisponível no momento. Seus indicadores continuam disponíveis.';});
   document.fonts?.ready.then(scheduleBiometricLinks);
 }
@@ -1715,7 +1794,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.2';
+const APP_VERSION='5.3.3';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -1754,7 +1833,7 @@ function normalize(r, id) {
   const item = { ...r, id: String(id || r.id || ('bv_' + crypto.randomUUID())) };
   const aliases={weight:'peso',fat:'gordura',muscle:'musculo',bodyAge:'idadeBio',waist:'cintura',hip:'quadril',rm:'basal',height:'altura',sex:'sexo',date:'data'};
   for(const [canonical,alias] of Object.entries(aliases))if(item[canonical]==null&&item[alias]!=null)item[canonical]=item[alias];
-  for (const key of ['weight','height','bmi','fat','muscle','visceral','bodyAge','rm','waist','hip','age']) {
+  for (const key of ['weight','height','bmi','fat','muscle','visceral','bodyAge','rm','waist','hip','armLeft','armRight','thighLeft','thighRight','age']) {
     if (validNumber(item[key])) item[key] = number(item[key]);
   }
   return item;
@@ -2226,11 +2305,11 @@ async function saveWeighing(event) {
   const personName=cleanPersonName($('mPersonName').value);if(!personName){$('saveStatus').textContent='Como você se chama? Informe seu nome para identificar a medição.';return;}
   const old=editingReadingId?readings.find(r=>r.id===editingReadingId&&!r._deleted):null;
   if(editingReadingId&&(!old||inFlight.has(old.id))){$('saveStatus').textContent='Aguarde a sincronização ou reabra a medição antes de editar.';return;}
-  const fields={weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip'};
+  const fields={weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
   const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:'manual',createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
   for(const [key,id]of Object.entries(fields))item[key]=$(id).value===''?null:number($(id).value);
   if(item.rm==null){item.rm=estimateRestingEnergy(item.weight,item.height,item.age,item.sex);item.rmMethod='harris-benedict-1984';}else item.rmMethod='reported';
-  const optional=['fat','muscle','visceral','bodyAge','waist','hip'];
+  const optional=['fat','muscle','visceral','bodyAge','waist','hip','armLeft','armRight','thighLeft','thighRight'];
   if(!validDate(item.date)||!validNumber(item.weight)||!validNumber(item.height)||item.weight<=0||item.weight>500||item.height<=0||optional.some(k=>item[k]!=null&&(!validNumber(item[k])||item[k]<=0))||!validSourceFields(item)){
     $('saveStatus').textContent='Confira valores e unidades. Percentuais de gordura e músculo não podem somar mais de 100%; músculo em kg não pode superar o peso.';return;
   }
@@ -2252,7 +2331,7 @@ function openReportModal() {
   const list=visibleReadings(),first=list[0],a=analyze(cur),p=profile(cur);
   $('repPersonName').textContent=recordPersonName(cur);
   $('repAgeSpan').textContent=fmt(p.age,0);$('repHeightSpan').textContent=fmt(p.height);
-  const definitions=[['weight','Peso corporal'],['bmi','IMC automático'],['fat','Gordura corporal'],['muscle',muscleLabel(cur)],['visceral','Gordura visceral'],['rm','Metabolismo em repouso'],['bodyAge','Idade corporal'],['waist','Cintura'],['hip','Quadril'],['whr','RCQ']];
+  const definitions=[['weight','Peso corporal'],['bmi','IMC automático'],['fat','Gordura corporal'],['muscle',muscleLabel(cur)],['visceral','Gordura visceral'],['rm','Metabolismo em repouso'],['bodyAge','Idade corporal'],['waist','Cintura'],['hip','Quadril'],['armLeft','Braço esquerdo'],['armRight','Braço direito'],['thighLeft','Coxa esquerda'],['thighRight','Coxa direita'],['whr','RCQ']];
   const value=(r,key)=>key==='bmi'?calcBmiValue(r.weight,profile(r).height):key==='whr'?(r.hip>0&&r.waist>0?r.waist/r.hip:NaN):key==='rm'?readingBasal(r):number(r[key]);
   $('repTableRows').innerHTML=definitions.map(([key,label])=>{
     const x=value(first,key),y=value(cur,key),d=comparableMetric(first,cur,key)?y-x:NaN,info=a[key],digits=key==='whr'?2:['rm','bodyAge'].includes(key)||key==='visceral'&&visceralUnit(cur)==='index'?0:1;
@@ -2375,7 +2454,7 @@ function editReading(id){
   $('mPersonName').value=cleanPersonName(record.personName||record.nome)||$('profileNameInput').value;
   const source=equipmentInfo(record);$('mEquipmentProfile').value=source.omron?'omron':source.known?'other':'unspecified';$('mEquipment').value=record.equipment||'';$('mMuscleUnit').value=muscleUnit(record);$('mMuscleKind').value=muscleKind(record);$('mVisceralUnit').value=visceralUnit(record);$('mNotes').value=record.notes||'';updateMeasurementSourceForm();
   const p=profile(record);$('mSex').value=p.sex;$('mAge').value=p.age;
-  const fields={date:'mDate',weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip'};
+  const fields={date:'mDate',weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
   for(const [key,id]of Object.entries(fields))$(id).value=record[key]??(key==='height'?p.height:'');
   if(record.rmMethod==='harris-benedict-1984')$('mRm').value='';
   $('saveStatus').textContent='O registro mantém o mesmo identificador. A versão anterior fica no backup.';
@@ -2396,9 +2475,9 @@ function restoreLocalIdentity(remote,local){
   return merged;
 }
 function buildCsv(list=visibleReadings()){
-  const headers=['Nome','Data','Sexo de referência','Idade (anos)','Altura (cm)','Peso (kg)','Gordura (%)','Músculo (valor)','Visceral (valor)','Idade corporal (anos)','Repouso (kcal/dia)','Origem do repouso','Cintura (cm)','Quadril (cm)','IMC (kg/m²)','RCQ','Equipamento','Identificador','Unidade do músculo','Tipo de músculo','Unidade visceral','Observações','Gordura estimada (kg)'];
+  const headers=['Nome','Data','Sexo de referência','Idade (anos)','Altura (cm)','Peso (kg)','Gordura (%)','Músculo (valor)','Visceral (valor)','Idade corporal (anos)','Repouso (kcal/dia)','Origem do repouso','Cintura (cm)','Quadril (cm)','IMC (kg/m²)','RCQ','Equipamento','Identificador','Unidade do músculo','Tipo de músculo','Unidade visceral','Observações','Gordura estimada (kg)','Braço esquerdo (cm)','Braço direito (cm)','Coxa esquerda (cm)','Coxa direita (cm)'];
   const cell=value=>{let s=value==null?'':String(value);if(typeof value==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-  const rows=list.map(r=>{const p=profile(r);return [recordPersonName(r),r.date,p.sex,p.age,p.height,r.weight,r.fat,r.muscle,r.visceral,r.bodyAge,readingBasal(r),r.rmMethod||'reported',r.waist,r.hip,Number.isFinite(calcBmiValue(r.weight,p.height))?Number(calcBmiValue(r.weight,p.height).toFixed(2)):null,r.waist>0&&r.hip>0?Number((r.waist/r.hip).toFixed(4)):null,equipmentInfo(r).label,r.id,metricUnit(r,'muscle'),muscleKind(r),metricUnit(r,'visceral'),r.notes||'',Number.isFinite(estimatedFatMass(r))?Number(estimatedFatMass(r).toFixed(1)):null];});
+  const rows=list.map(r=>{const p=profile(r);return [recordPersonName(r),r.date,p.sex,p.age,p.height,r.weight,r.fat,r.muscle,r.visceral,r.bodyAge,readingBasal(r),r.rmMethod||'reported',r.waist,r.hip,Number.isFinite(calcBmiValue(r.weight,p.height))?Number(calcBmiValue(r.weight,p.height).toFixed(2)):null,r.waist>0&&r.hip>0?Number((r.waist/r.hip).toFixed(4)):null,equipmentInfo(r).label,r.id,metricUnit(r,'muscle'),muscleKind(r),metricUnit(r,'visceral'),r.notes||'',Number.isFinite(estimatedFatMass(r))?Number(estimatedFatMass(r).toFixed(1)):null,r.armLeft,r.armRight,r.thighLeft,r.thighRight];});
   return '\ufeff'+[headers,...rows].map(row=>row.map(v=>typeof v==='number'&&!Number.isFinite(v)?'':cell(v)).join(';')).join('\r\n');
 }
 function buildBackup(){return {format:'biovault-backup',schema:1,exportedAt:new Date().toISOString(),profile:readJSON(PREFS_KEY,{}),goals:goalPayload(readJSON(GOALS_KEY,{})),measurements:readings};}
@@ -2413,7 +2492,7 @@ function validateBackup(input){
   const known=new Set(readings.map(r=>r.id));const added=[];let skipped=0;
   for(const raw of input.measurements){
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.id!=='string'||!/^[a-zA-Z0-9_-]{1,150}$/.test(raw.id)||!validDate(raw.date)||!validNumber(raw.weight)||raw.weight<=0||raw.weight>500)throw Error('O arquivo contém uma medição inválida. Nada foi importado.');
-    const bounds={height:[100,220],age:[18,120],fat:[0.1,100],muscle:[0.1,500],visceral:[0.1,1000],bodyAge:[1,120],rm:[1,10000],waist:[1,300],hip:[1,300]};
+    const bounds={height:[100,220],age:[18,120],fat:[0.1,100],muscle:[0.1,500],visceral:[0.1,1000],bodyAge:[1,120],rm:[1,10000],waist:[1,300],hip:[1,300],armLeft:[1,200],armRight:[1,200],thighLeft:[1,200],thighRight:[1,200]};
     for(const [key,[lo,hi]]of Object.entries(bounds))if(raw[key]!=null&&(!validNumber(raw[key])||raw[key]<lo||raw[key]>hi))throw Error('Valor inválido no backup: '+key+'. Nada foi importado.');
     if(!validSourceFields(raw))throw Error('Composição inválida no backup. Nada foi importado.');
     if(known.has(raw.id)||raw._deleted){skipped++;continue;}

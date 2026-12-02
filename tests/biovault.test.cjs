@@ -9,7 +9,7 @@ const html=fs.readFileSync(path.join(projectRoot,'public/index.html'),'utf8');
 let source=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 source=source.replace("import('./vendor/firebase-app.js?v=50200.1')","window.__appModule()").replace("import('./vendor/firebase-firestore.js?v=50200.1')","window.__fireModule()");
 source=source.replace("import('./vendor/firebase-auth.js?v=50200.1')","window.__authModule()");
-source+=`\nwindow.__inspect={analyze,profile,calcBmiValue,classifyBmi,reference,validDate,holoAppearance,clinicalRanges,estimateRestingEnergy,chartPeriodReadings,buildCsv,buildBackup,validateBackup,getKnowledge:()=>clinicalKnowledge,getMetricCharts:()=>metricCharts,getHolo:()=>holo,getSelected:()=>currentReading,getCacheKey:()=>CACHE_KEY,getCurrentUser:()=>currentUser,getReadings:()=>readings,getChart:()=>chartInst};`;
+source+=`\nwindow.__inspect={analyze,profile,calcBmiValue,classifyBmi,reference,validDate,holoAppearance,measuredBodyGeometry,clinicalRanges,estimateRestingEnergy,chartPeriodReadings,buildCsv,buildBackup,validateBackup,getKnowledge:()=>clinicalKnowledge,getMetricCharts:()=>metricCharts,getHolo:()=>holo,getSelected:()=>currentReading,getCacheKey:()=>CACHE_KEY,getCurrentUser:()=>currentUser,getReadings:()=>readings,getChart:()=>chartInst};`;
 const tick=()=>new Promise(r=>setTimeout(r,30));
 const sample=(id,date,protocol='Em jejum',more={})=>({id,date,weight:64,height:165,fat:28,muscle:29,visceral:6,bodyAge:28,rm:1450,waist:74,hip:98,sex:'F',age:28,protocol,_sync:'synced',...more});
 const rows=[sample('a','2026-10-01','Em jejum',{weight:60}),sample('b','2026-10-02','Hidratado',{weight:70}),sample('c','2026-10-03','Em jejum',{weight:80,fat:39,muscle:24,visceral:15,bodyAge:45,waist:90,hip:100})];
@@ -63,7 +63,7 @@ async function fill(w,values={}){
 async function run(name,test){await test();results.push(name);console.log('PASS',name);}
 (async()=>{
  await run('empty state, real local save, persistence on reload and decimal measures',async()=>{
-  const {w,dom,errors}=await setup();assert(visible(w,'emptyStateBox'));assert(w.document.getElementById('btnOpenReport').disabled);await fill(w);const saved=records(w);assert.equal(saved.length,1);assert.equal(saved[0].waist,74.5);assert.equal(saved[0]._sync,'pending');assert.match(text(w,'rightCardsColumn'),/23.9/);assert.deepEqual(errors,[]);
+  const {w,dom,errors}=await setup();assert(visible(w,'emptyStateBox'));assert(w.document.getElementById('btnOpenReport').disabled);await fill(w);const saved=records(w);assert.equal(saved.length,1);assert.equal(saved[0].waist,74.5);assert.equal(saved[0].armLeft,null);assert.equal(saved[0].thighRight,null);assert.equal(saved[0]._sync,'pending');assert.match(text(w,'rightCardsColumn'),/23.9/);assert.deepEqual(errors,[]);
   const reload=await setup(saved);assert.equal(reload.w.__inspect.getSelected().id,saved[0].id);assert(visible(reload.w,'dashboardMain'));assert.deepEqual(reload.errors,[]);reload.dom.window.close();dom.window.close();
  });
  await run('filter, stable history IDs, report, goals and share select the same measurement',async()=>{
@@ -116,6 +116,17 @@ async function run(name,test){await test();results.push(name);console.log('PASS'
   let state=w.__inspect.holoAppearance(sampleFat);assert.equal(state.fatHigh,true);assert.equal(state.visceralHigh,false);assert.equal(state.visceralColor,0x10b981);
   state=w.__inspect.holoAppearance({...sampleFat,fat:15});assert.equal(state.fatLow,true);assert.equal(state.fatHigh,false);assert.equal(state.abdomenColor,0x0ea5e9);
   state=w.__inspect.holoAppearance({...sampleFat,visceral:15});assert.equal(state.visceralColor,0xff2a5f);assert.deepEqual(errors,[]);dom.window.close();
+ });
+ await run('parametric hologram uses measured circumferences independently and preserves missing measurements',async()=>{
+  const {w,dom,errors}=await setup([sample('geometry','2026-11-20','Em jejum',{armLeft:31,armRight:34,thighLeft:52,thighRight:57})]);
+  const record=w.__inspect.getSelected(),a=w.__inspect.measuredBodyGeometry(record),b=w.__inspect.measuredBodyGeometry({...record,armLeft:37,waist:85});
+  assert.equal(a.complete,6);assert.equal(a.measured.armLeft,31);assert.equal(b.measured.armLeft,37);
+  assert.notEqual(a.sections[2][2].rx,b.sections[2][2].rx);assert.equal(a.sections[0][2].rx,b.sections[0][2].rx);
+  assert.notEqual(a.sections[4][3].rx,b.sections[4][3].rx);
+  assert.equal(w.__inspect.measuredBodyGeometry({...record,armLeft:null}).measured.armLeft,null);
+  assert.equal(w.document.getElementById('measuredHolo').dataset.measuredCount,'6');
+  assert.ok(w.document.getElementById('measuredHolo').querySelectorAll('path').length>100);
+  assert.deepEqual(errors,[]);dom.window.close();
  });
  await run('only the hologram is offered and no Three.js resource is requested',async()=>{
 

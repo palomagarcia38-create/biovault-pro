@@ -2,6 +2,9 @@ name: Build and publish BIOSHAPE Android
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['public/version.json']
 
 permissions:
   contents: write
@@ -86,6 +89,8 @@ jobs:
         run: |
           npm ci
           npm run build:web
+          npm ci --prefix tests
+          npm test
 
       - name: Build and verify signed APK
         shell: bash
