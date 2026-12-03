@@ -376,6 +376,52 @@
       ctx.fillStyle='#edffff';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
     }
   }
+  // The reference hologram is a fixed illustration. Measurements never stretch it.
+  let referenceArt;
+  function loadReference(){
+    if(!referenceArt)referenceArt=(async()=>{
+      const image=new Image();
+      image.src='assets/hologram-neutral-cyan-v44.webp';
+      await image.decode();return image;
+    })().catch(error=>{referenceArt=null;throw error;});
+    return referenceArt;
+  }
+  const referenceBands={
+    waist:[[.390,.318],[.610,.318]],hip:[[.373,.410],[.627,.410]],
+    armRight:[[.270,.276],[.352,.276]],armLeft:[[.648,.276],[.730,.276]],
+    thighRight:[[.382,.497],[.488,.497]],thighLeft:[[.512,.497],[.618,.497]]
+  };
+  function renderReference(canvas,image,record,tape,tone){
+    canvas.height=720;canvas.width=Math.round(canvas.height*image.naturalWidth/image.naturalHeight);
+    const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+    ctx.drawImage(image,0,0,w,h);
+    if(tone==='high'||tone==='very-high'){
+      const x=w*.5,y=h*.386,rx=w*.17,ry=h*.105;
+      ctx.save();
+      ctx.translate(x,y);ctx.scale(rx,ry);
+      ctx.globalCompositeOperation='screen';
+      const outer=ctx.createRadialGradient(0,0,.06,0,0,1.2);
+      outer.addColorStop(0,'rgba(246,36,83,.86)');outer.addColorStop(.32,'rgba(255,52,24,.64)');
+      outer.addColorStop(.53,'rgba(216,66,0,.38)');outer.addColorStop(.66,'rgba(255,164,34,.93)');
+      outer.addColorStop(.81,'rgba(255,142,0,.4)');outer.addColorStop(1,'rgba(255,119,0,0)');
+      ctx.fillStyle=outer;ctx.fillRect(-1.2,-1.2,2.4,2.4);
+      const core=ctx.createRadialGradient(0,0,0,0,0,.26);
+      core.addColorStop(0,'rgba(255,238,240,1)');core.addColorStop(.28,'rgba(255,143,157,.96)');
+      core.addColorStop(.7,'rgba(255,38,69,.7)');core.addColorStop(1,'rgba(255,38,69,0)');
+      ctx.fillStyle=core;ctx.fillRect(-.3,-.3,.6,.6);
+      ctx.restore();
+    }
+    const project=p=>p.map(([x,y])=>[x*w,y*h]);
+    touchBands.set(canvas,Object.entries(referenceBands).map(([key,ends])=>({key,ends:project(ends)})));
+    if(tape&&referenceBands[tape]&&record[tape]>0){
+      const [[x1,y],[x2]]=project(referenceBands[tape]);
+      ctx.save();ctx.strokeStyle='#b8fcff';ctx.fillStyle='#e7ffff';ctx.lineWidth=2;
+      ctx.shadowColor='#45d8ff';ctx.shadowBlur=8;ctx.beginPath();
+      ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+      for(const x of [x1,x2]){ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+    }
+  }
   window.SportBody={
     regionAt(canvas,clientX,clientY){
       const regions=touchBands.get(canvas);
@@ -396,25 +442,26 @@
       return nearest;
     },
     async draw(canvas,record,profile=false,tape=null,tone='neutral'){
-      const geometryKey=record?JSON.stringify([profile,...['sex','height','weight','waist','hip','armLeft','armRight','thighLeft','thighRight'].map(k=>record[k])]):'';
-      const key=JSON.stringify([geometryKey,tape,tone]);
+      const hasRecord=Boolean(record), measuredTape=record?.[tape]>0?tape:null;
+      const key=JSON.stringify([hasRecord,profile,measuredTape,tone]);
       if(key===rendered.get(canvas))return;
       touchBands.delete(canvas);
       canvas.dataset.ready='false';
       rendered.set(canvas,key);canvas.width=420;canvas.height=440;
-      if(!record?.height||!record?.weight){canvas.dataset.ready='false';return;}
+      if(!hasRecord)return;
       try{
-        meshPromise??=loadMesh();
-        const mesh=await meshPromise;
+        let image;
+        if(!profile)try{image=await loadReference();}catch{}
         if(rendered.get(canvas)!==key)return;
-        let source;
-        if(!profile){
-          try{source=await artwork('anatomy');}catch{}
+        if(image)renderReference(canvas,image,record,measuredTape,tone);
+        else{
+          meshPromise??=loadMesh();
+          const mesh=await meshPromise;
+          if(rendered.get(canvas)!==key)return;
+          // A matching neutral silhouette for profile, not the person's measurements.
+          render(canvas,mesh,{sex:'M',height:174,weight:66},profile,tone);
         }
-        if(rendered.get(canvas)!==key)return;
-        if(source)renderFront(canvas,mesh,record,source,geometryKey,tape,tone);
-        else render(canvas,mesh,record,profile,tone);
-        canvas.dataset.mode=source?'illustrated':'mesh';
+        canvas.dataset.mode=image?'reference':'mesh';
         canvas.dataset.visceralTone=tone;
         canvas.dataset.ready='true';
       }catch{meshPromise=null;rendered.delete(canvas);canvas.dataset.ready='false';}

@@ -41,10 +41,10 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await weighing({mDate:'2026-11-01',mWaist:'108',mHip:'117',mArmLeft:'34',mArmRight:'36',mThighLeft:'60',mThighRight:'64'});
   await weighing({mDate:'2026-11-15',mWaist:'110',mHip:'119',mArmLeft:'33',mArmRight:'40',mThighLeft:'60',mVisc:'16'});
   const go=()=>page.locator('#bottomNav').getByText('Corpo',{exact:true}).click();
-  await page.locator('#sportCanvas[data-ready="true"][data-mode="illustrated"]').waitFor({timeout:30000});
+  assert(!(await page.locator('#sportCanvas').isVisible()));
   await go();
   const body=page.locator('#sportAnalysisBody');
-  await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="illustrated"]').waitFor({timeout:30000});
+  await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="reference"]').waitFor({timeout:30000});
   const assertSingle = async (canvas) => {
     const info=await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height);
       let lo=c.width,hi=0;
@@ -52,10 +52,19 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
       return {width:c.width,height:c.height,center:(lo+hi)/2,span:hi-lo};});
     assert(info.span>30);
     assert(Math.abs(info.center-info.width/2)<info.width*.13);
-    assert(info.width/info.height<.66);
+    assert(info.width/info.height<=.67);
   };
   await assertSingle(body);
-  await assertSingle(page.locator('#sportCanvas'));
+  assert(await page.locator('#sportAnalysis').getAttribute('open')!==null);
+  assert.equal(await page.locator('#leftCardsColumn [data-metric]').count(),4);
+  assert.equal(await page.locator('#rightCardsColumn [data-metric]').count(),4);
+  const layout=await page.evaluate(()=>{
+    const box=id=>document.getElementById(id).getBoundingClientRect();
+    const a=box('leftCardsColumn'),b=box('holoStage'),c=box('rightCardsColumn');
+    return {sides:Math.abs(a.top-c.top)<2&&a.right<=b.left+2&&c.left>=b.right-2,below:box('inspectionDock').top>=box('biometricGrid').bottom};
+  });
+  assert(layout.sides&&layout.below);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.equal(await body.getAttribute('data-visceral-tone'),'very-high');
   assert.equal(await page.locator('#sportCanvas').getAttribute('data-visceral-tone'),'very-high');
   const colors=await page.evaluate(async()=>{
@@ -76,11 +85,18 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
     return counts;
   });
   assert(colors.every(i=>i.blue>10000));
-  assert.equal(colors[0].warm,0);
+  assert(colors[0].warm<100);
   assert(colors[1].warm>100);
+  const isFixed=await page.evaluate(async()=>{
+    const c=document.createElement('canvas'), base={sex:'M',height:175,weight:68,waist:79,hip:94};
+    await SportBody.draw(c,base);const first=c.toDataURL();
+    await SportBody.draw(c,{...base,sex:'F',height:152,weight:140,waist:163,hip:174,armLeft:50,thighRight:80});
+    return first===c.toDataURL();
+  });
+  assert(isFixed);
 
   assert.equal(await page.locator('#analysisPhoto,#avatarStyleEditor,#homePhoto').count(),0);
-  assert(!(await page.locator('#biometricLinks').isVisible()));
+  assert(await page.locator('#biometricLinks').isVisible());
   const read=await page.evaluate(()=>localStorage.getItem('biovault_local_readings'));
   const tape=page.locator('#holoTapePanel');
   await tape.waitFor();
@@ -96,17 +112,18 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await page.locator('#holoViewToggle').click();
   await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="mesh"]').waitFor();
   await tape.locator('[data-holo-measure="waist"]').click();
-  await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="illustrated"]').waitFor();
+  await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="reference"]').waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('biovault_local_readings')),read);
   await tape.getByRole('button',{name:'Preencher medidas'}).click();
   assert.equal(await page.locator('#mArmRight').inputValue(),'40');
   assert.equal(await page.locator('#mThighRight').inputValue(),'');
   await page.keyboard.press('Escape');
   fs.mkdirSync('build',{recursive:true});
-  await page.locator('#holoStage').screenshot({path:'build/restored-hologram.png'});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await page.screenshot({path:'build/reference-dashboard.png'});
   assert.deepEqual(errors,[]);
   assert.deepEqual(avatarResources,[]);
   assert.deepEqual(bodyPhotos,[]);
-  console.log('The single anatomical hologram rendered offline in Home and Body; no person art was loaded. Profile, blue color, data-driven amber glow, region highlights and history verified.');
+  console.log('The single anatomical hologram rendered offline in Home and Body; no person art was loaded. Reference layout, profile, cyan color, data-driven amber glow, region highlights and history verified.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

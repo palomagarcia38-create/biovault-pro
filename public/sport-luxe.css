@@ -284,3 +284,85 @@ body.pb-20,#appRoot,#appHeader{background:#080909!important;background-image:non
 #homeSummary .sport-orbit{display:none}
 #homeSummary .sport-beam{background:linear-gradient(90deg,transparent,#9efaff,transparent);box-shadow:0 0 7px #77d7faaf;z-index:4}
 #bioMap #holoStatus{color:#9bdde6}
+
+/* Reference dashboard: one fixed cyan hologram framed by eight readout cards. */
+:root{--ref-cyan:#84ecff;--ref-blue:#071927;--ref-ink:#030a13}
+html body{background:radial-gradient(ellipse at 50% 21%,#072139 0,#030b16 56%,#02060d 95%)!important}
+#appRoot #appHeader{max-width:620px;padding:8px 12px 0!important}
+#appRoot #appHeader>.panel-dark{background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
+#appRoot #appHeader .brand-row{position:relative;min-height:65px;display:flex!important;justify-content:center;align-items:center;gap:3px;background:none!important;padding:6px 0 12px!important;margin:0!important;border-bottom:1px solid #30556c;box-shadow:none!important}
+#appRoot #appHeader .brand-row::before,#appRoot #appHeader .brand-row::after{content:none!important}
+#appRoot .brand-icon,#appRoot .brand-description{display:none!important}
+#appRoot .brand-copy{text-align:center}
+#appRoot .brand-line{display:grid;justify-items:center;gap:2px}
+#appRoot .brand-line h1{font:800 clamp(25px,7.5vw,37px)/1.05 'Orbitron',system-ui!important;letter-spacing:.013em;color:#a1f2ff!important;text-shadow:0 0 13px #62d5ff48}
+#appRoot .brand-line .model-label{display:block!important;font:700 8px/1.2 'JetBrains Mono',monospace;letter-spacing:.12em;color:#9dc4d8!important;background:none;border:0;padding:0}
+#appRoot #appHeader #updateAppButton,#appRoot #appHeader .sport-settings{position:absolute;top:10px;right:0;background:#09202f!important;border:1px solid #477d99!important;color:#a9e9fa!important;min-height:29px;box-shadow:none!important}
+#appRoot #appHeader .sport-settings{top:10px;left:0;right:auto;width:30px;display:grid!important;place-items:center}
+#appRoot #appHeader #updateAppButton{font:650 8px/1 system-ui;padding:5px;max-width:61px;white-space:nowrap}
+#sportAnalysis>summary{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+#sportAnalysis #dashboardMain{max-width:650px;padding:0 9px!important}
+#sportAnalysis #bioMap{position:relative;margin:0!important;padding:4px 7px 11px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:radial-gradient(ellipse at 50% 35%,#0e2f45 0,#081d30 27%,#050e1d 70%,#030a13 100%)!important}
+#bioMap::before,#bioMap::after{pointer-events:none}
+#bioMap>.map-heading{position:relative!important;inset:auto!important;min-height:20px;padding:2px 1px!important;margin:0 0 4px!important;border:0!important;opacity:.8}
+#bioMap>.map-heading h2,#bioMap #activeReadingBadge{font:650 8px/1.15 'JetBrains Mono',monospace}
+#bioMap .map-led{width:4px;height:4px}
+#bioMap #biometricGrid{position:relative;max-width:none!important;min-height:0!important;height:clamp(418px,124vw,520px);display:grid!important;grid-template-columns:minmax(0,21%) minmax(0,58%) minmax(0,21%)!important;grid-template-rows:1fr!important;gap:0!important;margin:0!important;padding:0!important;isolation:isolate;overflow:visible}
+#bioMap #biometricGrid>#leftCardsColumn,#bioMap #biometricGrid>#rightCardsColumn{grid-row:1!important;align-self:stretch;justify-content:space-between;gap:7px!important;padding:14% 0 55%!important;z-index:5;min-width:0;min-height:0}
+#bioMap #biometricGrid>#leftCardsColumn{grid-column:1!important}
+#bioMap #biometricGrid>#rightCardsColumn{grid-column:3!important}
+#bioMap #biometricGrid>#holoStage{grid-column:2!important;grid-row:1!important;align-self:stretch;width:100%;height:100%!important;min-height:0!important;border:0!important;padding:0!important;overflow:visible!important;background:none!important;z-index:1}
+#bioMap #holoStage #holoPortrait{inset:-1% -30% 14px!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important;isolation:isolate}
+#bioMap #holoPortrait::before{display:block;inset:7% 4% 5%;opacity:.32;background-size:47px 51px,79px 77px,83px 61px}
+#bioMap #holoPortrait::after{display:none!important}
+#bioMap #holoPortrait .holo-scan-track{inset:4% 28% 13%;opacity:.38;z-index:3}
+#sportAnalysis #sportAnalysisBody[data-ready=true]{filter:none!important}
+#bioMap #holoStage>#holoStatus{font:600 8px/1.1 'JetBrains Mono',monospace!important;bottom:1px!important;max-width:100%;color:#92b7ca;text-align:center}
+#bioMap #holoStage>#holoViewToggle{position:absolute!important;top:auto!important;bottom:13px!important;right:-1px!important;margin:0!important;min-height:22px!important;padding:3px 6px!important;font-size:8px!important;z-index:6;color:#aed8ed!important;border:1px solid #417189!important;background:#0a2030!important}
+#bioMap #biometricLinks{display:block;z-index:4}
+#bioMap #biometricGrid .metric-card.hud-panel{display:flex!important;flex:1 1 0;min-width:0;min-height:0!important;height:auto!important;max-height:none!important;padding:7px 4px 5px!important;gap:1px!important;overflow:hidden;text-align:center;border-radius:9px!important;border:1px solid #42849ec9!important;background:linear-gradient(155deg,#163d50f7,#071927fc 74%)!important;box-shadow:inset 0 0 12px #61cef31d,0 0 10px #57bddb18!important}
+#bioMap #biometricGrid .metric-card.hud-panel.altered-node{border-color:#f5ab6bd8!important;background:linear-gradient(155deg,#48271ff5,#21131bf5 70%)!important;box-shadow:inset 0 0 12px #ffa4572e,0 0 9px #ff97343b!important}
+#bioMap #biometricGrid .metric-card.hud-panel.alert-danger-border{border-color:#ef7959!important;background:linear-gradient(155deg,#532726,#24131a 72%)!important;box-shadow:inset 0 0 10px #f3855a30,0 0 9px #ff5e4c40!important}
+#bioMap #biometricGrid .metric-card[aria-pressed=true]{outline:1px solid #d0f9ff;outline-offset:-2px}
+#bioMap #biometricGrid .metric-title{display:flex!important;align-items:center;justify-content:center;min-width:0;min-height:18px;font:700 clamp(7px,1.9vw,10px)/1.07 system-ui!important;letter-spacing:.008em!important;color:#b9dce8!important;white-space:normal!important}
+#bioMap #biometricGrid .metric-full-label,#bioMap #biometricGrid .metric-glyph{display:none!important}
+#bioMap #biometricGrid .metric-short-label{display:inline!important}
+#bioMap #biometricGrid .metric-value{margin:3px 0 2px!important;min-width:0;white-space:nowrap;font:800 clamp(12px,3.7vw,19px)/1.1 'Orbitron',system-ui!important;letter-spacing:-.05em;color:#a8ecfc!important}
+#bioMap #biometricGrid .altered-node .metric-value{color:#ffb06c!important}
+#bioMap #biometricGrid .metric-unit{margin-left:1px!important;font:650 7px/1 system-ui!important;letter-spacing:0}
+#bioMap #biometricGrid .metric-status{min-height:0!important;margin:1px 0 0!important;font:700 clamp(6px,1.6vw,8px)/1.04 system-ui!important;overflow-wrap:anywhere}
+#bioMap #biometricGrid .metric-sub,#bioMap #biometricGrid .metric-estimate{display:none!important}
+#bioMap #biometricGrid .metric-card[data-compare=true] .metric-sub{display:block!important;font:600 7px/1.1 system-ui;margin:2px 0}
+#bioMap #biometricGrid :is(.metric-reference-bar,.metric-value-line){display:flex;height:5px!important;min-height:5px;max-height:5px;margin:3px 0 2px!important;border-radius:5px;flex-shrink:0;width:100%}
+#bioMap #inspectionDock{margin:4px 0 11px!important;padding:9px 10px!important;min-height:65px;border-radius:10px!important;border:1px solid #e99966!important;background:linear-gradient(108deg,#301d1c,#241221 77%)!important;box-shadow:inset 0 0 10px #ff923342,0 0 10px #f8784033}
+#bioMap #inspectionDock[data-alert=false]{border-color:#42849e!important;background:linear-gradient(110deg,#112c3d,#071d2b)!important;box-shadow:none}
+#bioMap #inspectionDock .dock-label{color:#e8b792;font:700 8px/1.2 'Orbitron',system-ui!important;letter-spacing:.07em}
+#bioMap #inspectionDock #phenotypeTitle{font:780 11px/1.13 system-ui!important;color:#ffb899}
+#bioMap #inspectionDock[data-alert=false] #phenotypeTitle{color:#a8ecfc}
+#bioMap #inspectionDock #phenotypeDesc{font:500 9px/1.21 system-ui!important;color:#bcadad}
+#bioMap #inspectionDock #phenotypeBadge{display:none!important}
+#bioMap #inspectionDock .dock-action{min-height:34px;white-space:nowrap;color:#b5f2ff;border:1px solid #4d9cba;background:#10354d!important;font:750 8px/1 system-ui!important;padding:5px 8px!important}
+#bioMap .reference-policy-note{position:static!important;color:#9baec1!important;font-size:9px!important;margin:7px 0!important}
+#referenceTools{max-width:620px!important;margin:10px auto;padding-bottom:18px}
+#referenceTools .reference-tools-inner{padding:10px!important;background:#0a1928!important;border-color:#2c5266}
+#referenceTools #homeSummary .sport-stage,#referenceTools #sportTapePanel{display:none!important}
+#bottomNav{background:#05111fee!important;border-color:#2d6078!important;box-shadow:0 -3px 16px #070d23de!important;border-radius:15px!important}
+#bottomNav button{color:#9ebdce!important}
+#bottomNav button[aria-current=page],#bottomNav button[aria-current=page] i{color:#9cedff!important;background:#103148!important;text-shadow:0 0 8px #53d9ff90!important}
+#bottomNav .sport-nav-add i{background:#143c50!important;color:#b7f7ff!important;border-color:#69d9f7!important;box-shadow:0 0 16px #36bdff5c!important}
+@media(min-width:620px){
+ #bioMap #biometricGrid>#leftCardsColumn,#bioMap #biometricGrid>#rightCardsColumn{padding:7% 0 28%!important}
+ #bioMap #holoStage #holoPortrait{inset:-1% -13% 19px!important}
+}
+@media print{
+ #sportAnalysis>summary{display:none}
+ #bioMap #biometricGrid #holoStage{display:none!important}
+ #bioMap #biometricGrid{height:auto}
+}
+#bioMap #holoStage>#holoViewToggle{left:auto!important;right:0!important;bottom:13px!important;transform:none!important;z-index:25!important;pointer-events:auto!important}
+#bioMap #holoPortrait #measuredHolo{visibility:hidden!important}
+#bioMap #holoPortrait:has(#sportAnalysisBody[data-ready=false]) #holoArtCool{opacity:1!important;visibility:visible!important;filter:none;transform:translateX(-50%)}
+#bioMap #holoPortrait:has(#sportAnalysisBody[data-ready=false]) #holoArtWarm,
+#bioMap #holoPortrait:has(#sportAnalysisBody[data-ready=false]) #portraitVisceralCore{visibility:hidden!important}
+#bottomNav .sport-nav-add{background:radial-gradient(ellipse,#16455b,#0b1c2b)!important;border-color:#6fe3fc!important;box-shadow:0 0 12px #3bbde653!important}
+#bottomNav .sport-nav-add i{background:none!important;box-shadow:none!important}

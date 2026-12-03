@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.13</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.14</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -633,68 +633,18 @@ body{background-color:#100f12}
           <div class="brand-copy">
             <div class="brand-line flex items-center gap-2 flex-wrap">
               <h1 class="hud-font font-extrabold text-sm sm:text-base text-white tracking-wider">BioShape</h1>
-              <span class="model-label">PERFORMANCE · COMPOSIÇÃO · SAÚDE</span>
+              <span class="model-label">BIOIMPEDÂNCIA MULTIMARCA</span>
 
             </div>
-            <p class="brand-description text-[11px] text-slate-400 mt-0.5">Holograma • Composição e evolução</p>
+            <p class="brand-description text-[11px] text-slate-400 mt-0.5"></p>
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.13
+          ↻ v5.3.14
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
-      <!-- CONTROLES SUPERIORES -->
-      <section id="homeSummary" aria-label="Resumo da pessoa ativa">
-        <div class="sport-greeting"><div id="personContext"><span id="personContextName">Seu acompanhamento</span><span id="personContextMeta"></span><strong id="homePersonName" hidden></strong></div><span id="homeWeightDate"></span></div>
-        <section class="sport-stage" aria-label="Visual corporal">
-          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar vista frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
-          <div class="sport-model"><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Holograma corporal com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
-          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Visualização</span><button type="button" data-sport-view="front" aria-pressed="true">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
-          <button type="button" id="sportTapeToggle" aria-expanded="false" aria-controls="sportTapePanel"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i><span id="sportEstimate">Medidas do modelo</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-        </section>
-        <section id="sportTapePanel" aria-label="Medidas do modelo" hidden>
-          <div class="tape-title"><h3>Medidas do modelo</h3><button type="button" id="sportTapeEdit">Editar pesagem</button></div>
-          <div id="sportTapeChoices" role="group" aria-label="Selecionar região"></div><p id="sportTapeMessage" role="status"></p>
-        </section>
-        <div class="sport-stats"><button type="button" data-sport-metric="weight"><span>Peso atual</span><strong id="homeWeight">Sem pesagem</strong><small id="sportWeightDelta"></small></button><button type="button" data-sport-metric="bmi"><i class="fa-solid fa-weight-scale"></i><span>IMC</span><b id="sportBmi">—</b></button><button type="button" data-sport-metric="visceral"><i class="fa-solid fa-lungs"></i><span>Visceral</span><b id="sportVisceral">—</b></button><button type="button" data-sport-metric="bodyAge"><i class="fa-solid fa-calendar"></i><span>Idade corporal</span><b id="sportAge">—</b></button><button type="button" data-sport-metric="rm"><i class="fa-solid fa-fire"></i><span>TMB · kcal</span><b id="sportRm">—</b></button></div>
-        <section class="sport-chart"><header><h2>Evolução</h2><select id="sportPeriod" aria-label="Período da evolução"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option><option value="0">Todo o histórico</option></select></header><div class="sport-tabs" aria-label="Indicador do gráfico"><button type="button" data-trend="weight" aria-pressed="true">Peso</button><button type="button" data-trend="fat" aria-pressed="false">Gordura</button><button type="button" data-trend="muscle" aria-pressed="false">Músculo</button></div><div id="sportTrend"></div></section>
-        <div class="sport-goal"><button type="button" id="homeAddGoal" data-home-action="goal"><i class="fa-solid fa-bullseye"></i> <span id="sportGoalTitle">Definir minha meta</span><b id="sportGoalValue"></b></button><small id="sportGoalRemaining"></small><progress id="sportGoalProgress" max="100" hidden></progress></div>
-        <div class="home-actions"><button type="button" id="homeAddWeighing" class="neon-btn" data-home-action="weighing"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nova pesagem</button></div>
-      </section>
-      <details id="profileDrawer"><summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Perfil e ferramentas <i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary>
-      <div class="sport-profile-meta"><span>Altura <b id="homeHeight">Não informada</b></span><p id="homeWeightControl"></p><button type="button" id="goalRibbon" onclick="openGoalPlan()">Minhas metas</button><button type="button" data-app-nav="training">Treinos</button><button type="button" onclick="openQuickPanel('history')">Histórico</button></div>
-      <div id="profileControls" class="flex flex-wrap items-center gap-2">
-        <label class="person-name-control">Seu nome<input id="profileNameInput" type="text" maxlength="80" autocomplete="name" placeholder="Como você se chama?" onchange="saveProfilePrefs(); renderPersonContext()" /></label>
-        <select id="sexSelect" onchange="saveProfilePrefs(); recomputeAll()" class="bg-[#081222] border border-slate-700/80 text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 outline-none">
-          <option value="" selected>Sexo de referência</option><option value="F">Sexo: Feminino</option>
-          <option value="M">Sexo: Masculino</option>
-        </select>
 
-        <div class="flex items-center gap-1.5 bg-[#081222] border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs">
-          <span class="text-slate-400">Idade Real:</span>
-          <input type="number" id="realAgeInput" required value="" min="18" max="120" onchange="saveProfilePrefs(); recomputeAll()" class="w-10 bg-transparent text-white font-extrabold text-center outline-none mono" />
-          <span class="text-slate-400">anos</span>
-        </div>
-
-        <label class="flex items-center gap-1 bg-[#081222] border border-sky-500/40 rounded-xl px-2.5 py-1.5 text-xs">
-          <span class="text-sky-400 font-semibold">Altura:</span>
-          <input type="number" id="heightCmInput" required value="" min="100" max="220" step="0.1" onchange="saveProfilePrefs(); recomputeAll()" aria-label="Altura em centímetros" class="w-14 bg-transparent text-white font-extrabold text-center outline-none mono" />
-          <span class="text-slate-400">cm</span>
-        </label>
-        <button onclick="openNewWeighingModal()" class="neon-btn text-slate-950 hud-font font-extrabold text-[11px] px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20">
-          + Nova Pesagem
-        </button>
-
-        <button type="button" id="quickHistoryButton" onclick="openQuickPanel('history')" class="hud-quick-button"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico</button>
-        <button type="button" id="quickChartButton" onclick="openQuickPanel('chart')" class="hud-quick-button hud-quick-amber"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Evolução</button>
-        <button id="btnOpenReport" onclick="openReportModal()" class="bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 mono font-bold text-[11px] px-3.5 py-2 rounded-xl">
-          Gerar Laudo PDF
-        </button>
-      </div>
-<div class="data-tools"><span>Seus registros</span><button type="button" onclick="exportCsv()">Exportar CSV</button><button type="button" onclick="exportBackup()">Baixar backup</button><button type="button" onclick="document.getElementById('backupFileInput').click()">Restaurar backup</button><input type="file" id="backupFileInput" accept=".json,application/json" hidden /><p>PDF e gráficos continuam disponíveis. Na restauração, você revisa os registros antes de adicionar.</p></div>
-      </details>
-      <div id="accountBar"><span id="syncPill" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-medium">● Conectando...</span><span id="accountEmail">Uso neste aparelho</span><button id="accountLoginButton" type="button" onclick="showAccountLogin()">Entrar</button><button id="accountLogoutButton" type="button" onclick="logoutAccount()" hidden>Sair</button><button id="importDeviceButton" type="button" onclick="importDeviceHistory()" hidden>Trazer histórico deste aparelho</button><span id="updateStatus" role="status"></span></div>
     </div>
   </header>
 
@@ -708,7 +658,7 @@ body{background-color:#100f12}
     </section>
   </div>
   <!-- MAPA BIOMÉTRICO INTERATIVO -->
-  <details id="sportAnalysis"><summary>Análise detalhada <span>Indicadores e comparações</span></summary>
+  <details id="sportAnalysis" open><summary inert aria-hidden="true">Análise detalhada <span>Indicadores e comparações</span></summary>
   <main id="dashboardMain" class="max-w-7xl mx-auto px-3 space-y-3">
     <p id="filterEmpty" class="hidden panel-dark cyber-panel hud-corners rounded-2xl p-4 text-sm text-slate-300">Nenhuma medição para exibir.</p>
     <section id="bioMap" class="panel-dark cyber-panel hud-corners scanner-grid rounded-2xl p-3.5 sm:p-4 space-y-3.5">
@@ -720,11 +670,9 @@ body{background-color:#100f12}
         <span id="activeReadingBadge" class="text-[11px] text-slate-400 mono">--/--/----</span>
       </div>
 
-      <p class="reference-policy-note">Mesmas faixas de acompanhamento por sexo e idade, com ou sem origem informada. Veja a fonte e os limites ao tocar no indicador.</p>
-      <p id="comparisonSourceNotice" class="source-notice" role="status" hidden></p>
       <!-- GRID CENTRAL -->
       <div id="biometricGrid" class="grid grid-cols-12 gap-1.5 sm:gap-3 items-center pt-1">
-        <canvas id="biometricLinks" aria-hidden="true" hidden></canvas>
+        <canvas id="biometricLinks" aria-hidden="true"></canvas>
         <div class="col-span-4 space-y-2.5" id="leftCardsColumn"></div>
 
         <!-- 3D INTERATIVO COM A VISUALIZAÇÃO ANTERIOR DISPONÍVEL EM 2D -->
@@ -735,7 +683,7 @@ body{background-color:#100f12}
             <button type="button" id="holoMode3d" data-holo-mode="3d" aria-pressed="false">3D</button>
             <button type="button" id="holoMode2d" data-holo-mode="2d" aria-pressed="false">2D</button>
           </div>
-          <div id="holoPortrait" data-warm="false" role="img" aria-label="Modelo corporal geométrico estimado com varredura animada. Circunferências registradas ajustam a geometria; não é um escaneamento anatômico.">
+          <div id="holoPortrait" data-warm="false" role="img" aria-label="Holograma azul de proporções fixas. Ilustração, não é um escaneamento corporal.">
             <img id="holoArtCool" class="holo-art-image" src="assets/hologram-neutral-cyan-v44.webp" alt="" width="1024" height="1536" fetchpriority="high" decoding="async" />
             <img id="holoArtWarm" class="holo-art-image" src="assets/hologram-neutral-amber-v44.webp" alt="" width="1024" height="1536" decoding="async" />
             <canvas id="sportAnalysisBody" width="420" height="440" aria-hidden="true"></canvas>
@@ -802,6 +750,19 @@ body{background-color:#100f12}
         <div class="col-span-4 space-y-2.5" id="rightCardsColumn"></div>
       </div>
 
+      <!-- RESUMO DOS INDICADORES -->
+      <div id="inspectionDock" data-alert="false" role="region" aria-label="Resumo dos indicadores">
+        <div>
+          <span class="dock-label">INSPEÇÃO DOS INDICADORES</span>
+          <h3 id="phenotypeTitle" class="text-sm font-extrabold text-sky-400 mt-0.5">--</h3>
+          <p id="phenotypeDesc" class="text-xs text-slate-300 mt-0.5">--</p>
+        </div>
+        <span id="phenotypeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold shrink-0">
+          --
+        </span>
+        <button type="button" id="inspectReadingButton" class="dock-action" onclick="inspectCurrentReading()">ANALISAR <i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
+      </div>
+
       <div id="holoTapePanel" class="avatar-map-measures" aria-label="Medidas desta pesagem" hidden>
         <header><h3>Medidas desta pesagem</h3><button type="button" id="holoTapeEdit">Preencher medidas</button></header>
         <p id="holoTapeDetail" class="avatar-map-detail" aria-live="polite">Toque numa medida para destacar a região no holograma.</p>
@@ -816,19 +777,8 @@ body{background-color:#100f12}
         </div>
         <span id="rcqBadge" class="mono font-bold text-slate-300">RCQ: --</span>
       </div>
-      <!-- RESUMO DOS INDICADORES -->
-      <div id="inspectionDock" data-alert="false" role="region" aria-label="Resumo dos indicadores">
-        <div>
-          <span class="dock-label">INSPEÇÃO DOS INDICADORES</span>
-          <h3 id="phenotypeTitle" class="text-sm font-extrabold text-sky-400 mt-0.5">--</h3>
-          <p id="phenotypeDesc" class="text-xs text-slate-300 mt-0.5">--</p>
-        </div>
-        <span id="phenotypeBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold shrink-0">
-          --
-        </span>
-        <button type="button" id="inspectReadingButton" class="dock-action" onclick="inspectCurrentReading()">ANALISAR <i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
-      </div>
-
+      <p class="reference-policy-note">Mesmas faixas de acompanhamento por sexo e idade, com ou sem origem informada. Veja a fonte e os limites ao tocar no indicador.</p>
+      <p id="comparisonSourceNotice" class="source-notice" role="status" hidden></p>
       <!-- COMPARAR ANTES x ATUAL -->
       <div class="compare-toolbar rounded-xl bg-[#07101f] border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <button id="btnToggleCompare" onclick="toggleCompareMode()" class="flex items-center gap-2 font-semibold text-slate-300">
@@ -890,6 +840,62 @@ body{background-color:#100f12}
       <div id="subView-history" class="hidden space-y-2 text-xs"></div>
     </section>
   </main></details>
+  <div id="referenceTools" class="max-w-7xl mx-auto px-3 no-print">
+    <div class="panel-dark cyber-panel rounded-2xl reference-tools-inner">
+      <!-- CONTROLES SUPERIORES -->
+      <section id="homeSummary" aria-label="Resumo da pessoa ativa">
+        <div class="sport-greeting"><div id="personContext"><span id="personContextName">Seu acompanhamento</span><span id="personContextMeta"></span><strong id="homePersonName" hidden></strong></div><span id="homeWeightDate"></span></div>
+        <section class="sport-stage" aria-label="Visual corporal">
+          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar vista frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
+          <div class="sport-model"><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Holograma corporal com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
+          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Visualização</span><button type="button" data-sport-view="front" aria-pressed="true">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
+          <button type="button" id="sportTapeToggle" aria-expanded="false" aria-controls="sportTapePanel"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i><span id="sportEstimate">Medidas do modelo</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+        </section>
+        <section id="sportTapePanel" aria-label="Medidas do modelo" hidden>
+          <div class="tape-title"><h3>Medidas do modelo</h3><button type="button" id="sportTapeEdit">Editar pesagem</button></div>
+          <div id="sportTapeChoices" role="group" aria-label="Selecionar região"></div><p id="sportTapeMessage" role="status"></p>
+        </section>
+        <div class="sport-stats"><button type="button" data-sport-metric="weight"><span>Peso atual</span><strong id="homeWeight">Sem pesagem</strong><small id="sportWeightDelta"></small></button><button type="button" data-sport-metric="bmi"><i class="fa-solid fa-weight-scale"></i><span>IMC</span><b id="sportBmi">—</b></button><button type="button" data-sport-metric="visceral"><i class="fa-solid fa-lungs"></i><span>Visceral</span><b id="sportVisceral">—</b></button><button type="button" data-sport-metric="bodyAge"><i class="fa-solid fa-calendar"></i><span>Idade corporal</span><b id="sportAge">—</b></button><button type="button" data-sport-metric="rm"><i class="fa-solid fa-fire"></i><span>TMB · kcal</span><b id="sportRm">—</b></button></div>
+        <section class="sport-chart"><header><h2>Evolução</h2><select id="sportPeriod" aria-label="Período da evolução"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option><option value="0">Todo o histórico</option></select></header><div class="sport-tabs" aria-label="Indicador do gráfico"><button type="button" data-trend="weight" aria-pressed="true">Peso</button><button type="button" data-trend="fat" aria-pressed="false">Gordura</button><button type="button" data-trend="muscle" aria-pressed="false">Músculo</button></div><div id="sportTrend"></div></section>
+        <div class="sport-goal"><button type="button" id="homeAddGoal" data-home-action="goal"><i class="fa-solid fa-bullseye"></i> <span id="sportGoalTitle">Definir minha meta</span><b id="sportGoalValue"></b></button><small id="sportGoalRemaining"></small><progress id="sportGoalProgress" max="100" hidden></progress></div>
+        <div class="home-actions"><button type="button" id="homeAddWeighing" class="neon-btn" data-home-action="weighing"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nova pesagem</button></div>
+      </section>
+      <details id="profileDrawer"><summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> Perfil e ferramentas <i class="fa-solid fa-angle-down" aria-hidden="true"></i></summary>
+      <div class="sport-profile-meta"><span>Altura <b id="homeHeight">Não informada</b></span><p id="homeWeightControl"></p><button type="button" id="goalRibbon" onclick="openGoalPlan()">Minhas metas</button><button type="button" data-app-nav="training">Treinos</button><button type="button" onclick="openQuickPanel('history')">Histórico</button></div>
+      <div id="profileControls" class="flex flex-wrap items-center gap-2">
+        <label class="person-name-control">Seu nome<input id="profileNameInput" type="text" maxlength="80" autocomplete="name" placeholder="Como você se chama?" onchange="saveProfilePrefs(); renderPersonContext()" /></label>
+        <select id="sexSelect" onchange="saveProfilePrefs(); recomputeAll()" class="bg-[#081222] border border-slate-700/80 text-slate-200 text-xs font-semibold rounded-xl px-3 py-2 outline-none">
+          <option value="" selected>Sexo de referência</option><option value="F">Sexo: Feminino</option>
+          <option value="M">Sexo: Masculino</option>
+        </select>
+
+        <div class="flex items-center gap-1.5 bg-[#081222] border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs">
+          <span class="text-slate-400">Idade Real:</span>
+          <input type="number" id="realAgeInput" required value="" min="18" max="120" onchange="saveProfilePrefs(); recomputeAll()" class="w-10 bg-transparent text-white font-extrabold text-center outline-none mono" />
+          <span class="text-slate-400">anos</span>
+        </div>
+
+        <label class="flex items-center gap-1 bg-[#081222] border border-sky-500/40 rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="text-sky-400 font-semibold">Altura:</span>
+          <input type="number" id="heightCmInput" required value="" min="100" max="220" step="0.1" onchange="saveProfilePrefs(); recomputeAll()" aria-label="Altura em centímetros" class="w-14 bg-transparent text-white font-extrabold text-center outline-none mono" />
+          <span class="text-slate-400">cm</span>
+        </label>
+        <button onclick="openNewWeighingModal()" class="neon-btn text-slate-950 hud-font font-extrabold text-[11px] px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20">
+          + Nova Pesagem
+        </button>
+
+        <button type="button" id="quickHistoryButton" onclick="openQuickPanel('history')" class="hud-quick-button"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico</button>
+        <button type="button" id="quickChartButton" onclick="openQuickPanel('chart')" class="hud-quick-button hud-quick-amber"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Evolução</button>
+        <button id="btnOpenReport" onclick="openReportModal()" class="bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 mono font-bold text-[11px] px-3.5 py-2 rounded-xl">
+          Gerar Laudo PDF
+        </button>
+      </div>
+<div class="data-tools"><span>Seus registros</span><button type="button" onclick="exportCsv()">Exportar CSV</button><button type="button" onclick="exportBackup()">Baixar backup</button><button type="button" onclick="document.getElementById('backupFileInput').click()">Restaurar backup</button><input type="file" id="backupFileInput" accept=".json,application/json" hidden /><p>PDF e gráficos continuam disponíveis. Na restauração, você revisa os registros antes de adicionar.</p></div>
+      </details>
+      <div id="accountBar"><span id="syncPill" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-medium">● Conectando...</span><span id="accountEmail">Uso neste aparelho</span><button id="accountLoginButton" type="button" onclick="showAccountLogin()">Entrar</button><button id="accountLogoutButton" type="button" onclick="logoutAccount()" hidden>Sair</button><button id="importDeviceButton" type="button" onclick="importDeviceHistory()" hidden>Trazer histórico deste aparelho</button><span id="updateStatus" role="status"></span></div>
+    </div>
+  </div>
+
 
   <!-- MODAL: + NOVA PESAGEM -->
   <div id="newWeighingModal" role="dialog" aria-modal="true" aria-labelledby="weighingModalTitle" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 no-print">
@@ -1021,7 +1027,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.13</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.14</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1364,7 +1370,7 @@ function renderMeasuredHolo(record){
   svg.setAttribute('viewBox',(-maxX)+' 0 '+(maxX*2)+' 230');
   svg.innerHTML='<ellipse cx="0" cy="220" rx="48" ry="5" stroke="#e6b85d" stroke-opacity=".65" fill="#a5792420"/><ellipse cx="0" cy="220" rx="34" ry="3" stroke="#e6b85d" stroke-opacity=".35" fill="none"/>'+faces.sort((a,b)=>a.depth-b.depth).map(f=>f.html).join('')+lines.join('');
   svg.dataset.measuredCount=String(model.complete);
-  portrait.setAttribute('aria-label','Holograma estimado: '+model.complete+' de 6 circunferências registradas; demais proporções aproximadas.');
+  portrait.setAttribute('aria-label','Holograma de proporções fixas. '+model.complete+' de 6 circunferências registradas, sem reconstrução corporal.');
   return model;
 }
 
@@ -1372,19 +1378,41 @@ function updatePortraitState(record) {
   const state=holoAppearance(record);
   $('holoPortrait').dataset.warm=String(state.fatHigh);
   // Illustrative width, not a reconstruction or a measured regional heatmap.
-  $('holoPortrait').style.setProperty('--body-width',String(clampHolo(state.volume,.9,1.18)));
+  $('holoPortrait').style.setProperty('--body-width','1');
   $('portraitVisceralCore').style.color=`#${state.visceralColor.toString(16).padStart(6,'0')}`;
   $('holoPortrait').dataset.visceral=state.visceralHigh?'high':'normal';
   setHoloMode(holo.mode);
   const model=renderMeasuredHolo(record);
-  if(model)$('holoStatus').textContent='Modelo estimado · '+model.complete+'/6 medidas · brilho ilustrativo';
+  if(model)$('holoStatus').textContent='Ilustração fixa · '+model.complete+'/6 medidas';
   $('holoStatus').title='O brilho quente é um sinal visual do nível visceral informado; não é um mapa de gordura.';
   scheduleBiometricLinks();
 }
 function scheduleBiometricLinks() {
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(drawBiometricLinks);
 }
-function drawBiometricLinks() { /* General metrics have no anatomical anchors. */ }
+function drawBiometricLinks() {
+  // Lines link general cards to the surrounding scanner frame, never to tissues.
+  if(typeof CanvasRenderingContext2D==='undefined')return;
+  const grid=$('biometricGrid'), links=$('biometricLinks');
+  const b=grid.getBoundingClientRect();
+  if(!b.width||!b.height)return;
+  const ctx=links.getContext('2d');if(!ctx)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  links.width=Math.round(b.width*dpr);links.height=Math.round(b.height*dpr);
+  ctx.scale(dpr,dpr);ctx.lineWidth=.85;
+  for(const [id,direction] of [['leftCardsColumn',1],['rightCardsColumn',-1]]){
+    for(const [n,card] of [...$(id).children].entries()){
+      const r=card.getBoundingClientRect();
+      const x=(direction===1?r.right:r.left)-b.left, y=r.top+r.height*.51-b.top;
+      const a=x+direction*5,z=x+direction*Math.min(27,b.width*.065);
+      const ey=y+([21,10,-13,-26][n]||0);
+      const warm=card.classList.contains('altered-node');
+      ctx.strokeStyle=warm?'#f9a573a8':'#72e5f29b';ctx.fillStyle=warm?'#ffc190':'#a1efff';
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,y);ctx.lineTo(z,ey);ctx.stroke();
+      ctx.beginPath();ctx.arc(z,ey,1.6,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
 function inspectCurrentReading() {
   if(!currentReading)return;
   const key=currentAnalyses[selectedMetricKey]?.altered?selectedMetricKey:Object.keys(currentAnalyses).find(k=>currentAnalyses[k].altered)||selectedMetricKey;
@@ -1809,7 +1837,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.13';
+const APP_VERSION='5.3.14';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
