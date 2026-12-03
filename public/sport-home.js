@@ -56,7 +56,7 @@
     const r=history.at(-1),canvas=$('sportCanvas');
     const model=r?{...r,height:api.profile(r).height,sex:api.profile(r).sex}:r;
     canvas.parentElement.dataset.display=viewMode;
-    window.BodyPhotos.bind($('homePhoto'),api.scope,r,model?.sex);
+    window.BodyPhotos.bind($('homePhoto'),api.scope,r);
     if(viewMode!=='photo')window.SportBody.draw(canvas,model,viewMode==='side',selectedTape);
     updateTape(r);
     document.querySelectorAll('[data-sport-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sportView===viewMode)));

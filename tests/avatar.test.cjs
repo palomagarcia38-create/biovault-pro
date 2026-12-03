@@ -16,6 +16,7 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   browser=await chromium.launch({executablePath:process.env.BIOVAULT_CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader']});
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(12000);
   let externalAvatarRequests=0, generating=false;
   await page.route('**/*',route=>{
    if(route.request().url().startsWith(origin))return route.continue();
@@ -25,55 +26,77 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await page.goto(origin);
   const local=()=>page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();
   await local();
-  await page.locator('#homeAddWeighing').click();
-  for(const [id,value] of Object.entries({mPersonName:'Pessoa de teste',mAge:'28',mHeight:'165',mWeight:'65'}))await page.locator('#'+id).fill(value);
-  await page.locator('#mSex').selectOption('F');
-  await page.locator('#btnSaveWeighing').click();
-  await page.getByRole('button',{name:'Definir mais tarde',exact:true}).click();
-  const home=page.locator('#homePhoto');
-  await home.getByRole('button',{name:'Criar com minha foto'}).waitFor();
-  assert.equal(await home.locator('img').getAttribute('src'),null);
-  // Simulate an existing v5.3.8 IndexedDB entry (a bare Blob).
+  async function weighing(values){
+    await page.locator('#homeAddWeighing').click();
+    const tape=page.locator('#weighingTapeSection');
+    await page.locator('#weighingProfileDetails').evaluate(d=>{d.open=true});
+    assert(await tape.isVisible());
+    for(const [id,value] of Object.entries({mPersonName:'Pessoa de teste',mAge:'28',mHeight:'165',mWeight:'92',...values}))await page.locator('#'+id).fill(value);
+    await page.locator('#mSex').selectOption('F');
+    await page.locator('#btnSaveWeighing').click();
+    const later=page.getByRole('button',{name:'Definir mais tarde',exact:true});
+    if(await later.isVisible())await later.click();
+    await page.locator('#newWeighingModal').waitFor({state:'hidden'});
+  }
+  await weighing({mDate:'2026-11-01',mWaist:'108',mHip:'117',mArmLeft:'34',mArmRight:'36',mThighLeft:'60',mThighRight:'64'});
+  const go=()=>page.locator('#bottomNav').getByText('Corpo',{exact:true}).click();
+  await go();await page.locator('#analysisPhoto').waitFor();
+  const before=await page.locator('#analysisPhoto [data-map-arrow="armRight"] .avatar-pin').getAttribute('cx');
+  await weighing({mDate:'2026-11-15',mWaist:'110',mHip:'119',mArmLeft:'33',mArmRight:'40',mThighLeft:'60'});
+  await go();
+  const map=page.locator('#analysisPhoto');
+  await map.getByText('5 de 6 medidas').waitFor();
+  assert.equal(await map.locator('[data-map-arrow]').count(),5);
+  assert.equal(await map.locator('[data-map-arrow="thighRight"]').count(),0);
+  assert.equal(await map.locator('img').count(),0);
+  assert(!(await page.locator('#biometricLinks').isVisible()));
+  assert.match(await map.locator('[data-map-row="armRight"]').textContent(),/40 cm\+4 cm vs. 01\/11\/2026/);
+  assert.match(await map.locator('[data-map-row="armLeft"]').textContent(),/33 cm−1 cm/);
+  assert.match(await map.locator('[data-map-row="thighRight"]').textContent(),/Não medida/);
+  await map.locator('[data-map-row="thighRight"]').click();
+  assert.match(await map.locator('[data-map-detail]').textContent(),/não medida/);
+  const arm=map.locator('[data-map-arrow="armRight"]');
+  assert(Number(await arm.locator('.avatar-pin').getAttribute('cx'))<180);
+  assert(Number(await map.locator('[data-map-arrow="armLeft"] .avatar-pin').getAttribute('cx'))>180);
+  assert.notEqual(await arm.locator('.avatar-pin').getAttribute('cx'),before);
+  await arm.focus();await page.keyboard.press('Enter');
+  assert.match(await map.locator('[data-map-detail]').textContent(),/Aumentou 4 cm/);
+  assert(await map.getByRole('button',{name:'Cintura/quadril acima do corte usado no app'}).isVisible());
+  // Preserve the previous photo format and convert it through the local face detector.
   await page.evaluate(async()=>{
-   const photo=await fetch('assets/photo-posture-f.webp').then(r=>r.blob());
-   const key=JSON.stringify(['biovault_local_readings',JSON.parse(localStorage.getItem('biovault_local_readings'))[0].id]);
-   const request=indexedDB.open('bioshape-reading-photos',1);
-   const db=await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=reject;});
-   await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(photo,key);tx.oncomplete=resolve;tx.onerror=reject;});
-   db.close();
+    const image=await fetch('assets/photo-posture-f.webp').then(r=>r.blob());
+    const key=JSON.stringify(['biovault_local_readings',JSON.parse(localStorage.getItem('biovault_local_readings')).at(-1).id]);
+    const req=indexedDB.open('bioshape-reading-photos',1);
+    const db=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=reject;});
+    await new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put({photo:image,avatar:image},key);tx.oncomplete=resolve;tx.onerror=reject;});db.close();
   });
-  await page.reload();await local();
-  await home.getByRole('button',{name:'Criar com foto salva'}).waitFor();
-  generating=true;await home.getByRole('button',{name:'Criar com foto salva'}).click();
-  await home.locator('[data-photo-caption]').filter({hasText:'Avatar desta pesagem'}).waitFor({timeout:30000});
+  await page.reload();await local();await go();
+  generating=true;
+  await map.getByRole('button',{name:'Usar foto salva'}).click();
+  const edit=page.locator('#avatarStyleEditor');
+  await edit.waitFor({timeout:30000});
+  console.log('Face detector: '+await edit.locator('[data-avatar-editor-status]').textContent());
+  await edit.getByText('Confira os traços sugeridos.',{exact:false}).waitFor({timeout:5000});
+  await edit.locator('[name=avatarCut]').selectOption('preso');
+  await edit.getByRole('checkbox',{name:'Com óculos'}).check();
+  await edit.getByRole('button',{name:'Salvar meu avatar'}).click();
+  await map.getByText('Meu avatar de corpo inteiro').waitFor();
   generating=false;
   assert.equal(externalAvatarRequests,0);
-  const png=await home.locator('img').evaluate(async im=>{
-   await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
-   const cx=c.getContext('2d');cx.drawImage(im,0,0);return {alpha:cx.getImageData(0,0,1,1).data[3],url:c.toDataURL()};
-  });
-  assert.equal(png.alpha,0);
-  fs.mkdirSync('build',{recursive:true});fs.writeFileSync('build/demo-avatar.png',Buffer.from(png.url.split(',')[1],'base64'));
-  await home.getByRole('button',{name:'Ver original'}).click();
-  await page.locator('#photoViewer').getByText('Foto original · neste aparelho').waitFor();
-  assert.notEqual(await page.locator('#photoViewer img').getAttribute('src'),await home.locator('img').getAttribute('src'));
-  await page.locator('#photoViewer button').click();
-  await page.reload();await local();
-  await home.locator('[data-photo-caption]').filter({hasText:'Avatar desta pesagem'}).waitFor();
-  await page.locator('#bottomNav [data-app-nav="hologram"], #bottomNav [data-app-nav="body"]').first().count().then(async n=>{
-   if(n)await page.locator('#bottomNav [data-app-nav="hologram"], #bottomNav [data-app-nav="body"]').first().click();
-   else await page.locator('#bottomNav').getByText('Corpo',{exact:true}).click();
-  });
-  await page.locator('#analysisPhoto [data-photo-caption]').filter({hasText:'Avatar desta pesagem'}).waitFor();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await page.screenshot({path:'build/body-avatar-mobile.png',fullPage:true});
-  await page.locator('#analysisPhoto input').setInputFiles(fixture);
-  await page.waitForFunction(()=>document.querySelector('#analysisPhoto').getAttribute('aria-busy')==='false');
-  await page.locator('#analysisPhoto [data-photo-caption]').filter({hasText:'Avatar desta pesagem'}).waitFor();
-  page.once('dialog',d=>d.accept());
-  await page.locator('#analysisPhoto [data-photo-remove]').click();
-  await page.locator('#analysisPhoto [data-photo-caption]').filter({hasText:'Seu avatar corporal'}).waitFor();
+  assert.equal(await map.locator('img').count(),0);
+  await page.reload();await local();await go();
+  await map.getByText('Meu avatar de corpo inteiro').waitFor();
+  await map.getByRole('button',{name:'Personalizar'}).click();
+  assert(await edit.getByRole('checkbox',{name:'Com óculos'}).isChecked());
+  assert.equal(await edit.locator('[name=avatarCut]').inputValue(),'preso');
+  await edit.getByRole('button',{name:'Cancelar personalização'}).click();
+  fs.mkdirSync('build',{recursive:true});
+  await map.screenshot({path:'build/full-avatar-map.png'});
+  for(const width of [360,393,768]){
+    await page.setViewportSize({width,height:852});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
   assert.deepEqual(errors,[]);
-  console.log('Avatar: offline, crop transparency, legacy photo conversion, separate original, persistence, replace and remove passed.');
+  console.log('Avatar: standalone full body, photo traits offline, legacy preservation, correct region anchors, deltas, absent values and controls verified.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

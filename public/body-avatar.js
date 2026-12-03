@@ -1,99 +1,75 @@
-/* Local photo-to-illustration renderer. No photo, mask, or avatar leaves the device. */
+/* Local appearance sampling; stores no biometric template or photo pixels. */
 (() => {
-  const asset = new URL('assets/avatar/', document.currentScript.src);
-  let model;
-  let queue = Promise.resolve();
-  function segmenter() {
-    if (!model) model = (async () => {
-      const {FilesetResolver, ImageSegmenter} = await import(new URL('vision_bundle.mjs', asset));
-      const wasm = await FilesetResolver.forVisionTasks(new URL('wasm', asset).href);
-      return ImageSegmenter.createFromOptions(wasm, {
-        baseOptions: {modelAssetPath: new URL('selfie_segmenter.tflite', asset).href, delegate: 'CPU'},
-        outputConfidenceMasks: true, outputCategoryMask: false, runningMode: 'IMAGE'
+  const assets=new URL('assets/avatar/',document.currentScript.src);
+  let detector;
+  async function getModel() {
+    return detector ||= (async()=>{
+      const {FilesetResolver,FaceDetector}=await import(new URL('vision_bundle.mjs',assets));
+      return FaceDetector.createFromOptions(await FilesetResolver.forVisionTasks(new URL('wasm',assets).href),{
+        baseOptions:{modelAssetPath:new URL('blaze_face_short_range.tflite',assets).href,delegate:'CPU'},runningMode:'IMAGE',minDetectionConfidence:.58
       });
-    })().catch(error => { model = null; throw error; });
-    return model;
+    })().catch(error=>{detector=null;throw error;});
   }
-  function canvas(w, h) {
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    return c;
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const nearest=(color,choices)=>choices.map(hex=>rgb(hex).reduce((d,v,i)=>d+(v-color[i])**2,0)).reduce((idx,d,i,a)=>d<a[idx]?i:idx,0);
+  const lum=c=>c[0]*.2126+c[1]*.7152+c[2]*.0722;
+  function sample(ctx,x,y,r,prior) {
+    const x0=Math.max(0,Math.floor(x-r)),y0=Math.max(0,Math.floor(y-r));
+    const w=Math.min(ctx.canvas.width-x0,Math.ceil(r*2+1)),h=Math.min(ctx.canvas.height-y0,Math.ceil(r*2+1));
+    if(w<2||h<2)return prior;
+    const pixels=ctx.getImageData(x0,y0,w,h).data,a=[];
+    for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>220)a.push([pixels[i],pixels[i+1],pixels[i+2]]);
+    if(!a.length)return prior;
+    a.sort((x,y)=>lum(x)-lum(y));
+    return a[Math.floor(a.length*.43)];
   }
-  const luma = (data, i) => .2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2];
-  const clamp = v => Math.max(0, Math.min(1, v));
-  // Shadow to highlight: espresso, bronze and champagne. Paint only source pixels.
-  const palette = [[35,27,29],[70,46,44],[114,70,53],[163,111,72],[210,159,109],[241,202,151],[255,232,192]];
-  function illustrate(input, mask) {
-    const w = input.width, h = input.height;
-    let left = w, right = -1, top = h, bottom = -1, count = 0;
-    const src = input.getContext('2d').getImageData(0, 0, w, h).data;
-    const maskPixels = mask.getAsFloat32Array();
-    const maskValue = (x,y) => {
-      const mx=(x+.5)*mask.width/w-.5, my=(y+.5)*mask.height/h-.5;
-      const nx=Math.max(0,Math.floor(mx)), ny=Math.max(0,Math.floor(my));
-      const ex=Math.min(mask.width-1,nx+1), ey=Math.min(mask.height-1,ny+1);
-      const u=clamp(mx-nx), v=clamp(my-ny);
-      return (maskPixels[ny*mask.width+nx]*(1-u)+maskPixels[ny*mask.width+ex]*u)*(1-v)+
-             (maskPixels[ey*mask.width+nx]*(1-u)+maskPixels[ey*mask.width+ex]*u)*v;
-    };
-    const alpha = new Uint8Array(w*h);
-    let solid = 0;
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
-      const p = maskValue(x,y);
-      if (p>.75) solid++;
-      if(p<.52) continue;
-      alpha[y*w+x] = Math.round(255*clamp((p-.52)/.33));
-      left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
-      count++;
-    }
-    if (solid < w*h*.035 || count > w*h*.95 || right-left < 20 || bottom-top < 40) throw new Error('AVATAR_SUBJECT');
-    const layer = canvas(w,h), ctx = layer.getContext('2d'), painted = ctx.createImageData(w,h);
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
-      const px=y*w+x,a=alpha[px];
-      if(!a) continue;
-      const i=px*4, lum=luma(src,i);
-      const side=x+1<w && alpha[px+1]>200 ? luma(src,i+4) : lum;
-      const down=y+1<h && alpha[px+w]>200 ? luma(src,i+w*4) : lum;
-      const edges=1-.34*clamp((Math.abs(side-lum)+Math.abs(down-lum)-16)/55);
-      const tone=Math.round(Math.pow((2*lum+side+down)/1020,.85)*18)/18*(palette.length-1);
-      const step=Math.min(palette.length-2,Math.floor(tone)), t=tone-step;
-      for(let c=0;c<3;c++) painted.data[i+c]=(palette[step][c]*(1-t)+palette[step+1][c]*t)*edges;
-      painted.data[i+3]=a;
-    }
-    ctx.putImageData(painted,0,0);
-    const pad=Math.round(Math.max(right-left,bottom-top)*.065)+3;
-    const out=canvas(right-left+1+2*pad,bottom-top+1+2*pad);
-    const result=out.getContext('2d');
-    result.shadowColor='#f6c78190';
-    result.shadowBlur=Math.max(2, Math.round(pad*.22));
-    result.drawImage(layer,pad-left,pad-top);
-    return out;
-  }
-  async function render(photo) {
-    const url = URL.createObjectURL(photo);
+  let queue=Promise.resolve();
+  async function traits(photo) {
+    const url=URL.createObjectURL(photo);
     try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const scale = Math.min(1,720 / Math.max(img.naturalWidth,img.naturalHeight));
-      const input=canvas(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)));
-      input.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,input.width,input.height);
-      const tool = await segmenter();
-      let out;
-      tool.segment(input, result => {
-        const masks=result.confidenceMasks;
-        const labels=tool.getLabels();
-        const person=labels.findIndex(label=>/person|foreground/i.test(label));
-        const mask=masks?.[person>=0?person:masks.length-1];
-        if (!mask) throw new Error('AVATAR_SUBJECT');
-        out=illustrate(input,mask);
+      const image=new Image();image.src=url;await image.decode();
+      const scale=Math.min(1,1000/Math.max(image.naturalWidth,image.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(image.naturalWidth*scale));c.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      let source=c,ctx=c.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(image,0,0,c.width,c.height);
+      const tool=await getModel();
+      let faces=tool.detect(c).detections;
+      if(!faces.length){
+        // A full-body photo can make a face too small even in a sharp image.
+        // Retry on upper central crops; the person's pixels still never leave the device.
+        for(const [fx,fy,fw,fh] of [[.25,.02,.50,.43],[.20,.18,.60,.52]]){
+          source=document.createElement('canvas');
+          source.width=Math.round(c.width*fw);source.height=Math.round(c.height*fh);
+          ctx=source.getContext('2d',{willReadFrequently:true});
+          ctx.drawImage(c,c.width*fx,c.height*fy,c.width*fw,c.height*fh,0,0,source.width,source.height);
+          faces=tool.detect(source).detections;if(faces.length)break;
+        }
+      }
+      if(faces.length>1)throw new Error('AVATAR_MULTI');
+      const face=faces[0],b=face?.boundingBox;
+      if(!b||Math.min(b.width,b.height)<24)throw new Error('AVATAR_FACE');
+      const x=b.originX,y=b.originY,w=b.width,h=b.height;
+      const dots=face.keypoints||[];
+      const nose=dots[2], eye1=dots[0],eye2=dots[1],mouth=dots[3];
+      const center=nose?nose.x*source.width:x+w*.5;
+      const eyeY=eye1&&eye2?(eye1.y+eye2.y)*source.height/2:y+h*.43;
+      const cheekY=mouth?eyeY+(mouth.y*source.height-eyeY)*.66:y+h*.64;
+      const cheeks=[sample(ctx,center-w*.19,cheekY,w*.035,[219,164,134]),sample(ctx,center+w*.19,cheekY,w*.035,[219,164,134])];
+      // Median luminance from the brighter cheek avoids a dark cast shadow.
+      const skin=cheeks.sort((a,b)=>lum(b)-lum(a))[0];
+      const hairSamples=[-.16,-.09,-.02,.04].map(d=>sample(ctx,center,y+h*d,w*.055,skin));
+      const candidates=hairSamples.filter(color=>lum(color)<lum(skin)-12).sort((a,b)=>lum(a)-lum(b));
+      const hair=candidates[0]||hairSamples[1];
+      const eyeGap=eye1&&eye2?Math.hypot((eye1.x-eye2.x)*source.width,(eye1.y-eye2.y)*source.height)/w:.45;
+      return window.AvatarMap.style({
+        skin:nearest(skin,window.AvatarMap.shades.skin),
+        hair:lum(hair)>lum(skin)+15?0:nearest(hair,window.AvatarMap.shades.hair),
+        face:w/h*.73,eyes:eyeGap,cut:'curto',glasses:false
       });
-      if (!out) throw new Error('AVATAR_SUBJECT');
-      return await new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(new Error()), 'image/webp',.94));
-    } finally { URL.revokeObjectURL(url); }
+    } finally {URL.revokeObjectURL(url);}
   }
-  window.BodyAvatar = {create(photo) {
-    const work=queue.then(()=>render(photo));
+  window.BodyAvatar={traits(photo) {
+    const work=queue.then(()=>traits(photo));
     queue=work.catch(()=>{});
     return work;
   }};
