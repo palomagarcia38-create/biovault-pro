@@ -44,7 +44,7 @@ public final class MainActivity extends Activity {
   private static final String ASSET_HOST="appassets.androidplatform.net";
   private static final String START="https://"+ASSET_HOST+"/assets/www/index.html";
   private static final String UPDATES="https://palomagarcia38-create.github.io/biovault-pro/public/updates/";
-  private static final int PICK_BACKUP=11, SAVE_EXPORT=12, UNKNOWN_SOURCES=13;
+  private static final int PICK_FILE=11, SAVE_EXPORT=12, UNKNOWN_SOURCES=13;
   private WebView web;
   private ValueCallback<Uri[]> fileCallback;
   private byte[] pendingExport;
@@ -99,8 +99,9 @@ public final class MainActivity extends Activity {
       @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams params){
         if(fileCallback!=null)fileCallback.onReceiveValue(null);fileCallback=callback;
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","text/plain"});
-        try{startActivityForResult(intent,PICK_BACKUP);}catch(ActivityNotFoundException error){fileCallback.onReceiveValue(null);fileCallback=null;toast("Não foi possível abrir o seletor de arquivos.");}
+        if(Arrays.asList(params.getAcceptTypes()).contains("image/*"))intent.setType("image/*");
+        else intent.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/json","text/plain"});
+        try{startActivityForResult(intent,PICK_FILE);}catch(ActivityNotFoundException error){fileCallback.onReceiveValue(null);fileCallback=null;toast("Não foi possível abrir o seletor de arquivos.");}
         return true;
       }
     });
@@ -197,15 +198,15 @@ public final class MainActivity extends Activity {
   }
   @Override protected void onActivityResult(int request,int result,Intent data){
     super.onActivityResult(request,result,data);
-    if(request==PICK_BACKUP&&fileCallback!=null){fileCallback.onReceiveValue(result==RESULT_OK&&data!=null?new Uri[]{data.getData()}:null);fileCallback=null;}
+    if(request==PICK_FILE&&fileCallback!=null){fileCallback.onReceiveValue(result==RESULT_OK&&data!=null?new Uri[]{data.getData()}:null);fileCallback=null;}
     if(request==SAVE_EXPORT){
       byte[] bytes=pendingExport;pendingExport=null;
       if(result==RESULT_OK&&data!=null&&bytes!=null){try(OutputStream output=getContentResolver().openOutputStream(data.getData())){if(output==null)throw new java.io.IOException();output.write(bytes);toast("Arquivo salvo.");}catch(Exception error){toast("Não foi possível salvar o arquivo. Tente novamente.");}}
     }
     if(request==UNKNOWN_SOURCES){if(getPackageManager().canRequestPackageInstalls())installUpdate();else updateStatus("Permissão não concedida. O aplicativo foi mantido.");}
   }
-  @Override public void onBackPressed(){web.evaluateJavascript("(() => {const ids=['trainingModal','goalPlanModal','newWeighingModal','reportModal','importBackupModal','metricDetailModal','quickPanelModal'];return ids.some(id=>!document.getElementById(id)?.classList.contains('hidden'));})()",visible->{
-    if("true".equals(visible))web.evaluateJavascript("if(!document.getElementById('trainingModal').classList.contains('hidden'))window.BioshapeTraining?.back();else if(!document.getElementById('goalPlanModal').classList.contains('hidden'))deferGoalPlan();else{closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();}",null);
+  @Override public void onBackPressed(){web.evaluateJavascript("(() => {const ids=['trainingModal','goalPlanModal','newWeighingModal','reportModal','importBackupModal','metricDetailModal','quickPanelModal'];return document.getElementById('photoViewer')?.open || ids.some(id=>!document.getElementById(id)?.classList.contains('hidden'));})()",visible->{
+    if("true".equals(visible))web.evaluateJavascript("if(document.getElementById('photoViewer')?.open)document.getElementById('photoViewer').close();else if(!document.getElementById('trainingModal').classList.contains('hidden'))window.BioshapeTraining?.back();else if(!document.getElementById('goalPlanModal').classList.contains('hidden'))deferGoalPlan();else{closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();}",null);
     else new AlertDialog.Builder(this).setTitle("Sair do BIOSHAPE?").setMessage("Suas pesagens continuarão salvas.").setNegativeButton("Continuar",null).setPositiveButton("Sair",(dialog,which)->finish()).show();
   });}
   @Override protected void onDestroy(){if(fileCallback!=null)fileCallback.onReceiveValue(null);web.removeJavascriptInterface("BioVaultNative");web.destroy();worker.shutdownNow();super.onDestroy();}
