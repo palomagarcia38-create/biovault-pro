@@ -22,6 +22,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -59,7 +60,10 @@ public final class MainActivity extends Activity {
     if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
     if(android.os.Build.VERSION.SDK_INT>=29)getWindow().setNavigationBarContrastEnforced(false);
     web=new WebView(this);web.setBackgroundColor(Color.rgb(2,6,17));
-    web.setOnApplyWindowInsetsListener((view,insets)->{
+    FrameLayout container=new FrameLayout(this);
+    container.setBackgroundColor(Color.rgb(13,12,14));
+    container.addView(web);
+    container.setOnApplyWindowInsetsListener((view,insets)->{
       if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());int bottom=Math.max(bars.bottom,insets.getInsets(android.view.WindowInsets.Type.ime()).bottom);view.setPadding(bars.left,bars.top,bars.right,bottom);}
       else view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
       return insets;
@@ -100,7 +104,7 @@ public final class MainActivity extends Activity {
         return true;
       }
     });
-    setContentView(web);web.loadUrl(START);getWindow().getDecorView().post(this::hideSystemNavigation);
+    setContentView(container);container.requestApplyInsets();web.loadUrl(START);getWindow().getDecorView().post(this::hideSystemNavigation);
   }
   private void hideSystemNavigation(){
     if(android.os.Build.VERSION.SDK_INT>=30){

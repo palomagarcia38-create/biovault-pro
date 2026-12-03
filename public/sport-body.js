@@ -25,34 +25,81 @@
     }
     return {count,shapes,faces:new Uint16Array(data,at,triangles*3)};
   }
-  function fit(mesh,record) {
-    const {refs,xyz,arms}=mesh.shapes[record.sex==='M'?'M':'F'];
-    const height=Number(record.height), mass=Math.sqrt(record.weight/(22*(height/100)**2));
-    const bulk=clamp(mass,.65,1.8);
-    const scaleFor=(key,ref)=>record[key]>0 ? record[key]/(height*refs[ref*3]) : bulk;
-    const waist=scaleFor('waist',0), hip=scaleFor('hip',1);
-    const arm=[scaleFor('armRight',2),scaleFor('armLeft',2)];
-    const thigh=[scaleFor('thighRight',3),scaleFor('thighLeft',3)];
+  // Rest-pose outlines in planes perpendicular to the vertical body axis.
+  // Calibrate the mesh once, so the profile uses the same centimetres as the front.
+  function restSections(shape,faces){
+    if(shape.sections)return shape.sections;
+    const {xyz,arms}=shape;
+    const sections=[[.63,'trunk'],[.54,'trunk'],[.735,'arm'],[.42,'leg']].map(([level,part])=>{
+      const points=[];
+      for(let i=0;i<faces.length;i+=3)for(let j=0;j<3;j++){
+        const a=faces[i+j],b=faces[i+(j+1)%3],ya=xyz[3*a+1]/24000,yb=xyz[3*b+1]/24000;
+        if((ya<level)===(yb<level))continue;
+        const t=(level-ya)/(yb-ya),arm=blend(arms[a],arms[b],t)/255;
+        const x=blend(xyz[3*a],xyz[3*b],t)/24000,z=blend(xyz[3*a+2],xyz[3*b+2],t)/24000;
+        if(part==='arm'?(x>0&&arm>.85):(arm<.1&&(part!=='leg'||x>0)))points.push([x,z]);
+      }
+      points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      function half(list){
+        const hull=[];
+        for(const p of list){
+          while(hull.length>=2){
+            const a=hull.at(-2),b=hull.at(-1);
+            if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;
+            hull.pop();
+          }
+          hull.push(p);
+        }
+        return hull.slice(0,-1);
+      }
+      const hull=[...half(points),...half([...points].reverse())];
+      return {radius:(points.at(-1)[0]-points[0][0])/2,
+        edges:hull.map((a,i)=>{const b=hull[(i+1)%hull.length];return [a[0]-b[0],a[1]-b[1]];})};
+    });
+    shape.sections=sections;return sections;
+  }
+  function fit(mesh,record){
+    const shape=mesh.shapes[record.sex==='M'?'M':'F'],{xyz,arms,refs}=shape;
+    const sections=restSections(shape,mesh.faces),body=dimensions(record,shape),mass=body.mass;
+    function tune(key,index,radius,influence){
+      const rest=sections[index],sx=clamp(radius/rest.radius,.46,2.5);
+      const perimeter=record[key]>0?record[key]/record.height:refs[3*index]*blend(1,mass,influence);
+      let lo=.38,hi=3.5;
+      for(let i=0;i<21;i++){
+        const mid=(lo+hi)/2;
+        const length=rest.edges.reduce((sum,[x,z])=>sum+Math.hypot(x*sx,z*mid),0);
+        if(length<perimeter)lo=mid;else hi=mid;
+      }
+      return [sx,(lo+hi)/2];
+    }
+    const waist=tune('waist',0,body.waist,.85),hip=tune('hip',1,body.hip,.60);
+    const armsFit=['armRight','armLeft'].map((k,i)=>tune(k,2,body.arm[i],.28));
+    const legsFit=['thighRight','thighLeft'].map((k,i)=>tune(k,3,body.leg[i],.52));
+    const angles=body.arm.map(r=>clamp(Math.atan(Math.max(0,
+      (body.waist+r+.005-refs[7])/.19,(body.hip+.019-refs[7])/.29)),0,.25));
     const positions=new Float32Array(xyz.length);
-    const trunk=[[0,1],[.43,hip],[.54,hip],[.63,waist],[.74,bulk],[.80,blend(1,bulk,.58)],[.855,1]];
+    const trunk=[0,1].map(k=>[[.42,hip[k]],[.54,hip[k]],[.63,waist[k]],[.73,blend(1,mass,.77)],[.80,blend(1,mass,.26)],[.86,1]]);
     for(let i=0;i<mesh.count;i++){
-      const j=i*3, x=xyz[j]/24000,y=xyz[j+1]/24000,z=xyz[j+2]/24000;
-      const side=x<0?-1:1, k=x<0?0:1, limb=arms[i]/255;
-      const width=interpolate(y,trunk), center=interpolate(y,[[.54,refs[5]],[.63,refs[2]]]);
-      let nx=x*width,nz=center+(z-center)*width;
-      if(y<.53){
-        const t=clamp((.53-y)/.055,0,1), size=interpolate(y,[[0,1],[.07,1],[.24,blend(1,bulk,.50)],[.42,thigh[k]],[.49,thigh[k]]]);
-        const cx=refs[10]*side,cz=refs[11];
-        nx=blend(nx,cx*hip+(x-cx)*size,t); nz=blend(nz,cz+(z-cz)*size,t);
+      const j=i*3,x=xyz[j]/24000,y=xyz[j+1]/24000,z=xyz[j+2]/24000;
+      const sign=x<0?-1:1,k=x<0?0:1,arm=arms[i]/255,leg=1-smooth(.445,.505,y);
+      const cz=interpolate(y,[[.54,refs[5]],[.63,refs[2]]]);
+      let nx=x*curve(y,trunk[0]),nz=cz+(z-cz)*curve(y,trunk[1]),ny=y;
+      if(leg>0){
+        const cx=refs[10]*sign, s=legsFit[k];
+        const width=curve(y,[[.065,1],[.17,blend(1,s[0],.25)],[.265,1],[.42,s[0]],[.49,s[0]]]);
+        const depth=curve(y,[[.065,1],[.17,blend(1,s[1],.25)],[.265,1],[.42,s[1]],[.49,s[1]]]);
+        const gap=sign*Math.max(0,body.leg[k]-sections[3].radius)*.65;
+        nx=blend(nx,cx+gap+(x-cx)*width,leg);nz=blend(nz,refs[11]+(z-refs[11])*depth,leg);
       }
-      if(limb>0){
-        const size=interpolate(y,[[.48,1],[.59,blend(1,arm[k],.35)],[.735,arm[k]],[.81,blend(1,arm[k],.35)]]);
-        const cx=side*(refs[7]+(.735-y)*.16),cz=refs[8];
-        const room=Math.max(0,Math.max(bulk,waist,hip)-1)*.10;
-        nx=blend(nx,cx+(x-cx)*size+side*room*clamp((.83-y)/.10,0,1),limb);
-        nz=blend(nz,cz+(z-cz)*size,limb);
+      if(arm>0){
+        const t=clamp((y-.665)/.14,0,1),envelope=Math.sin(Math.PI*t)**2;
+        const cx=refs[7]+(.735-y)*.19,px=Math.abs(x)+(Math.abs(x)-cx)*(armsFit[k][0]-1)*envelope-.099,py=y-.805;
+        const co=Math.cos(angles[k]),si=Math.sin(angles[k]);
+        nx=blend(nx,sign*(.099+px*co-py*si),arm);
+        ny=blend(y,.805+px*si+py*co,arm);
+        nz=blend(nz,z+(z-refs[8])*(armsFit[k][1]-1)*envelope,arm);
       }
-      positions[j]=nx;positions[j+1]=y;positions[j+2]=nz;
+      positions[j]=nx;positions[j+1]=ny;positions[j+2]=nz;
     }
     return {positions,xyz,arms};
   }
@@ -121,88 +168,224 @@
     view(profile?1.42:-.04,width*.25,scale,top,false);
     ctx.putImageData(pixels,0,0);
   }
-  // Front-view artwork follows the same anthropometric scale factors as the 3D model.
-  // Separate arm and leg spans allow a left-side entry to alter that limb independently.
+  const smooth = (a,b,x) => {
+    const t=clamp((x-a)/(b-a),0,1);
+    return t*t*(3-2*t);
+  };
+  // Coordinates are in units of standing height, measured on each source asset.
+  // x is the distance from its midline. Arm pivots are independent of the torso.
+  const rigs={
+    female:{shoulder:[.099,.213],elbow:[.109,.365],wrist:[.131,.502],end:.612,
+      armBorder:[[.18,.091],[.23,.085],[.28,.082],[.33,.081],[.39,.083],[.45,.100],[.52,.108],[.60,.109]],upperWidth:.024,
+      waist:[.375,.072],hip:[.505,.104],thigh:[.59,.046],knee:.724,legCenter:.052},
+    male:{shoulder:[.111,.207],elbow:[.137,.371],wrist:[.173,.509],end:.613,
+      armBorder:[[.17,.093],[.23,.102],[.30,.094],[.34,.102],[.41,.114],[.49,.127],[.59,.135]],upperWidth:.027,
+      waist:[.395,.089],hip:[.52,.109],thigh:[.615,.049],knee:.725,legCenter:.060},
+    anatomy:{shoulder:[.093,.185],elbow:[.119,.324],wrist:[.157,.455],end:.567,
+      armBorder:[[.15,.081],[.20,.079],[.25,.080],[.30,.079],[.36,.089],[.42,.118],[.49,.133],[.56,.134]],upperWidth:.022,
+      waist:[.341,.064],hip:[.455,.108],thigh:[.555,.047],knee:.668,legCenter:.057}
+  };
+  function ellipseRadius(circumference,depthRatio){
+    // Semi-width of an ellipse with this perimeter. Front-to-back depth is estimated.
+    return circumference/(Math.PI*(3*(1+depthRatio)-Math.sqrt((3+depthRatio)*(1+3*depthRatio))));
+  }
+  function dimensions(record,shape){
+    const mass=clamp(Math.sqrt(record.weight/(22*(record.height/100)**2)),.65,1.8);
+    const refs=shape.refs;
+    function radius(key,ref,ratio,influence){
+      const measured=Number(record[key]);
+      const circumference=measured>0?measured/record.height:refs[3*ref]*blend(1,mass,influence);
+      return ellipseRadius(circumference,ratio);
+    }
+    const depth=clamp(.76+.22*(mass-1),.65,.98);
+    return {mass,
+      waist:radius('waist',0,depth,.85),hip:radius('hip',1,.77,.6),
+      arm:[radius('armRight',2,.91,.28),radius('armLeft',2,.91,.28)],
+      leg:[radius('thighRight',3,.88,.52),radius('thighLeft',3,.88,.52)]};
+  }
+  function curve(y,points){
+    for(let i=1;i<points.length;i++){
+      if(y<=points[i][0])return blend(points[i-1][1],points[i][1],smooth(points[i-1][0],points[i][0],y));
+    }
+    return points.at(-1)[1];
+  }
+  function pose(rig,body){
+    const [sx,sy]=rig.shoulder,[ex,ey]=rig.elbow,[wx,wy]=rig.wrist;
+    const waistScale=clamp(body.waist/rig.waist[1],.55,2.35);
+    const hipScale=clamp(body.hip/rig.hip[1],.60,2.15);
+    const chest=clamp(blend(1,body.mass,.73),.74,1.58);
+    const torso=[[0,1],[sy-.055,1],[sy,blend(1,chest,.22)],[sy+.083,chest],
+      [rig.waist[0],waistScale],[rig.hip[0],hipScale],[rig.thigh[0],hipScale],[rig.knee,1]];
+    const armScale=body.arm.map(v=>clamp(v/rig.upperWidth,.58,1.95));
+    const thighScale=body.leg.map(v=>clamp(v/rig.thigh[1],.58,2.0));
+    const angles=armScale.map(a=>{
+      // A single shoulder rotation gives the entire arm clearance, including its hand.
+      const upperGap=(body.waist+.007+a*rig.upperWidth-ex)/(rig.waist[0]-sy);
+      const lowerGap=(body.hip+.006+.014-wx)/(rig.hip[0]-sy);
+      return clamp(Math.atan(Math.max(0,upperGap,lowerGap)),0,.25);
+    });
+    function vertex(x,y,armLayer){
+      const sign=x<0?-1:1,k=x<0?0:1,ax=Math.abs(x);
+      let X=ax*curve(y,torso),Y=y;
+      const legBlend=smooth(rig.hip[0]-.012,rig.thigh[0]+.005,y);
+      if(legBlend>0){
+        const legWidth=curve(y,[[rig.thigh[0],thighScale[k]],[rig.knee,1],
+          [rig.knee+.075,blend(1,thighScale[k],.25)],[.925,1]]);
+        const center=rig.legCenter+(y-rig.thigh[0])*.052;
+        const clearance=Math.max(0,body.leg[k]-rig.thigh[1])*.65;
+        X=blend(X,center+clearance+(ax-center)*legWidth,legBlend);
+      }
+      const armWeight=smooth(sy-.044,sy+.024,y)*(1-smooth(rig.end,rig.end+.012,y))*
+        (armLayer ? 1 : (1-smooth(sy+.045,ey-.025,y))*smooth(-.015,.015,ax-interpolate(y,rig.armBorder)));
+      if(armWeight>0){
+        const upper=y<=ey;
+        const a=upper?rig.shoulder:rig.elbow,b=upper?rig.elbow:rig.wrist;
+        const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+        const t=((ax-a[0])*dx+(y-a[1])*dy)/(len*len);
+        const n=((ax-a[0])*dy-(y-a[1])*dx)/len;
+        const envelope=Math.sin(Math.PI*clamp(t,0,1))**2;
+        const radiusChange=upper?armScale[k]-1:clamp((body.mass-1)*.16,-.12,.12);
+        const off=n*envelope*radiusChange;
+        const px=ax+off*dy/len-sx,py=y-off*dx/len-sy;
+        const co=Math.cos(angles[k]),si=Math.sin(angles[k]);
+        X=blend(X,sx+px*co+py*si,armWeight);
+        Y=blend(Y,sy+py*co-px*si,armWeight);
+      }
+      return [sign*X,Y];
+    }
+    return vertex;
+  }
   const illustrations=new Map();
   function artwork(name){
     if(!illustrations.has(name)){
-      const promise=(async()=>{
+      const pending=(async()=>{
         const img=new Image();img.src='assets/sport-'+name+'.webp';await img.decode();
         const temp=document.createElement('canvas');temp.width=img.width;temp.height=img.height;
-        const ctx=temp.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-        const data=ctx.getImageData(0,0,img.width,img.height).data,rows=[];
-        for(let y=0;y<img.height;y++){
-          const runs=[];let left=-1;
-          for(let x=0;x<=img.width;x++){
-            const visible=x<img.width && data[(y*img.width+x)*4+3]>40;
-            if(visible && left<0)left=x;
-            if(!visible && left>=0){if(x-left>=2)runs.push([left,x]);left=-1;}
-          }
-          const merged=[];
-          for(const run of runs){
-            const prev=merged.at(-1);
-            if(prev && run[0]-prev[1]<4)prev[1]=run[1];else merged.push(run);
-          }
-          rows.push(merged);
-        }
-        return {img,rows};
-      })().catch(err=>{illustrations.delete(name);throw err;});
-      illustrations.set(name,promise);
+        const ctx=temp.getContext('2d');ctx.drawImage(img,0,0);
+        return {width:img.width,height:img.height,rgba:ctx.getImageData(0,0,img.width,img.height).data,rig:rigs[name]};
+      })().catch(err=>{illustrations.delete(name);throw err;});illustrations.set(name,pending);
     }
     return illustrations.get(name);
   }
-  function shapedPortrait(source,shape,record){
-    const {img,rows}=source,ref=shape.refs,bulk=clamp(Math.sqrt(record.weight/(22*(record.height/100)**2)),.65,1.8);
-    const factor=(key,i)=>record[key]>0?clamp(record[key]/(record.height*ref[3*i]),.45,2.3):bulk;
-    const waist=factor('waist',0),hip=factor('hip',1);
-    const arm=[factor('armRight',2),factor('armLeft',2)],leg=[factor('thighRight',3),factor('thighLeft',3)];
-    const side=img.width/2, strips=[];let limit=side;
-    for(let y=0;y<img.height;y++){
-      const level=y/img.height,runs=rows[y];if(!runs.length)continue;
-      const trunk=interpolate(level,[[0,1],[.15,1],[.20,blend(1,bulk,.55)],[.28,bulk],[.385,waist],[.50,hip],[.57,hip],[.74,bulk],[1,1]]);
-      const split=level>.51?blend(0,1,clamp((level-.51)/.095,0,1)):0;
-      function strip(l,r,region,k){
-        if(r<=l)return;
-        let scale=trunk,center=(l+r)/2-side,shift=center*(trunk-1);
-        if(region==='arm'){
-          const t=interpolate(level,[[.17,0],[.26,1],[.35,.95],[.46,.55],[.55,.08]]);
-          scale=blend(1,arm[k],t);
-          shift=center*(interpolate(level,[[.2,blend(1,bulk,.55)],[.38,waist],[.51,hip]])-1);
-        }else if(region==='leg'){
-          const t=interpolate(level,[[.50,1],[.62,1],[.76,.44],[.88,.32],[.94,0]]);
-          scale=blend(trunk,blend(1,leg[k],t),split);
-          shift=center*(blend(trunk,blend(1,hip,clamp((.92-level)/.40,0,1)),split)-1);
-        }
-        const a=center+shift-(r-l)*scale/2,b=a+(r-l)*scale;
-        limit=Math.max(limit,Math.abs(a),Math.abs(b));strips.push([y,l,r,a,b]);
-      }
-      for(let i=0;i<runs.length;i++){
-        const [left,right]=runs[i],k=(left+right)/2<side?0:1;
-        const isArm=level>.18&&level<.58&&runs.length>=3&&(i===0||i===runs.length-1);
-        if(isArm)strip(left,right,'arm',k);
-        else if(level>.51 && left<side && right>side){strip(left,side,'leg',0);strip(side,right,'leg',1);}
-        else strip(left,right,level>.51?'leg':'body',k);
+  function shapedPortrait(source,body){
+    const {width,height,rgba,rig}=source, transform=pose(rig,body);
+    const columns=Math.ceil(width/6),rows=Math.ceil(height/6),layers=[[],[]];
+    let half=width/2;
+    const labels=new Uint8Array(width*height);
+    for(let y=0;y<height;y++){
+      const level=y/height,border=height*interpolate(level,rig.armBorder);
+      if(level<rig.shoulder[1]-.025 || level>rig.end)continue;
+      for(let x=0;x<width;x++)if(Math.abs(x+.5-width/2)>border)labels[y*width+x]=1;
+    }
+    for(let layer=0;layer<2;layer++){
+      const vertices=layers[layer];
+      for(let row=0;row<=rows;row++)for(let col=0;col<=columns;col++){
+        const u=width*col/columns,v=height*row/rows;
+        const [nx,ny]=transform((u-width/2)/height,v/height,layer===1);
+        const x=nx*height,y=ny*height;
+        vertices.push([x,y,u,v]);half=Math.max(half,Math.abs(x));
       }
     }
-    const dest=document.createElement('canvas');dest.width=Math.ceil(limit)*2+4;dest.height=img.height;
-    const ctx=dest.getContext('2d');
-    for(const [y,l,r,a,b] of strips)ctx.drawImage(img,l,y,r-l,1,dest.width/2+a,y,b-a,1);
-    return dest;
+    const dest=document.createElement('canvas');dest.width=2*Math.ceil(half)+4;dest.height=height;
+    const ctx=dest.getContext('2d'),pixels=ctx.createImageData(dest.width,height),buf=pixels.data;
+    for(const layer of layers)for(const p of layer)p[0]+=dest.width/2;
+    // Sample a continuous triangular texture surface. Shared vertices prevent seams
+    // when the hand overlaps the hip or the arm touches the torso in the artwork.
+    function triangle(a,b,c,layer){
+      const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);
+      if(Math.abs(den)<.001)return;
+      const left=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),right=Math.min(dest.width-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+      const top=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),bottom=Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+      for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+        const p=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/den;
+        const q=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/den,r=1-p-q;
+        if(Math.min(p,q,r)<-.00001)continue;
+        const u=clamp(Math.floor(a[2]*p+b[2]*q+c[2]*r),0,width-1),v=clamp(Math.floor(a[3]*p+b[3]*q+c[3]*r),0,height-1);
+        const i=4*(v*width+u),j=4*(y*dest.width+x);
+        if(rgba[i+3]===0 || labels[v*width+u]!==layer)continue;
+        buf[j]=rgba[i];buf[j+1]=rgba[i+1];buf[j+2]=rgba[i+2];buf[j+3]=rgba[i+3];
+      }
+    }
+    for(let layer=0;layer<2;layer++){
+      const vertices=layers[layer];
+      for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+        const i=row*(columns+1)+col,a=vertices[i],b=vertices[i+1],c=vertices[i+columns+1],d=vertices[i+columns+2];
+        triangle(a,b,c,layer);triangle(b,d,c,layer);
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+    let radius=1;
+    for(let y=0;y<height;y++)for(let x=0;x<dest.width;x++){
+      if(buf[4*(y*dest.width+x)+3]>20)radius=Math.max(radius,Math.abs(x-dest.width/2));
+    }
+    const crop=document.createElement('canvas');crop.width=Math.ceil(radius)*2+4;crop.height=height;
+    crop.getContext('2d').drawImage(dest,(crop.width-dest.width)/2,0);
+    function anchors(left,right,y,onArm=false){
+      return [left,right].map(x=>{const [px,py]=transform(x,y,onArm);return [crop.width/2+px*height,py*height];});
+    }
+    const bands={waist:anchors(-rig.waist[1],rig.waist[1],rig.waist[0]),hip:anchors(-rig.hip[1],rig.hip[1],rig.hip[0])};
+    for(const [k,sign] of [['Left',1],['Right',-1]]){
+      const mid=(rig.shoulder[0]+rig.elbow[0])/2*sign,y=(rig.shoulder[1]+rig.elbow[1])/2;
+      bands['arm'+k]=anchors(mid-rig.upperWidth,mid+rig.upperWidth,y,true);
+      const tx=rig.legCenter*sign;bands['thigh'+k]=anchors(tx-rig.thigh[1],tx+rig.thigh[1],rig.thigh[0]);
+    }
+    return {crop,bands};
   }
-  function renderFront(canvas,mesh,record,pair){
-    const shape=mesh.shapes[record.sex==='M'?'M':'F'];
-    const views=pair.map(source=>shapedPortrait(source,shape,record));
-    const height=640,gap=8,top=5;
-    const widths=views.map(v=>height*v.width/v.height);
+  const frontCache=new WeakMap();
+  const touchBands=new WeakMap();
+  function renderFront(canvas,mesh,record,pair,geometryKey,tape){
+    let cache=frontCache.get(canvas);
+    if(cache?.key!==geometryKey){
+      const shape=mesh.shapes[record.sex==='M'?'M':'F'],body=dimensions(record,shape);
+      cache={key:geometryKey,views:pair.map(source=>shapedPortrait(source,body))};frontCache.set(canvas,cache);
+    }
+    const views=cache.views,height=640,gap=12,top=5;
+    const widths=views.map(v=>height*v.crop.width/v.crop.height);
     canvas.width=Math.ceil(widths[0]+widths[1]+gap+4);canvas.height=height+2*top;
     const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
-    ctx.drawImage(views[0],2,top,widths[0],height);
-    ctx.drawImage(views[1],2+widths[0]+gap,top,widths[1],height);
+    const regions=[];
+    let left=2;
+    views.forEach((view,i)=>{
+      ctx.drawImage(view.crop,left,top,widths[i],height);
+      const scale=height/view.crop.height;
+      for(const [key,ends] of Object.entries(view.bands)){
+        regions.push({key,ends:ends.map(([x,y])=>[left+x*scale,top+y*scale])});
+      }
+      if(tape && view.bands[tape] && record[tape]>0){
+        const [[x1,y1],[x2,y2]]=view.bands[tape].map(([x,y])=>[left+x*scale,top+y*scale]);
+        ctx.save();ctx.lineCap='round';ctx.lineWidth=3.5;ctx.strokeStyle='#ffeab1';ctx.shadowColor='#392500';ctx.shadowBlur=4;
+        ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+7,x2,y2);ctx.stroke();
+        ctx.fillStyle='#fff3c8';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
+      }
+      left+=widths[i]+gap;
+    });
+    touchBands.set(canvas,regions);
   }
   window.SportBody={
-    async draw(canvas,record,profile=false){
-      const key=record?JSON.stringify([profile,...['sex','height','weight','waist','hip','armLeft','armRight','thighLeft','thighRight'].map(k=>record[k])]):'';
+    regionAt(canvas,clientX,clientY){
+      const regions=touchBands.get(canvas);
+      if(!regions)return null;
+      // The canvas uses object-fit: contain. Exclude its letterbox margins.
+      const box=canvas.getBoundingClientRect();
+      const scale=Math.min(box.width/canvas.width,box.height/canvas.height);
+      if(!scale)return null;
+      const x=(clientX-box.left-(box.width-canvas.width*scale)/2)/scale;
+      const y=(clientY-box.top-(box.height-canvas.height*scale)/2)/scale;
+      let nearest=null,limit=Math.min(20/scale,canvas.height*.065);
+      for(const {key,ends:[[ax,ay],[bx,by]]} of regions){
+        const dx=bx-ax,dy=by-ay;
+        const t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+        const distance=Math.hypot(x-ax-t*dx,y-ay-t*dy);
+        if(distance<limit){nearest=key;limit=distance;}
+      }
+      return nearest;
+    },
+    async draw(canvas,record,profile=false,tape=null){
+      const geometryKey=record?JSON.stringify([profile,...['sex','height','weight','waist','hip','armLeft','armRight','thighLeft','thighRight'].map(k=>record[k])]):'';
+      const key=JSON.stringify([geometryKey,tape]);
       if(key===rendered.get(canvas))return;
+      touchBands.delete(canvas);
+      canvas.dataset.ready='false';
       rendered.set(canvas,key);canvas.width=420;canvas.height=440;
       if(!record?.height||!record?.weight){canvas.dataset.ready='false';return;}
       try{
@@ -214,7 +397,7 @@
           try{pair=await Promise.all([artwork(record.sex==='M'?'male':'female'),artwork('anatomy')]);}catch{}
         }
         if(rendered.get(canvas)!==key)return;
-        if(pair)renderFront(canvas,mesh,record,pair);
+        if(pair)renderFront(canvas,mesh,record,pair,geometryKey,tape);
         else render(canvas,mesh,record,profile);
         canvas.dataset.mode=pair?'illustrated':'mesh';
         canvas.dataset.ready='true';
