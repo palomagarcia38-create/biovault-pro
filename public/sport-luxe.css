@@ -246,3 +246,41 @@ body.pb-20,#appRoot,#appHeader{background:#080909!important;background-image:non
  #bioMap #biometricGrid>#leftCardsColumn{grid-column:1;grid-row:2;padding-bottom:0}
  #bioMap #biometricGrid>#rightCardsColumn{grid-column:2;grid-row:2;padding-bottom:0}
 }
+
+/* Cyan scanner from the supplied reference, with anatomy generated from the existing model. */
+#homeSummary .sport-model,
+#bioMap #holoPortrait{
+ background:
+   radial-gradient(ellipse at 50% 53%,#17486295,transparent 67%),
+   radial-gradient(ellipse at 50% 91%,#10628066,transparent 35%),
+   linear-gradient(180deg,#071726,#081522 54%,#04101d);
+ border-radius:16px;
+}
+#bioMap #holoPortrait{isolation:isolate}
+#bioMap #holoPortrait::after,
+#homeSummary .sport-model::after{
+ content:"";position:absolute;z-index:1;left:50%;bottom:3%;width:58%;height:14%;
+ transform:translateX(-50%);border-radius:50%;pointer-events:none;
+ background:repeating-radial-gradient(ellipse at center,#9cfaff88 0 1%,#45d4ee22 1.5% 6%,transparent 7% 16%);
+ border:1px solid #8ef3fad9;box-shadow:0 0 19px #52d5f895,inset 0 0 18px #49e9ff4d;
+}
+#bioMap #holoPortrait::before,
+#homeSummary .sport-model::before{
+ content:"";position:absolute;z-index:0;inset:0;pointer-events:none;border-radius:inherit;
+ background-image:radial-gradient(circle at 17% 27%,#baf9ff 0 .7px,transparent 1.9px),
+   radial-gradient(circle at 76% 37%,#75ddff 0 .8px,transparent 2px),
+   radial-gradient(circle at 86% 22%,#66d8fa 0 .6px,transparent 1.8px);
+ background-size:57px 70px,103px 95px,79px 87px;opacity:.25;
+}
+#sportAnalysisBody[data-ready=true],#homeSummary #sportCanvas[data-ready=true]{
+ filter:drop-shadow(0 0 5px #62eaffdd) drop-shadow(0 0 14px #129ac49c);
+}
+#holoPortrait .holo-scan-track{inset:4% 14% 4%;z-index:3}
+#bioMap #holoPortrait .holo-scan-sweep{
+ border-bottom:1px solid #aef9ff!important;
+ background:linear-gradient(180deg,transparent 94%,#69f0f018 98%,#9dfaff47);
+ box-shadow:0 4px 15px #71eaff66;
+}
+#homeSummary .sport-orbit{display:none}
+#homeSummary .sport-beam{background:linear-gradient(90deg,transparent,#9efaff,transparent);box-shadow:0 0 7px #77d7faaf;z-index:4}
+#bioMap #holoStatus{color:#9bdde6}

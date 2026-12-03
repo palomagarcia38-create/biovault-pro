@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.12</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.13</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.12
+          ↻ v5.3.13
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -1021,7 +1021,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.12</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.13</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1334,10 +1334,15 @@ function measuredBodyGeometry(record){
   }
   return {height,measured,sections:[...limbs,torso,head],complete:keys.filter(k=>measured[k]!=null).length};
 }
+function hologramTone(record){
+  if(!record)return 'neutral';
+  const status=analyze(record).visceral.status;
+  return status==='MUITO ALTO'?'very-high':status==='ALTO'?'high':'neutral';
+}
 function renderMeasuredHolo(record){
   const body=$('sportAnalysisBody');
   const history=record?allVisible().filter(r=>r.id===record.id||(record.personId&&r.personId===record.personId)):[];
-  window.HoloTape?.update(body,record,history,measuredHoloAngle!==0);
+  window.HoloTape?.update(body,record,history,measuredHoloAngle!==0,hologramTone(record));
   if(!window.HoloTape)window.SportBody?.draw(body,record,measuredHoloAngle!==0);
   const svg=$('measuredHolo'),portrait=$('holoPortrait'),toggle=$('holoViewToggle'),model=measuredBodyGeometry(record);
   if(!model){portrait.dataset.parametric='false';svg.innerHTML='';toggle.hidden=true;return null;}
@@ -1372,7 +1377,8 @@ function updatePortraitState(record) {
   $('holoPortrait').dataset.visceral=state.visceralHigh?'high':'normal';
   setHoloMode(holo.mode);
   const model=renderMeasuredHolo(record);
-  if(model)$('holoStatus').textContent='Modelo estimado · '+model.complete+'/6 medidas · proporções aproximadas';
+  if(model)$('holoStatus').textContent='Modelo estimado · '+model.complete+'/6 medidas · brilho ilustrativo';
+  $('holoStatus').title='O brilho quente é um sinal visual do nível visceral informado; não é um mapa de gordura.';
   scheduleBiometricLinks();
 }
 function scheduleBiometricLinks() {
@@ -1803,7 +1809,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.12';
+const APP_VERSION='5.3.13';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -2454,7 +2460,7 @@ function renderPersonContext(){
   $('homeWeight').textContent=latest?fmt(latest.weight)+' kg':'Sem pesagem';
   $('homeWeightDate').textContent=latest?'Pesagem de '+dateLabel(latest.date):'Adicione sua primeira pesagem';
   const plan=readJSON(GOALS_KEY,{})||{};
-  window.SportHome?.update(all,plan,{scope:CACHE_KEY,metricUnit,comparableMetric,calcBmiValue,profile,readingBasal,goalConfigured,goalTargets,goalMetricProgress,objectives:GOAL_OBJECTIVES});
+  window.SportHome?.update(all,plan,{scope:CACHE_KEY,hologramTone,metricUnit,comparableMetric,calcBmiValue,profile,readingBasal,goalConfigured,goalTargets,goalMetricProgress,objectives:GOAL_OBJECTIVES});
   $('sportAnalysis').hidden=!latest;
   const diff=latest&&before?number(latest.weight)-number(before.weight):NaN;
   $('homeWeightControl').textContent=!latest?'Seu acompanhamento começa na primeira pesagem.':!before?'Primeira pesagem registrada. Adicione outra para comparar a variação.':(diff===0?'Peso sem variação':(diff>0?'+':'')+fmt(diff)+' kg')+' desde '+dateLabel(before.date)+'. '+all.length+' pesagens registradas. '+sourceNotice([before,latest]);

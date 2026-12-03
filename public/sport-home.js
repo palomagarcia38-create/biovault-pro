@@ -55,7 +55,7 @@
   function draw(){
     const r=history.at(-1),canvas=$('sportCanvas');
     const model=r?{...r,height:api.profile(r).height,sex:api.profile(r).sex}:r;
-    window.SportBody.draw(canvas,model,profileView,selectedTape);
+    window.SportBody.draw(canvas,model,profileView,selectedTape,r&&api.hologramTone?api.hologramTone(r):'neutral');
     updateTape(r);
     document.querySelectorAll('[data-sport-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.sportView==='side')===profileView)));
     $('sportView').querySelector('span').textContent=profileView?'Perfil corporal':'Vista corporal';

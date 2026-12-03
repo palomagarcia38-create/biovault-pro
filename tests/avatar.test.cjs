@@ -29,6 +29,7 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
     await page.locator('#homeAddWeighing').click();
     const tape=page.locator('#weighingTapeSection');
     await page.locator('#weighingProfileDetails').evaluate(d=>{d.open=true});
+    if('mVisc' in values)await page.locator('#weighingExtraDetails').evaluate(d=>{d.open=true});
     assert(await tape.isVisible());
     for(const [id,value] of Object.entries({mPersonName:'Pessoa de teste',mAge:'28',mHeight:'165',mWeight:'92',...values}))await page.locator('#'+id).fill(value);
     await page.locator('#mSex').selectOption('F');
@@ -38,7 +39,7 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
     await page.locator('#newWeighingModal').waitFor({state:'hidden'});
   }
   await weighing({mDate:'2026-11-01',mWaist:'108',mHip:'117',mArmLeft:'34',mArmRight:'36',mThighLeft:'60',mThighRight:'64'});
-  await weighing({mDate:'2026-11-15',mWaist:'110',mHip:'119',mArmLeft:'33',mArmRight:'40',mThighLeft:'60'});
+  await weighing({mDate:'2026-11-15',mWaist:'110',mHip:'119',mArmLeft:'33',mArmRight:'40',mThighLeft:'60',mVisc:'16'});
   const go=()=>page.locator('#bottomNav').getByText('Corpo',{exact:true}).click();
   await page.locator('#sportCanvas[data-ready="true"][data-mode="illustrated"]').waitFor({timeout:30000});
   await go();
@@ -55,6 +56,29 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   };
   await assertSingle(body);
   await assertSingle(page.locator('#sportCanvas'));
+  assert.equal(await body.getAttribute('data-visceral-tone'),'very-high');
+  assert.equal(await page.locator('#sportCanvas').getAttribute('data-visceral-tone'),'very-high');
+  const colors=await page.evaluate(async()=>{
+    const fixed={sex:'F',height:165,weight:92,waist:110,hip:119};
+    const counts=[];
+    for(const tone of ['neutral','very-high']){
+      const c=document.createElement('canvas');
+      await SportBody.draw(c,fixed,false,null,tone);
+      const color=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let blue=0,warm=0;
+      for(let i=0;i<color.length;i+=4){
+        const [r,g,b,a]=[color[i],color[i+1],color[i+2],color[i+3]];
+        if(a>180&&b>r+30)blue++;
+        if(a>180&&r>b+40&&r>g+8)warm++;
+      }
+      counts.push({blue,warm});
+    }
+    return counts;
+  });
+  assert(colors.every(i=>i.blue>10000));
+  assert.equal(colors[0].warm,0);
+  assert(colors[1].warm>100);
+
   assert.equal(await page.locator('#analysisPhoto,#avatarStyleEditor,#homePhoto').count(),0);
   assert(!(await page.locator('#biometricLinks').isVisible()));
   const read=await page.evaluate(()=>localStorage.getItem('biovault_local_readings'));
@@ -83,6 +107,6 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   assert.deepEqual(errors,[]);
   assert.deepEqual(avatarResources,[]);
   assert.deepEqual(bodyPhotos,[]);
-  console.log('The single anatomical hologram rendered offline in Home and Body; no person art was loaded. Profile, region highlights and history verified.');
+  console.log('The single anatomical hologram rendered offline in Home and Body; no person art was loaded. Profile, blue color, data-driven amber glow, region highlights and history verified.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

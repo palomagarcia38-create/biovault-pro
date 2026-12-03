@@ -7,7 +7,7 @@
   const fmt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
   const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):'data não informada';
   const buttons={};
-  let record=null,history=[],canvas=null,side=false,active='';
+  let record=null,history=[],canvas=null,side=false,active='',tone='neutral';
   for(const [key,label] of Object.entries(names)){
     const b=document.createElement('button');b.type='button';b.dataset.holoMeasure=key;
     const title=document.createElement('span'),number=document.createElement('b'),sub=document.createElement('small');
@@ -36,16 +36,16 @@
       if(active===key)message=label+': '+(now===null?'não medida nesta pesagem.':fmt(now)+' cm.'+(prior?' Anterior: '+fmt(prior[key])+' cm em '+date(prior.date)+'.':''));
     }
     detail.textContent=message;
-    if(canvas)void window.SportBody?.draw(canvas,record,side,value(record,active)!==null?active:null);
+    if(canvas)void window.SportBody?.draw(canvas,record,side,value(record,active)!==null?active:null,tone);
   }
   $('holoTapeEdit').onclick=()=>record&&window.editReading(record.id);
-  window.HoloTape={update(c,r,h,p){
+  window.HoloTape={update(c,r,h,p,signal){
     if(!canvas&&c)c.addEventListener('click',e=>{
       if(side)return;
       const key=window.SportBody?.regionAt(c,e.clientX,e.clientY);
       if(key&&value(record,key)!==null)select(key);
     });
     if(r?.id!==record?.id||r?.personId!==record?.personId)active='';
-    canvas=c;record=r;history=h;side=p;refresh();
+    canvas=c;record=r;history=h;side=p;tone=signal||'neutral';refresh();
   }};
 })();

@@ -103,7 +103,39 @@
     }
     return {positions,xyz,arms};
   }
-  function render(canvas,mesh,record,profile){
+  // Tint the existing measured silhouette, not a photo. The visceral glow is a symbolic
+  // indication of the reported level, never a claim about the position or amount of fat.
+  function applyHologram(ctx,pixels,tone,coreX,coreY,wholeHeight) {
+    const {data,width,height}=pixels;
+    const heat=tone==='high'||tone==='very-high';
+    const radius=Math.max(10,wholeHeight*.115),power=tone==='very-high'?1:.79;
+    const lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+    for(let y=1;y<height-1;y++){
+      const rows=(y%7===0?.80:1), ny=(y-coreY)/radius;
+      for(let x=1;x<width-1;x++){
+        const i=(y*width+x)*4,a=data[i+3];
+        if(!a)continue;
+        const l=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;
+        const rim=(a-Math.min(a,data[i-4+3],data[i+4+3],data[i-width*4+3],data[i+width*4+3]))/255;
+        const light=lim(Math.pow(Math.max(.025,l),1.34)*rows+rim*.66,0,1);
+        // Translucent teal mid-tones and thin, near-white borders.
+        let red=9+light*107,green=42+light*209,blue=68+light*185;
+        if(heat&&Math.abs(ny)<1.7&&Math.abs(x-coreX)<radius*1.16){
+          const nx=(x-coreX)/(radius*.73);
+          const dist=Math.hypot(nx,ny),g=Math.exp(-dist*dist*3.3)*power;
+          const ring=Math.exp(-((dist-.59)**2)*76)*power;
+          const warm=lim(.92*g+.76*ring,0,1);
+          const hot=dist<.09?[255,215,220]:dist<.36?[255,56+25*g,78+35*g]:[255,123+57*ring,40+26*l];
+          red+=(hot[0]-red)*warm;green+=(hot[1]-green)*warm;blue+=(hot[2]-blue)*warm;
+        }
+        data[i]=red;data[i+1]=green;data[i+2]=blue;
+        data[i+3]=lim(a*(.76+light*.25),0,255);
+      }
+    }
+    ctx.putImageData(pixels,0,0);
+  }
+
+  function render(canvas,mesh,record,profile,tone){
     const ctx=canvas.getContext('2d');
     const {positions,xyz,arms}=fit(mesh,record), normals=new Float32Array(positions.length);
     const faces=mesh.faces;
@@ -159,7 +191,7 @@
     const scale=Math.min(height*.95,width*.46/span);
     const top=(height-scale)*.55;
     view(profile?1.42:-.04,width*.5,scale,top);
-    ctx.putImageData(pixels,0,0);
+    applyHologram(ctx,pixels,tone,width*.51,top+scale*.41,scale);
   }
   const smooth = (a,b,x) => {
     const t=clamp((x-a)/(b-a),0,1);
@@ -320,7 +352,7 @@
   }
   const frontCache=new WeakMap();
   const touchBands=new WeakMap();
-  function renderFront(canvas,mesh,record,source,geometryKey,tape){
+  function renderFront(canvas,mesh,record,source,geometryKey,tape,tone){
     let cache=frontCache.get(canvas);
     if(cache?.key!==geometryKey){
       const shape=mesh.shapes[record.sex==='M'?'M':'F'];
@@ -333,12 +365,15 @@
     const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
     ctx.drawImage(view.crop,pad,pad,width,height);
     const project=ends=>ends.map(([x,y])=>[pad+x*scale,pad+y*scale]);
+    const [waistLeft,waistRight]=project(view.bands.waist),[hipLeft]=project(view.bands.hip);
+    applyHologram(ctx,ctx.getImageData(0,0,canvas.width,canvas.height),tone,
+      (waistLeft[0]+waistRight[0])/2,waistLeft[1]+(hipLeft[1]-waistLeft[1])*.42,height);
     touchBands.set(canvas,Object.entries(view.bands).map(([key,ends])=>({key,ends:project(ends)})));
     if(tape&&view.bands[tape]&&record[tape]>0){
       const [[x1,y1],[x2,y2]]=project(view.bands[tape]);
-      ctx.save();ctx.lineCap='round';ctx.lineWidth=3.5;ctx.strokeStyle='#ffeab1';ctx.shadowColor='#392500';ctx.shadowBlur=4;
+      ctx.save();ctx.lineCap='round';ctx.lineWidth=3.5;ctx.strokeStyle='#e0ffff';ctx.shadowColor='#075979';ctx.shadowBlur=4;
       ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+7,x2,y2);ctx.stroke();
-      ctx.fillStyle='#fff3c8';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
+      ctx.fillStyle='#edffff';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
     }
   }
   window.SportBody={
@@ -360,9 +395,9 @@
       }
       return nearest;
     },
-    async draw(canvas,record,profile=false,tape=null){
+    async draw(canvas,record,profile=false,tape=null,tone='neutral'){
       const geometryKey=record?JSON.stringify([profile,...['sex','height','weight','waist','hip','armLeft','armRight','thighLeft','thighRight'].map(k=>record[k])]):'';
-      const key=JSON.stringify([geometryKey,tape]);
+      const key=JSON.stringify([geometryKey,tape,tone]);
       if(key===rendered.get(canvas))return;
       touchBands.delete(canvas);
       canvas.dataset.ready='false';
@@ -377,9 +412,10 @@
           try{source=await artwork('anatomy');}catch{}
         }
         if(rendered.get(canvas)!==key)return;
-        if(source)renderFront(canvas,mesh,record,source,geometryKey,tape);
-        else render(canvas,mesh,record,profile);
+        if(source)renderFront(canvas,mesh,record,source,geometryKey,tape,tone);
+        else render(canvas,mesh,record,profile,tone);
         canvas.dataset.mode=source?'illustrated':'mesh';
+        canvas.dataset.visceralTone=tone;
         canvas.dataset.ready='true';
       }catch{meshPromise=null;rendered.delete(canvas);canvas.dataset.ready='false';}
     }
