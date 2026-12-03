@@ -18,10 +18,7 @@ await fs.cp('node_modules/@fortawesome/fontawesome-free/webfonts','public/webfon
 await fs.mkdir('build',{recursive:true});
 await fs.writeFile('build/tailwind.css','@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
 execFileSync(process.execPath,['node_modules/tailwindcss/lib/cli.js','-i','build/tailwind.css','-o','public/vendor/tailwind.css','--content','public/index.html','--minify'],{stdio:'inherit'});
-const avatar='public/assets/avatar';
-await fs.copyFile('node_modules/@mediapipe/tasks-vision/vision_bundle.mjs',avatar+'/vision_bundle.mjs');
-await fs.cp('node_modules/@mediapipe/tasks-vision/wasm',avatar+'/wasm',{recursive:true});
 const destination='android/app/src/main/assets/www';
 await fs.mkdir(destination,{recursive:true});
-await fs.cp('public',destination,{recursive:true,filter:p=>!p.includes(path.sep+'updates')});
+await fs.cp('public',destination,{recursive:true,filter:p=>!p.includes(path.sep+'updates')&&!p.includes(path.join('assets','avatar'))&&!['avatar-map.js','body-avatar.js','body-photos.js'].includes(path.basename(p))});
 console.log('Web assets ready, including offline styles, charts and Firebase SDKs.');

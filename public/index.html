@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://palomagarcia38-create.github.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://palomagarcia38-create.github.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.10</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.11</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.10
+          ↻ v5.3.11
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -648,18 +648,13 @@ body{background-color:#100f12}
       <section id="homeSummary" aria-label="Resumo da pessoa ativa">
         <div class="sport-greeting"><div id="personContext"><span id="personContextName">Seu acompanhamento</span><span id="personContextMeta"></span><strong id="homePersonName" hidden></strong></div><span id="homeWeightDate"></span></div>
         <section class="sport-stage" aria-label="Visual corporal">
-          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar avatar, modelo frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
-          <div class="sport-model" data-display="photo"><div id="homePhoto" class="reading-photo avatar-home"><button type="button" class="avatar-home-drawing" aria-label="Abrir mapa corporal" onclick="navigateApp('body')" data-photo-drawing></button><div class="photo-label" data-photo-caption>Meu avatar</div><div class="avatar-actions">
- <button type="button" data-photo-pick>Criar com foto</button>
- <button type="button" data-photo-create hidden>Usar foto salva</button>
- <button type="button" data-photo-custom hidden>Personalizar</button>
- <button type="button" data-photo-remove hidden>Remover aparência</button>
- </div><input type="file" data-photo-input accept="image/*" hidden><span class="photo-status" data-photo-status role="status"></span></div><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Representação corporal e ilustração anatômica com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
-          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Avatar e modelo</span><button type="button" data-sport-view="photo" aria-pressed="true">Avatar</button><button type="button" title="Modelo frontal estimado" data-sport-view="front" aria-pressed="false">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
-          <button type="button" id="sportTapeToggle" aria-expanded="false" aria-controls="sportTapePanel"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i><span id="sportEstimate">Medidas da pesagem</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar vista frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
+          <div class="sport-model"><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Representação corporal e ilustração anatômica com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
+          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Visualização</span><button type="button" data-sport-view="front" aria-pressed="true">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
+          <button type="button" id="sportTapeToggle" aria-expanded="false" aria-controls="sportTapePanel"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i><span id="sportEstimate">Medidas do modelo</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
         </section>
-        <section id="sportTapePanel" aria-label="Medidas da pesagem" hidden>
-          <div class="tape-title"><h3>Medidas da pesagem</h3><button type="button" id="sportTapeEdit">Editar pesagem</button></div>
+        <section id="sportTapePanel" aria-label="Medidas do modelo" hidden>
+          <div class="tape-title"><h3>Medidas do modelo</h3><button type="button" id="sportTapeEdit">Editar pesagem</button></div>
           <div id="sportTapeChoices" role="group" aria-label="Selecionar região"></div><p id="sportTapeMessage" role="status"></p>
         </section>
         <div class="sport-stats"><button type="button" data-sport-metric="weight"><span>Peso atual</span><strong id="homeWeight">Sem pesagem</strong><small id="sportWeightDelta"></small></button><button type="button" data-sport-metric="bmi"><i class="fa-solid fa-weight-scale"></i><span>IMC</span><b id="sportBmi">—</b></button><button type="button" data-sport-metric="visceral"><i class="fa-solid fa-lungs"></i><span>Visceral</span><b id="sportVisceral">—</b></button><button type="button" data-sport-metric="bodyAge"><i class="fa-solid fa-calendar"></i><span>Idade corporal</span><b id="sportAge">—</b></button><button type="button" data-sport-metric="rm"><i class="fa-solid fa-fire"></i><span>TMB · kcal</span><b id="sportRm">—</b></button></div>
@@ -727,27 +722,12 @@ body{background-color:#100f12}
 
       <p class="reference-policy-note">Mesmas faixas de acompanhamento por sexo e idade, com ou sem origem informada. Veja a fonte e os limites ao tocar no indicador.</p>
       <p id="comparisonSourceNotice" class="source-notice" role="status" hidden></p>
-      <section id="analysisPhoto" class="reading-photo avatar-map-panel" aria-labelledby="avatarMapTitle" hidden>
-        <header class="avatar-map-header"><div><p class="avatar-kicker">MAPA CORPORAL</p><h3 id="avatarMapTitle">Meu corpo</h3></div><b data-map-count>0 de 6 medidas</b></header>
-        <div class="avatar-stage" data-photo-drawing></div>
-        <div class="avatar-ident"><p data-photo-caption>Avatar ilustrativo</p><small>Bonequinho de frente. A forma é ilustrativa; os números vêm da fita métrica.</small></div>
-<div class="avatar-actions">
- <button type="button" data-photo-pick>Criar com foto</button>
- <button type="button" data-photo-create hidden>Usar foto salva</button>
- <button type="button" data-photo-custom hidden>Personalizar</button>
- <button type="button" data-photo-remove hidden>Remover aparência</button>
- </div><input type="file" data-photo-input accept="image/*" hidden><span class="photo-status" data-photo-status role="status"></span>
-        <p class="avatar-ratio" data-map-ratio hidden><button type="button" onclick="selectMetricDetail('whr')">Cintura/quadril acima do corte usado no app</button> A relação não classifica a cintura nem o quadril isoladamente.</p>
-        <div class="avatar-map-measures"><header><h4>Medidas desta pesagem</h4><button type="button" data-map-edit>Preencher medidas</button></header>
-          <p class="avatar-map-detail" data-map-detail aria-live="polite"></p><div data-map-rows class="avatar-region-grid"></div>
-          <small>As setas identificam regiões medidas. + e − mostram mudança em relação ao seu histórico, não um diagnóstico.</small>
-        </div>
-      </section>
+      <!-- GRID CENTRAL -->
+      <div id="biometricGrid" class="grid grid-cols-12 gap-1.5 sm:gap-3 items-center pt-1">
+        <canvas id="biometricLinks" aria-hidden="true" hidden></canvas>
+        <div class="col-span-4 space-y-2.5" id="leftCardsColumn"></div>
 
-      <div class="overall-indicators"><h3>Indicadores gerais</h3><p>Peso, composição corporal e demais índices não localizam alterações por braço ou coxa.</p>
-        <div id="biometricGrid" class="grid items-center"><canvas id="biometricLinks" aria-hidden="true" hidden></canvas><div id="leftCardsColumn"></div><div id="rightCardsColumn"></div></div>
-      </div>
-      <details id="legacyBodyView" class="weighing-details no-print"><summary>Ver modelo estimado anterior</summary>
+        <!-- 3D INTERATIVO COM A VISUALIZAÇÃO ANTERIOR DISPONÍVEL EM 2D -->
         <div id="holoStage" data-view="portrait" class="hud-body-console col-span-4 flex flex-col items-center justify-center relative py-2">
           <div class="holo-console-title"><span class="holo-dot"></span> HOLO-BODY 3D <span class="text-slate-400 text-[9px]">ILUSTRAÇÃO</span></div>
           <div class="holo-mode no-print" hidden inert role="group" aria-label="Tipo de visualização">
@@ -818,8 +798,15 @@ body{background-color:#100f12}
           <button type="button" id="holoScanBeam" class="holo-auto hidden no-print" aria-pressed="false" onclick="toggleHoloScan()">Ativar varredura</button>
           <button type="button" id="holoViewToggle" class="no-print" aria-label="Alternar entre frente e perfil" hidden>Perfil</button><p id="holoStatus" class="text-[9px] mono text-cyan-200/70 text-center mt-2" role="status">Ilustração corporal</p>
         </div>
-      </details>
 
+        <div class="col-span-4 space-y-2.5" id="rightCardsColumn"></div>
+      </div>
+
+      <div id="holoTapePanel" class="avatar-map-measures" aria-label="Medidas desta pesagem" hidden>
+        <header><h3>Medidas desta pesagem</h3><button type="button" id="holoTapeEdit">Preencher medidas</button></header>
+        <p id="holoTapeDetail" class="avatar-map-detail" aria-live="polite">Toque numa medida para destacar a região no holograma.</p>
+        <div id="holoTapeRows" class="avatar-region-grid"></div>
+      </div>
       <!-- LEGENDA INFERIOR -->
       <div class="map-legend border-t border-slate-800/90 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <div class="flex items-center gap-3">
@@ -1034,7 +1021,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.10</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.11</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1080,22 +1067,8 @@ body{background-color:#100f12}
 </div>
   <script src="training-catalog.js"></script>
   <script src="training.js"></script>
-  <dialog id="avatarStyleEditor" aria-labelledby="avatarStyleTitle"><form>
-    <header><div><p class="avatar-kicker">MEU AVATAR</p><h2 id="avatarStyleTitle">Ajuste seu bonequinho</h2></div><button type="button" data-avatar-cancel aria-label="Cancelar personalização">Fechar</button></header>
-    <div data-avatar-preview></div>
-    <p data-avatar-editor-status role="status"></p>
-    <div class="avatar-style-grid">
-      <label>Tom de pele<select name="avatarSkin"><option value="0">1 · Mais claro</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6 · Mais escuro</option></select></label>
-      <label>Cor do cabelo<select name="avatarHair"><option value="0">Escuro</option><option value="1">Castanho</option><option value="2">Castanho claro</option><option value="3">Dourado</option><option value="4">Loiro claro</option><option value="5">Grisalho</option></select></label>
-      <label>Cabelo<select name="avatarCut"><option>curto</option><option>médio</option><option>longo</option><option>preso</option><option>raspado</option></select></label>
-      <label class="avatar-glasses"><input name="avatarGlasses" type="checkbox"> Com óculos</label>
-    </div>
-    <button type="submit" class="avatar-save">Salvar meu avatar</button>
-  </form></dialog>
-  <script src="avatar-map.js"></script>
-  <script src="body-avatar.js"></script>
-  <script src="body-photos.js"></script>
   <script src="sport-body.js"></script>
+  <script src="holo-tape.js"></script>
   <script src="sport-home.js"></script>
   <script type="module">
     const firebaseConfig = {
@@ -1362,11 +1335,10 @@ function measuredBodyGeometry(record){
   return {height,measured,sections:[...limbs,torso,head],complete:keys.filter(k=>measured[k]!=null).length};
 }
 function renderMeasuredHolo(record){
-  if(window.BodyPhotos){
-    const history=record?allVisible().filter(r=>r.id===record.id||(record.personId&&r.personId===record.personId)):[];
-    window.BodyPhotos.bind($('analysisPhoto'),CACHE_KEY,record,history,!!record&&analyze(record).whr.altered);
-  }
-  window.SportBody?.draw($('sportAnalysisBody'),record,measuredHoloAngle!==0);
+  const body=$('sportAnalysisBody');
+  const history=record?allVisible().filter(r=>r.id===record.id||(record.personId&&r.personId===record.personId)):[];
+  window.HoloTape?.update(body,record,history,measuredHoloAngle!==0);
+  if(!window.HoloTape)window.SportBody?.draw(body,record,measuredHoloAngle!==0);
   const svg=$('measuredHolo'),portrait=$('holoPortrait'),toggle=$('holoViewToggle'),model=measuredBodyGeometry(record);
   if(!model){portrait.dataset.parametric='false';svg.innerHTML='';toggle.hidden=true;return null;}
   portrait.dataset.parametric='true';toggle.hidden=false;
@@ -1831,7 +1803,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.10';
+const APP_VERSION='5.3.11';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
