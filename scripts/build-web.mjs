@@ -19,6 +19,8 @@ await fs.mkdir('build',{recursive:true});
 await fs.writeFile('build/tailwind.css','@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
 execFileSync(process.execPath,['node_modules/tailwindcss/lib/cli.js','-i','build/tailwind.css','-o','public/vendor/tailwind.css','--content','public/index.html','--minify'],{stdio:'inherit'});
 const destination='android/app/src/main/assets/www';
+// Clean the generated bundle so retired assets cannot survive a rebuild.
+await fs.rm(destination,{recursive:true,force:true});
 await fs.mkdir(destination,{recursive:true});
-await fs.cp('public',destination,{recursive:true,filter:p=>!p.includes(path.sep+'updates')&&!p.includes(path.join('assets','avatar'))&&!['avatar-map.js','body-avatar.js','body-photos.js'].includes(path.basename(p))});
+await fs.cp('public',destination,{recursive:true,filter:p=>!p.includes(path.sep+'updates')&&!p.includes(path.join('assets','avatar'))&&!['sport-female.webp','sport-male.webp','avatar-map.js','body-avatar.js','body-photos.js'].includes(path.basename(p))});
 console.log('Web assets ready, including offline styles, charts and Firebase SDKs.');

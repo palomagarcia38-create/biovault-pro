@@ -116,7 +116,7 @@
     }
     const width=canvas.width,height=canvas.height;
     const pixels=ctx.createImageData(width,height),depth=new Float32Array(width*height).fill(-Infinity);
-    function view(angle,centerX,scale,top,ghost){
+    function view(angle,centerX,scale,top){
       const co=Math.cos(angle),si=Math.sin(angle),screen=new Float32Array(positions.length),lights=new Float32Array(mesh.count);
       for(let i=0;i<mesh.count;i++){
         const j=i*3,x=positions[j],y=positions[j+1],z=positions[j+2];
@@ -126,8 +126,6 @@
         const nx=(normals[j]*co+normals[j+2]*si)/n,ny=normals[j+1]/n,nz=(normals[j+2]*co-normals[j]*si)/n;
         lights[i]=.41+.62*Math.max(0,-.52*nx+.38*ny+.76*nz)+.24*Math.max(0,.86*nx+.18*ny-.35*nz)+.14*(1-Math.abs(nz))**3;
       }
-      const hairTone=ghost?[79,67,49]:[67,47,35], goldTone=[196,158,88];
-      const fabric=ghost?[94,85,68]:[59,58,57], skin=ghost?[207,177,124]:[225,185,149];
       for(let k=0;k<faces.length;k+=3){
         const ia=faces[k],ib=faces[k+1],ic=faces[k+2],a=ia*3,b=ib*3,c=ic*3;
         const ax=screen[a],ay=screen[a+1],bx=screen[b],by=screen[b+1],cx=screen[c],cy=screen[c+1];
@@ -138,7 +136,7 @@
             const u=((by-cy)*(sx+.5-cx)+(cx-bx)*(sy+.5-cy))/den;
             const v=((cy-ay)*(sx+.5-cx)+(ax-cx)*(sy+.5-cy))/den,w=1-u-v;
             if(u<0||v<0||w<0)continue;
-            const index=sy*width+sx, d=u*screen[a+2]+v*screen[b+2]+w*screen[c+2]+(ghost?0:2);
+            const index=sy*width+sx, d=u*screen[a+2]+v*screen[b+2]+w*screen[c+2];
             if(d<=depth[index])continue;
             depth[index]=d;
             const light=u*lights[ia]+v*lights[ib]+w*lights[ic], n=index*4;
@@ -146,26 +144,21 @@
             const x=Math.abs((u*xyz[a]+v*xyz[b]+w*xyz[c])/24000);
             const z=(u*xyz[a+2]+v*xyz[b+2]+w*xyz[c+2])/24000;
             const limb=(u*arms[ia]+v*arms[ib]+w*arms[ic])/255;
-            const neckline=.788+.045*Math.min(1,(x/.048)**2);
-            const jersey=limb<.55 && y>.665 && y<neckline;
-            const shorts=y>.377 && y<.597 && limb<.5;
-            const trim=(shorts && (y>.588 || y<.380)) || (jersey && (y<.672 || y>neckline-.003));
+            // Keep the old right-side anatomical coloring, never the dressed figure.
             const hairline=.948+.014*Math.min(1,z/.070)-.010*Math.min(1,x/.050);
             const hair=y>hairline || (y>.897 && z<.008+(y-.90)*.60);
-            // Right-hand view is an anatomical-style illustration, not a regional tissue measurement.
             const tissue=limb>.5||y<.49?[175,103,88]:y>.55&&y<.73?[215,164,76]:[168,98,82];
-            const colors=ghost?(hair?[124,121,115]:y>.885?[183,174,160]:tissue):hair?hairTone:trim?goldTone:(shorts||jersey)?fabric:skin;
+            const colors=hair?[124,121,115]:y>.885?[183,174,160]:tissue;
             for(let h=0;h<3;h++)pixels.data[n+h]=colors[h]*light;
-            pixels.data[n+3]=ghost?226:255;
+            pixels.data[n+3]=226;
           }
         }
       }
     }
     let span=.17;for(let i=0;i<positions.length;i+=3)span=Math.max(span,Math.abs(positions[i]));
-    const scale=Math.min(height*.95,width*.235/span);
+    const scale=Math.min(height*.95,width*.46/span);
     const top=(height-scale)*.55;
-    view(profile?1.42:-.04,width*.75,scale,top,true);
-    view(profile?1.42:-.04,width*.25,scale,top,false);
+    view(profile?1.42:-.04,width*.5,scale,top);
     ctx.putImageData(pixels,0,0);
   }
   const smooth = (a,b,x) => {
@@ -175,12 +168,6 @@
   // Coordinates are in units of standing height, measured on each source asset.
   // x is the distance from its midline. Arm pivots are independent of the torso.
   const rigs={
-    female:{shoulder:[.099,.213],elbow:[.109,.365],wrist:[.131,.502],end:.612,
-      armBorder:[[.18,.091],[.23,.085],[.28,.082],[.33,.081],[.39,.083],[.45,.100],[.52,.108],[.60,.109]],upperWidth:.024,
-      waist:[.375,.072],hip:[.505,.104],thigh:[.59,.046],knee:.724,legCenter:.052},
-    male:{shoulder:[.111,.207],elbow:[.137,.371],wrist:[.173,.509],end:.613,
-      armBorder:[[.17,.093],[.23,.102],[.30,.094],[.34,.102],[.41,.114],[.49,.127],[.59,.135]],upperWidth:.027,
-      waist:[.395,.089],hip:[.52,.109],thigh:[.615,.049],knee:.725,legCenter:.060},
     anatomy:{shoulder:[.093,.185],elbow:[.119,.324],wrist:[.157,.455],end:.567,
       armBorder:[[.15,.081],[.20,.079],[.25,.080],[.30,.079],[.36,.089],[.42,.118],[.49,.133],[.56,.134]],upperWidth:.022,
       waist:[.341,.064],hip:[.455,.108],thigh:[.555,.047],knee:.668,legCenter:.057}
@@ -333,33 +320,26 @@
   }
   const frontCache=new WeakMap();
   const touchBands=new WeakMap();
-  function renderFront(canvas,mesh,record,pair,geometryKey,tape){
+  function renderFront(canvas,mesh,record,source,geometryKey,tape){
     let cache=frontCache.get(canvas);
     if(cache?.key!==geometryKey){
-      const shape=mesh.shapes[record.sex==='M'?'M':'F'],body=dimensions(record,shape);
-      cache={key:geometryKey,views:pair.map(source=>shapedPortrait(source,body))};frontCache.set(canvas,cache);
+      const shape=mesh.shapes[record.sex==='M'?'M':'F'];
+      cache={key:geometryKey,view:shapedPortrait(source,dimensions(record,shape))};
+      frontCache.set(canvas,cache);
     }
-    const views=cache.views,height=640,gap=12,top=5;
-    const widths=views.map(v=>height*v.crop.width/v.crop.height);
-    canvas.width=Math.ceil(widths[0]+widths[1]+gap+4);canvas.height=height+2*top;
+    const view=cache.view,height=640,pad=5,scale=height/view.crop.height;
+    const width=view.crop.width*scale;
+    canvas.width=Math.ceil(width+2*pad);canvas.height=height+2*pad;
     const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
-    const regions=[];
-    let left=2;
-    views.forEach((view,i)=>{
-      ctx.drawImage(view.crop,left,top,widths[i],height);
-      const scale=height/view.crop.height;
-      for(const [key,ends] of Object.entries(view.bands)){
-        regions.push({key,ends:ends.map(([x,y])=>[left+x*scale,top+y*scale])});
-      }
-      if(tape && view.bands[tape] && record[tape]>0){
-        const [[x1,y1],[x2,y2]]=view.bands[tape].map(([x,y])=>[left+x*scale,top+y*scale]);
-        ctx.save();ctx.lineCap='round';ctx.lineWidth=3.5;ctx.strokeStyle='#ffeab1';ctx.shadowColor='#392500';ctx.shadowBlur=4;
-        ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+7,x2,y2);ctx.stroke();
-        ctx.fillStyle='#fff3c8';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
-      }
-      left+=widths[i]+gap;
-    });
-    touchBands.set(canvas,regions);
+    ctx.drawImage(view.crop,pad,pad,width,height);
+    const project=ends=>ends.map(([x,y])=>[pad+x*scale,pad+y*scale]);
+    touchBands.set(canvas,Object.entries(view.bands).map(([key,ends])=>({key,ends:project(ends)})));
+    if(tape&&view.bands[tape]&&record[tape]>0){
+      const [[x1,y1],[x2,y2]]=project(view.bands[tape]);
+      ctx.save();ctx.lineCap='round';ctx.lineWidth=3.5;ctx.strokeStyle='#ffeab1';ctx.shadowColor='#392500';ctx.shadowBlur=4;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+7,x2,y2);ctx.stroke();
+      ctx.fillStyle='#fff3c8';for(const [x,y] of [[x1,y1],[x2,y2]]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.restore();
+    }
   }
   window.SportBody={
     regionAt(canvas,clientX,clientY){
@@ -392,14 +372,14 @@
         meshPromise??=loadMesh();
         const mesh=await meshPromise;
         if(rendered.get(canvas)!==key)return;
-        let pair;
-        if(!profile && ['M','F'].includes(record.sex)){
-          try{pair=await Promise.all([artwork(record.sex==='M'?'male':'female'),artwork('anatomy')]);}catch{}
+        let source;
+        if(!profile){
+          try{source=await artwork('anatomy');}catch{}
         }
         if(rendered.get(canvas)!==key)return;
-        if(pair)renderFront(canvas,mesh,record,pair,geometryKey,tape);
+        if(source)renderFront(canvas,mesh,record,source,geometryKey,tape);
         else render(canvas,mesh,record,profile);
-        canvas.dataset.mode=pair?'illustrated':'mesh';
+        canvas.dataset.mode=source?'illustrated':'mesh';
         canvas.dataset.ready='true';
       }catch{meshPromise=null;rendered.delete(canvas);canvas.dataset.ready='false';}
     }

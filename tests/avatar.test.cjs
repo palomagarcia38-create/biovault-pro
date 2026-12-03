@@ -17,7 +17,7 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   const page=await browser.newPage({viewport:{width:393,height:852}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(12000);
-  const avatarResources=[];page.on('request',r=>{if(/\/assets\/avatar\/|\/(body-avatar|body-photos|avatar-map)\.js/.test(r.url()))avatarResources.push(r.url());});
+  const avatarResources=[];const bodyPhotos=[];page.on('request',r=>{if(/sport-(female|male)\.webp/.test(r.url()))bodyPhotos.push(r.url());});page.on('request',r=>{if(/\/assets\/avatar\/|\/(body-avatar|body-photos|avatar-map)\.js/.test(r.url()))avatarResources.push(r.url());});
   await page.route('**/*',route=>{
    if(route.request().url().startsWith(origin))return route.continue();
    return route.abort();
@@ -44,6 +44,17 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await go();
   const body=page.locator('#sportAnalysisBody');
   await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="illustrated"]').waitFor({timeout:30000});
+  const assertSingle = async (canvas) => {
+    const info=await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height);
+      let lo=c.width,hi=0;
+      for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d.data[(y*c.width+x)*4+3]>32){lo=Math.min(lo,x);hi=Math.max(hi,x);}
+      return {width:c.width,height:c.height,center:(lo+hi)/2,span:hi-lo};});
+    assert(info.span>30);
+    assert(Math.abs(info.center-info.width/2)<info.width*.13);
+    assert(info.width/info.height<.66);
+  };
+  await assertSingle(body);
+  await assertSingle(page.locator('#sportCanvas'));
   assert.equal(await page.locator('#analysisPhoto,#avatarStyleEditor,#homePhoto').count(),0);
   assert(!(await page.locator('#biometricLinks').isVisible()));
   const read=await page.evaluate(()=>localStorage.getItem('biovault_local_readings'));
@@ -71,6 +82,7 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await page.locator('#holoStage').screenshot({path:'build/restored-hologram.png'});
   assert.deepEqual(errors,[]);
   assert.deepEqual(avatarResources,[]);
-  console.log('Original hologram rendered offline in Home and Body; measured-region highlights and intact history verified.');
+  assert.deepEqual(bodyPhotos,[]);
+  console.log('The single anatomical hologram rendered offline in Home and Body; no person art was loaded. Profile, region highlights and history verified.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
