@@ -225,7 +225,6 @@ body.pb-20,#appRoot,#appHeader{background:#080909!important;background-image:non
 .photo-mat{flex:1;min-height:0;width:100%;overflow:hidden;border:1px solid #554a40;border-radius:12px;background:#18161a}
 .photo-mat img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .photo-label{font:600 11px/1.25 system-ui}
-.reading-photo [data-photo-credit]{font:400 9px/1.25 system-ui;color:#d9c5a2;text-decoration:underline}
 .photo-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
 .photo-actions button,#analysisPhotoToggle{min-height:29px;border-radius:9px;padding:4px 8px;border:1px solid #736249;font:600 11px/1.15 system-ui;background:#29221d;color:#f1d9ae}
 .photo-actions [data-photo-remove]{color:#d1c1bb;border-color:#4d4341;background:transparent}
@@ -238,7 +237,15 @@ body.pb-20,#appRoot,#appHeader{background:#080909!important;background-image:non
 #holoStage[data-photo=true] :is(#holoPortrait,#holoViewToggle,#holoStatus,.holo-console-title){display:none!important}
 #analysisPhotoToggle{position:relative;z-index:4;margin-top:5px}
 @media print{.reading-photo,#analysisPhotoToggle{display:none!important}}
-.reading-photo[data-example=true] .photo-mat{background:#fff}
+
+.reading-photo .photo-mat{position:relative;background:radial-gradient(ellipse at 50% 58%,#3b2b20,#1b171a 68%,#151316)}
+.reading-photo[data-avatar=true] .photo-mat::after{content:"";position:absolute;left:4%;right:4%;height:2px;top:8%;background:linear-gradient(90deg,transparent,#f2c27fa0,transparent);box-shadow:0 0 15px #f5cb8460;opacity:.55;pointer-events:none;animation:avatarScan 5s ease-in-out infinite alternate}
+@keyframes avatarScan{to{top:91%;opacity:.18}}
+@media(prefers-reduced-motion:reduce){.reading-photo .photo-mat::after{animation:none;display:none}}
+.reading-photo [data-photo-placeholder]{display:grid;place-items:center;height:100%;color:#d2a36c;font-size:clamp(28px,11vmin,52px);opacity:.65}
+.reading-photo [data-photo-placeholder] i{border:1px dashed #a77f57;border-radius:999px;padding:14px 18px}
+.reading-photo .photo-mat:disabled{cursor:default}
+
 #photoViewer{box-sizing:border-box;margin:auto;padding:12px;width:min(94vw,720px);max-height:94dvh;border:1px solid #796346;border-radius:16px;background:#191719;color:#f4eada}
 #photoViewer::backdrop{background:#09080aee}
 #photoViewer header{display:flex;align-items:center;justify-content:space-between;padding:0 0 9px}

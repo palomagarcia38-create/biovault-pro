@@ -60,7 +60,7 @@
     if(viewMode!=='photo')window.SportBody.draw(canvas,model,viewMode==='side',selectedTape);
     updateTape(r);
     document.querySelectorAll('[data-sport-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sportView===viewMode)));
-    $('sportView').querySelector('span').textContent={photo:'Foto corporal',front:'Modelo frontal',side:'Modelo de perfil'}[viewMode];
+    $('sportView').querySelector('span').textContent={photo:'Avatar corporal',front:'Modelo frontal',side:'Modelo de perfil'}[viewMode];
     $('sportBodyEmpty').textContent=model?.height&&model?.weight?'':'Adicione peso e altura para ver seu modelo.';
   }
   window.SportHome={goal,update(rows,plan,helpers){

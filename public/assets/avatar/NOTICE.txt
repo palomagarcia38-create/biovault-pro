@@ -1,0 +1,5 @@
+MediaPipe Tasks Vision 0.10.32 is supplied at build time from npm (Apache-2.0).
+MediaPipe SelfieSegmenter float16 v1 model:
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite
+Model information and license: https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter#selfiesegmenter
+The model and runtime execute locally. Neither the original photograph nor the result is sent to a service.

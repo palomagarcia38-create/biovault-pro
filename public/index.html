@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://palomagarcia38-create.github.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://palomagarcia38-create.github.io; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.8</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.9</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.8
+          ↻ v5.3.9
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -648,13 +648,12 @@ body{background-color:#100f12}
       <section id="homeSummary" aria-label="Resumo da pessoa ativa">
         <div class="sport-greeting"><div id="personContext"><span id="personContextName">Seu acompanhamento</span><span id="personContextMeta"></span><strong id="homePersonName" hidden></strong></div><span id="homeWeightDate"></span></div>
         <section class="sport-stage" aria-label="Visual corporal">
-          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar foto, modelo frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
-          <div class="sport-model" data-display="photo"><div id="homePhoto" class="reading-photo"><button type="button" class="photo-mat" aria-label="Ampliar fotografia"><img data-photo-image alt="Exemplo de postura" src="assets/photo-posture-f.webp"></button>
-              <div class="photo-label" data-photo-caption>Exemplo de postura</div>
-              <a data-photo-credit href="https://commons.wikimedia.org/wiki/File:Tadasana_Yoga-Asana_Nina-Mel.jpg">Kennguru · CC BY 3.0</a>
-              <div class="photo-actions"><button type="button" data-photo-pick title="Guardar foto desta pesagem neste aparelho">Usar minha foto</button><button type="button" data-photo-remove hidden>Remover</button></div>
+          <div class="sport-stage-menu"><button id="sportView" type="button" aria-label="Alternar avatar, modelo frontal e perfil"><i class="fa-solid fa-person"></i> <span>Vista corporal</span></button><button type="button" data-sport-detail="analysis"><i class="fa-solid fa-chart-simple"></i> Análise completa</button><button type="button" data-sport-detail="measures"><i class="fa-solid fa-ruler"></i> Medidas</button><button type="button" onclick="openQuickPanel('chart')"><i class="fa-solid fa-layer-group"></i> Comparativo</button></div>
+          <div class="sport-model" data-display="photo"><div id="homePhoto" class="reading-photo"><button type="button" class="photo-mat" aria-label="Ampliar avatar" disabled><img data-photo-image alt="" hidden><span data-photo-placeholder aria-hidden="true"><i class="fa-solid fa-person"></i></span></button>
+              <div class="photo-label" data-photo-caption>Seu avatar corporal</div>
+              <div class="photo-actions"><button type="button" data-photo-pick>Criar com minha foto</button><button type="button" data-photo-create hidden>Criar com foto salva</button><button type="button" data-photo-original hidden>Ver original</button><button type="button" data-photo-remove hidden>Remover</button></div>
               <input type="file" data-photo-input accept="image/*" hidden><span class="photo-status" data-photo-status role="status"></span></div><canvas id="sportCanvas" width="420" height="440" role="img" aria-label="Representação corporal e ilustração anatômica com proporções estimadas"></canvas><span id="sportBodyEmpty">Adicione peso e altura para ver seu modelo.</span><div class="sport-orbit" aria-hidden="true"></div><div class="sport-beam" aria-hidden="true"></div></div>
-          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Foto e modelo</span><button type="button" data-sport-view="photo" aria-pressed="true">Foto</button><button type="button" title="Modelo frontal estimado" data-sport-view="front" aria-pressed="false">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
+          <div class="sport-composition"><h3>Composição corporal</h3><button type="button" data-sport-metric="muscle"><span>Músculo</span><b id="sportMuscle">—</b></button><button type="button" data-sport-metric="fat"><span>Gordura</span><b id="sportFat">—</b></button><div class="sport-other"><span>Restante*</span><b id="sportOther">—</b></div><div class="sport-views"><span>Avatar e modelo</span><button type="button" data-sport-view="photo" aria-pressed="true">Avatar</button><button type="button" title="Modelo frontal estimado" data-sport-view="front" aria-pressed="false">Frente</button><button type="button" data-sport-view="side" aria-pressed="false">Perfil</button></div></div>
           <button type="button" id="sportTapeToggle" aria-expanded="false" aria-controls="sportTapePanel"><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i><span id="sportEstimate">Medidas da pesagem</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
         </section>
         <section id="sportTapePanel" aria-label="Medidas da pesagem" hidden>
@@ -739,10 +738,9 @@ body{background-color:#100f12}
             <button type="button" id="holoMode3d" data-holo-mode="3d" aria-pressed="false">3D</button>
             <button type="button" id="holoMode2d" data-holo-mode="2d" aria-pressed="false">2D</button>
           </div>
-          <div id="analysisPhoto" class="reading-photo"><button type="button" class="photo-mat" aria-label="Ampliar fotografia"><img data-photo-image alt="Exemplo de postura" src="assets/photo-posture-f.webp"></button>
-              <div class="photo-label" data-photo-caption>Exemplo de postura</div>
-              <a data-photo-credit href="https://commons.wikimedia.org/wiki/File:Tadasana_Yoga-Asana_Nina-Mel.jpg">Kennguru · CC BY 3.0</a>
-              <div class="photo-actions"><button type="button" data-photo-pick title="Guardar foto desta pesagem neste aparelho">Usar minha foto</button><button type="button" data-photo-remove hidden>Remover</button></div>
+          <div id="analysisPhoto" class="reading-photo"><button type="button" class="photo-mat" aria-label="Ampliar avatar" disabled><img data-photo-image alt="" hidden><span data-photo-placeholder aria-hidden="true"><i class="fa-solid fa-person"></i></span></button>
+              <div class="photo-label" data-photo-caption>Seu avatar corporal</div>
+              <div class="photo-actions"><button type="button" data-photo-pick>Criar com minha foto</button><button type="button" data-photo-create hidden>Criar com foto salva</button><button type="button" data-photo-original hidden>Ver original</button><button type="button" data-photo-remove hidden>Remover</button></div>
               <input type="file" data-photo-input accept="image/*" hidden><span class="photo-status" data-photo-status role="status"></span></div>
           <div id="holoPortrait" data-warm="false" role="img" aria-label="Modelo corporal geométrico estimado com varredura animada. Circunferências registradas ajustam a geometria; não é um escaneamento anatômico.">
             <img id="holoArtCool" class="holo-art-image" src="assets/hologram-neutral-cyan-v44.webp" alt="" width="1024" height="1536" fetchpriority="high" decoding="async" />
@@ -1025,7 +1023,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.8</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.9</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1071,7 +1069,8 @@ body{background-color:#100f12}
 </div>
   <script src="training-catalog.js"></script>
   <script src="training.js"></script>
-  <dialog id="photoViewer" aria-labelledby="photoViewerTitle"><header><strong id="photoViewerTitle"></strong><button type="button" aria-label="Fechar fotografia">Fechar</button></header><img alt=""></dialog>
+  <dialog id="photoViewer" aria-labelledby="photoViewerTitle"><header><strong id="photoViewerTitle"></strong><button type="button" aria-label="Fechar prévia">Fechar</button></header><img alt=""></dialog>
+  <script src="body-avatar.js"></script>
   <script src="body-photos.js"></script>
   <script src="sport-body.js"></script>
   <script src="sport-home.js"></script>
@@ -1345,7 +1344,7 @@ function renderMeasuredHolo(record){
     const stage=$('holoStage'), key=JSON.stringify([CACHE_KEY, record?.id]);
     if(lastPhotoReading!==key){stage.dataset.photo='true';lastPhotoReading=key;}
     $('analysisPhotoToggle').hidden=!record;
-    $('analysisPhotoToggle').textContent=stage.dataset.photo==='true'?'Ver modelo estimado':'Ver foto';
+    $('analysisPhotoToggle').textContent=stage.dataset.photo==='true'?'Ver modelo estimado':'Ver avatar';
     window.BodyPhotos.bind($('analysisPhoto'),CACHE_KEY,record,record?profile(record).sex:null);
   }
   window.SportBody?.draw($('sportAnalysisBody'),record,measuredHoloAngle!==0);
@@ -1835,7 +1834,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.8';
+const APP_VERSION='5.3.9';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';

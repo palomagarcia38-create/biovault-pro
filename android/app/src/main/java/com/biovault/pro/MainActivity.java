@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
         if(!"https".equals(uri.getScheme())||path==null||!path.startsWith("/assets/www/")||path.contains(".."))return missing();
         try{
           String file=path.substring("/assets/".length());
-          String type=file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".jpg")?"image/jpeg":file.endsWith(".woff2")?"font/woff2":"application/octet-stream";
+          String type=file.endsWith(".wasm")?"application/wasm":(file.endsWith(".js")||file.endsWith(".mjs"))?"application/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".jpg")?"image/jpeg":file.endsWith(".woff2")?"font/woff2":"application/octet-stream";
           Map<String,String> headers=new HashMap<>();headers.put("X-Content-Type-Options","nosniff");headers.put("Cache-Control","no-cache");
           return new WebResourceResponse(type,"UTF-8",200,"OK",headers,getAssets().open(file));
         }catch(Exception error){return missing();}
