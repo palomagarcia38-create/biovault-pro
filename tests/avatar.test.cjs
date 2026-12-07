@@ -41,6 +41,20 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await weighing({mDate:'2026-11-01',mWaist:'108',mHip:'117',mArmLeft:'34',mArmRight:'36',mThighLeft:'60',mThighRight:'64'});
   await weighing({mDate:'2026-11-15',mWaist:'110',mHip:'119',mArmLeft:'33',mArmRight:'40',mThighLeft:'60',mVisc:'16'});
   const go=()=>page.locator('#bottomNav').getByText('Corpo',{exact:true}).click();
+  // Início uses the actual source order, including at narrow Android widths.
+  await page.locator('#bottomNav [data-app-nav="home"]').click();
+  await page.waitForFunction(()=>window.scrollY<2);
+  const checkHomeOrder=async()=>{
+    for(const id of ['homeSummary','biometricGrid','subView-alerts'])
+      assert(await page.locator('#'+id).isVisible(),id+' should remain visible');
+    const positions=await page.evaluate(()=>['homeSummary','biometricGrid','inspectionDock','subView-alerts','referenceTools'].map(id=>document.getElementById(id).getBoundingClientRect().top+window.scrollY));
+    assert(positions[0]<240,'home summary should start in the first viewport');
+    assert(positions.every((y,i)=>!i||y>positions[i-1]),'summary, body, alerts, then profile tools');
+  };
+  await checkHomeOrder();
+  await page.setViewportSize({width:360,height:800});
+  await checkHomeOrder();
+  await page.setViewportSize({width:393,height:852});
   assert(!(await page.locator('#sportCanvas').isVisible()));
   await go();
   const body=page.locator('#sportAnalysisBody');

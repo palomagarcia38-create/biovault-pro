@@ -343,9 +343,10 @@ html body{background:radial-gradient(ellipse at 50% 21%,#072139 0,#030b16 56%,#0
 #bioMap #inspectionDock #phenotypeBadge{display:none!important}
 #bioMap #inspectionDock .dock-action{min-height:34px;white-space:nowrap;color:#b5f2ff;border:1px solid #4d9cba;background:#10354d!important;font:750 8px/1 system-ui!important;padding:5px 8px!important}
 #bioMap .reference-policy-note{position:static!important;color:#9baec1!important;font-size:9px!important;margin:7px 0!important}
-#referenceTools{max-width:620px!important;margin:10px auto;padding-bottom:18px}
-#referenceTools .reference-tools-inner{padding:10px!important;background:#0a1928!important;border-color:#2c5266}
-#referenceTools #homeSummary .sport-stage,#referenceTools #sportTapePanel{display:none!important}
+:is(#referenceOverview,#referenceTools){max-width:620px!important;margin:10px auto}
+#referenceTools{padding-bottom:18px}
+:is(#referenceOverview,#referenceTools) .reference-tools-inner{padding:10px!important;background:#0a1928!important;border-color:#2c5266}
+#referenceOverview #homeSummary .sport-stage,#referenceOverview #sportTapePanel{display:none!important}
 #bottomNav{background:#05111fee!important;border-color:#2d6078!important;box-shadow:0 -3px 16px #070d23de!important;border-radius:15px!important}
 #bottomNav button{color:#9ebdce!important}
 #bottomNav button[aria-current=page],#bottomNav button[aria-current=page] i{color:#9cedff!important;background:#103148!important;text-shadow:0 0 8px #53d9ff90!important}
