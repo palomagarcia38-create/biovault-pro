@@ -29,6 +29,30 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  await page.locator('[data-app-nav="settings"]').click();await page.locator('[data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Cadastre sua ficha/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
  await page.locator('#bottomNav [data-app-nav="chart"]').click();await page.locator('#quickPanelBody #subView-chart').waitFor();await page.keyboard.press('Escape');
  await page.reload();await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();assert.equal(await page.locator('#personContextName').textContent(),'Oi, Pessoa!');
+ // Preserve the dates and values of three independent readings after a reload.
+ async function addPartial(date, fields){
+   await page.locator('#homeAddWeighing').click();
+   await page.locator('#mDate').fill(date);
+   await page.locator('#weighingExtraDetails summary').click();
+   for(const [id,v] of Object.entries(fields))await page.locator('#'+id).fill(v);
+   await page.locator('#btnSaveWeighing').click();
+   await page.locator('#newWeighingModal').waitFor({state:'hidden'});
+ }
+ await addPartial('2030-01-01',{mVisc:'7',mMuscle:'32'});
+ await addPartial('2030-01-03',{mFat:'27'});
+ await addPartial('2030-01-02',{mWeight:'69'});
+ await page.reload();await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();
+ assert.equal(await page.locator('#homeWeight').textContent(),'69.0 kg');
+ assert.equal(await page.locator('#sportVisceral').textContent(),'7');
+ assert.equal(await page.locator('#sportMuscle').textContent(),'32 %');
+ assert.equal(await page.locator('#sportFat').textContent(),'27 %');
+ assert.match(await page.locator('#biometricGrid [data-metric="visceral"]').textContent(),/01\/01\/2030/);
+ const partial=await page.evaluate(()=>JSON.parse(localStorage.getItem('biovault_local_readings')).find(r=>r.date==='2030-01-03'));
+ assert.equal(partial.weight,null);assert.equal(partial.visceral,null);assert.equal(partial.rm,null);
+ await page.evaluate(id=>window.selectHistoryReading(id),partial.id);
+ assert.match(await page.locator('#biometricGrid [data-metric="visceral"] .metric-value').textContent(),/—/);
+ await page.locator('#bottomNav [data-app-nav="home"]').click();
+ assert.match(await page.locator('#biometricGrid [data-metric="visceral"] .metric-value').textContent(),/7/);
  await page.getByRole('button',{name:'Entrar',exact:true}).click();assert(await page.locator('#appRoot').evaluate(e=>e.inert));
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,viewports:[360,393,768],offlineInterface:true,productionWrites:0}));
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -14,17 +14,27 @@ service cloud.firestore {
         && data.get('muscleKind', 'skeletal') in ['skeletal', 'total']
         && data.get('visceralUnit', 'index') in ['index', 'cm2']
         && (data.get('muscle', null) == null || (data.muscle is number && data.muscle > 0
-          && (data.get('muscleUnit', 'percent') == 'kg' ? data.muscle <= data.weight : data.muscle <= 100)))
+          && (data.get('muscleUnit', 'percent') == 'kg' ? data.muscle <= 500 && (data.get('weight', null) == null || data.muscle <= data.weight) : data.muscle <= 100)))
         && (data.get('fat', null) == null || (data.fat is number && data.fat > 0 && data.fat <= 100))
         && (data.get('visceral', null) == null || (data.visceral is number && data.visceral > 0 && data.visceral <= 1000))
       );
     }
+    function measured(data, key, maximum) {
+      let value = data.get(key, null);
+      return value is number && value > 0 && value <= maximum;
+    }
+    function validMeasurement(data) {
+      return measured(data, 'weight', 500) || (data.get('weight', null) == null
+        && data.get('measurementSchema', null) == 2
+        && (measured(data,'fat',100) || measured(data,'muscle',500) || measured(data,'visceral',1000)
+          || measured(data,'rm',10000) || measured(data,'bodyAge',120)
+          || measured(data,'waist',300) || measured(data,'hip',300) || measured(data,'armLeft',200)
+          || measured(data,'armRight',200) || measured(data,'thighLeft',200) || measured(data,'thighRight',200)));
+    }
     match /users/{uid}/measurements/{measurementId} {
       allow read, delete: if owns(uid);
       allow create, update: if owns(uid)
-        && request.resource.data.weight is number
-        && request.resource.data.weight > 0
-        && request.resource.data.weight <= 500
+        && validMeasurement(request.resource.data)
         && request.resource.data.date is string
         && request.resource.data.personId == uid
         && validMeasurementSource(request.resource.data);

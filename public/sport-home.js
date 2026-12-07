@@ -6,10 +6,11 @@
   function trend(){
     const latest=history.at(-1),host=$('sportTrend');
     const days=Number($('sportPeriod').value), cutoff=Date.parse(latest?.date)-days*86400000;
-    const list=history.filter(r=>present(r[metric])&&api.comparableMetric(latest,r,metric)&&(!days||Date.parse(r.date)>=cutoff));
+    const reference=api.sources[metric];
+    const list=history.filter(r=>present(r[metric])&&reference&&api.comparableMetric(reference,r,metric)&&(!days||Date.parse(r.date)>=cutoff));
     document.querySelectorAll('[data-trend]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.trend===metric)));
     if(!list.length){host.textContent='A evolução aparece quando você registrar este indicador.';return;}
-    const unit=api.metricUnit(latest,metric),start=Date.parse(list[0].date),end=Date.parse(list.at(-1).date);
+    const unit=api.metricUnit(reference,metric),start=Date.parse(list[0].date),end=Date.parse(list.at(-1).date);
     const vals=list.map(r=>Number(r[metric])),target=api.goalTargets(planState)[metric], axes=present(target)&&metric==='weight'?[...vals,Number(target)]:vals,min=Math.min(...axes),max=Math.max(...axes),margin=Math.max((max-min)*.25,unit==='kg'?1:.5);
     const pos=list.map((r,i)=>[end===start?165:39+267*(Date.parse(r.date)-start)/(end-start),12+48*(max+margin-vals[i])/(max-min+2*margin)]);
     const path=pos.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
@@ -49,11 +50,31 @@
       button.querySelector('b').textContent=measured?value(record[key],'cm'):'Não informada';
     }
     $('sportTapeMessage').textContent=!selectedTape?'':Number(record?.[selectedTape])>0?
-      tapeNames[selectedTape]+' · '+value(record[selectedTape],'cm')+' na pesagem.':
+      tapeNames[selectedTape]+' · '+value(record[selectedTape],'cm')+' · '+api.dateLabel(api.sources[selectedTape].date)+'.':
       tapeNames[selectedTape]+' sem medida registrada. A forma exibida é estimada.';
   }
+  function modelRecord(){
+    const latest=history.at(-1);
+    if(!latest)return null;
+    const model={...latest};
+    for(const key of ['weight','height','fat','muscle','visceral',...Object.keys(tapeNames)]){
+      const source=api.sources[key];
+      if(source)model[key]=source[key];
+    }
+    for(const [key,fields] of [['muscle',['muscleKind','muscleUnit']],['visceral',['visceralUnit']]]){
+      for(const field of fields)model[field]=api.sources[key]?.[field];
+    }
+    return model;
+  }
+  function stamp(id,source,latest){
+    const element=$(id),parent=element.parentElement;
+    let date=parent.querySelector('.metric-measured-date');
+    if(!source||source.id===latest?.id){date?.remove();return;}
+    if(!date){date=document.createElement('small');date.className='metric-measured-date';parent.append(date);}
+    date.textContent=api.dateLabel(source.date);
+  }
   function draw(){
-    const r=history.at(-1),canvas=$('sportCanvas');
+    const r=modelRecord(),canvas=$('sportCanvas');
     const model=r?{...r,height:api.profile(r).height,sex:api.profile(r).sex}:r;
     window.SportBody.draw(canvas,model,profileView,selectedTape,r&&api.hologramTone?api.hologramTone(r):'neutral');
     updateTape(r);
@@ -62,20 +83,28 @@
     $('sportBodyEmpty').textContent=model?.height&&model?.weight?'':'Adicione peso e altura para ver seu modelo.';
   }
   window.SportHome={goal,update(rows,plan,helpers){
-    history=rows;api=helpers;planState=plan||{};const r=rows.at(-1),prev=rows.at(-2);
+    history=rows;api=helpers;planState=plan||{};const r=rows.at(-1);
     const identity=JSON.stringify([api.scope,r?.id,r?.personId,r?.date]);
     if(identity!==lastIdentity){selectedTape=null;profileView=false;lastIdentity=identity;}
-    $('sportAge').textContent=value(r?.bodyAge,'',0);
-    const delta=$('sportWeightDelta');delta.textContent='';delete delta.dataset.direction;if(present(r?.weight)&&present(prev?.weight)){const d=Number(r.weight)-Number(prev.weight);delta.textContent=(d<0?'▼ ':d>0?'▲ ':'')+value(d,'kg');delta.dataset.direction=d<0?'down':d>0?'up':'same';}
-    const mUnit=r?api.metricUnit(r,'muscle'):'';const rest=present(r?.fat)&&present(r?.muscle)&&mUnit==='%'&&Number(r.fat)+Number(r.muscle)<=100?100-Number(r.fat)-Number(r.muscle):null;$('sportOther').textContent=value(rest,'%');$('sportOther').title='*Estimativa aritmética: 100% menos gordura e músculo, quando ambos estão disponíveis em porcentagem; não é medição separada.';
-    $('sportFat').textContent=value(r?.fat,'%');
-    $('sportMuscle').textContent=value(r?.muscle,r?api.metricUnit(r,'muscle'):'');
-    $('sportVisceral').textContent=value(r?.visceral,r&&api.metricUnit(r,'visceral')==='cm²'?'cm²':'');
-    $('sportRm').textContent=value(r?api.readingBasal(r):null,'',0);
-    $('sportBmi').textContent=value(r?api.calcBmiValue(r.weight,api.profile(r).height):null);
-    const count=r?['waist','hip','armLeft','armRight','thighLeft','thighRight'].filter(k=>r[k]>0).length:0;
+    const src=helpers.sources,weights=rows.filter(x=>Number(x.weight)>0);
+    $('sportAge').textContent=value(src.bodyAge?.bodyAge,'',0);
+    const delta=$('sportWeightDelta');delta.textContent='';delete delta.dataset.direction;
+    if(weights.length>=2){
+      const d=Number(src.weight.weight)-Number(weights.at(-2).weight);
+      delta.textContent=(d<0?'▼ ':d>0?'▲ ':'')+value(d,'kg');delta.dataset.direction=d<0?'down':d>0?'up':'same';
+    }
+    const pair=src.remainder;
+    $('sportOther').textContent=value(pair?100-Number(pair.fat)-Number(pair.muscle):null,'%');
+    $('sportOther').title='Estimativa com gordura e músculo medidos juntos em porcentagem.';
+    $('sportFat').textContent=value(src.fat?.fat,'%');
+    $('sportMuscle').textContent=value(src.muscle?.muscle,src.muscle?api.metricUnit(src.muscle,'muscle'):'');
+    $('sportVisceral').textContent=value(src.visceral?.visceral,src.visceral&&api.metricUnit(src.visceral,'visceral')==='cm²'?'cm²':'');
+    $('sportRm').textContent=value(src.rm?api.readingBasal(src.rm):null,'',0);
+    $('sportBmi').textContent=value(src.bmi?api.calcBmiValue(src.bmi.weight,api.profile(src.bmi).height):null);
+    for(const [id,key] of Object.entries({homeWeight:'weight',sportAge:'bodyAge',sportFat:'fat',sportMuscle:'muscle',sportVisceral:'visceral',sportRm:'rm',sportBmi:'bmi',sportOther:'remainder'}))stamp(id,src[key],r);
+    const count=Object.keys(tapeNames).filter(k=>src[k]).length;
     $('sportEstimate').textContent=r?'Proporções estimadas · '+count+'/6 medidas':'Medidas do modelo';
-    draw();trend();goal(plan,r);
+    draw();trend();goal(plan,src.weight);
   }};
   $('sportPeriod').addEventListener('change',()=>{if(api)trend();});
   $('sportCanvas').addEventListener('click',event=>{
@@ -88,11 +117,11 @@
     if(e.target.closest('#sportView')&&api){profileView=!profileView;selectedTape=null;draw();}
     if(e.target.closest('#sportTapeToggle')&&api){
       if(!history.length){window.openNewWeighingModal();return;}
-      selectedTape=selectedTape?null:(Object.keys(tapeNames).find(k=>history.at(-1)?.[k]>0)||'waist');
+      selectedTape=selectedTape?null:(Object.keys(tapeNames).find(k=>api.sources[k])||'waist');
       profileView=false;draw();
     }
     const tape=e.target.closest('[data-tape]');
     if(tape&&api){selectedTape=tape.dataset.tape;profileView=false;draw();}
-    if(e.target.closest('#sportTapeEdit')&&history.length)window.editReading(history.at(-1).id);
+    if(e.target.closest('#sportTapeEdit')&&history.length)window.editReading((api.sources[selectedTape]||history.at(-1)).id);
   });
 })();

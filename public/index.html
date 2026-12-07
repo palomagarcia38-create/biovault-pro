@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.15</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.16</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.15
+          ↻ v5.3.16
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -881,7 +881,7 @@ body{background-color:#100f12}
 
         <label class="flex items-center gap-1 bg-[#081222] border border-sky-500/40 rounded-xl px-2.5 py-1.5 text-xs">
           <span class="text-sky-400 font-semibold">Altura:</span>
-          <input type="number" id="heightCmInput" required value="" min="100" max="220" step="0.1" onchange="saveProfilePrefs(); recomputeAll()" aria-label="Altura em centímetros" class="w-14 bg-transparent text-white font-extrabold text-center outline-none mono" />
+          <input type="number" id="heightCmInput" value="" min="100" max="220" step="0.1" onchange="saveProfilePrefs(); recomputeAll()" aria-label="Altura em centímetros" class="w-14 bg-transparent text-white font-extrabold text-center outline-none mono" />
           <span class="text-slate-400">cm</span>
         </label>
         <button onclick="openNewWeighingModal()" class="neon-btn text-slate-950 hud-font font-extrabold text-[11px] px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20">
@@ -923,11 +923,11 @@ body{background-color:#100f12}
 <label class="person-field">Sexo de referência<select id="mSex" required><option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option></select></label></div>
 <p class="form-hint">Seu perfil fica vinculado à conta ou a este aparelho no modo local. Idade e sexo são usados somente nas referências aplicáveis ao registro.</p>
 </fieldset></details><fieldset class="measurement-section"><legend>Pesagem</legend>
-<p class="form-hint">Transcreva os resultados da sua balança ou laudo. Além de peso e altura, preencha apenas o que estiver disponível; confirme as unidades.
+<p class="form-hint">Preencha pelo menos uma medida. Se hoje mediu só a gordura, por exemplo, pode deixar o peso em branco.
 </p><div class="weighing-primary-grid">
-          <label class="block text-[11px] text-slate-400">Peso (kg) *<input type="number" step=".1" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
+          <label class="block text-[11px] text-slate-400">Peso (kg)<input type="number" step=".1" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
           <label class="block text-[11px] text-slate-400">Data<input type="date" id="mDate" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-slate-700 text-white" /></label>
-          <label class="block text-[11px] text-sky-400">Altura (cm) *<input type="number" step=".1" min="100" max="220" id="mHeight" oninput="autoCalcModalBmi()" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
+          <label class="block text-[11px] text-sky-400">Altura (cm)<input type="number" step=".1" min="100" max="220" id="mHeight" oninput="autoCalcModalBmi()" class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
         </div>
         <div class="rounded-xl bg-sky-500/10 border border-sky-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] text-sky-300">IMC calculado automaticamente:</span>
@@ -1031,7 +1031,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.15</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.16</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1351,8 +1351,15 @@ function hologramTone(record){
 }
 function renderMeasuredHolo(record){
   const body=$('sportAnalysisBody');
-  const history=record?allVisible().filter(r=>r.id===record.id||(record.personId&&r.personId===record.personId)):[];
-  window.HoloTape?.update(body,record,history,measuredHoloAngle!==0,hologramTone(record));
+  const history=record?allVisible().filter(r=>sameHomePerson(r,record)):[];
+  const sources=record && !inspectingHistory && !compareMode && record.id===history.at(-1)?.id?panelSources:{};
+  if(record){
+    record={...record};
+    for(const key of measuredFields.concat('height'))if(sources[key])record[key]=sources[key][key];
+    if(sources.visceral)record.visceralUnit=visceralUnit(sources.visceral);
+    if(sources.muscle){record.muscleUnit=muscleUnit(sources.muscle);record.muscleKind=muscleKind(sources.muscle);}
+  }
+  window.HoloTape?.update(body,record,history,measuredHoloAngle!==0,hologramTone(sources.visceral||record),sources);
   if(!window.HoloTape)window.SportBody?.draw(body,record,measuredHoloAngle!==0);
   const svg=$('measuredHolo'),portrait=$('holoPortrait'),toggle=$('holoViewToggle'),model=measuredBodyGeometry(record);
   if(!model){portrait.dataset.parametric='false';svg.innerHTML='';toggle.hidden=true;return null;}
@@ -1425,7 +1432,7 @@ function inspectCurrentReading() {
 function navigateApp(destination) {
   closeTraining();if(!['chart','history'].includes(destination))closeQuickPanel();
   for(const button of document.querySelectorAll('#bottomNav [data-app-nav]')){if(button.dataset.appNav===destination)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
-  if(destination==='home'){closeQuickPanel();window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(destination==='home'){inspectingHistory=false;selectedReadingId=null;recomputeAll();closeQuickPanel();window.scrollTo({top:0,behavior:'smooth'});return;}
   if(destination==='scan'){openNewWeighingModal();return;}
   if(destination==='body'){if(!currentReading){openNewWeighingModal();return;}$('sportAnalysis').open=true;$('sportAnalysis').scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(destination==='goals'){openGoalPlan();return;}
@@ -1841,7 +1848,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.15';
+const APP_VERSION='5.3.16';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -1885,7 +1892,31 @@ function normalize(r, id) {
   }
   return item;
 }
-function renderable(r) { return validDate(r.date) && validNumber(r.weight) && r.weight > 0 && !r._deleted; }
+const measuredFields=['weight','fat','muscle','visceral','bodyAge','rm','waist','hip','armLeft','armRight','thighLeft','thighRight'];
+function hasMeasurement(r){return measuredFields.some(key=>validNumber(r[key]) && number(r[key])>0);}
+function renderable(r) { return validDate(r.date) && hasMeasurement(r) && !r._deleted; }
+function sameHomePerson(a,b){
+  if(!a||!b)return false;
+  const name=r=>cleanPersonName(r.personName||r.nome).toLocaleLowerCase('pt-BR');
+  if(a.personId && b.personId)return a.personId===b.personId;
+  if(name(a)&&name(b))return name(a)===name(b);
+  return !!currentUser || (!name(a)&&!name(b)&&!a.personId&&!b.personId);
+}
+function latestMetricSources(rows){
+  const sources={};
+  for(const r of rows){
+    for(const key of measuredFields)if(number(r[key])>0)sources[key]=r;
+    if(number(r.weight)>0 && profile(r).height>0)sources.bmi=r;
+    if(number(r.waist)>0 && number(r.hip)>0)sources.whr=r;
+    if(number(r.height)>0)sources.height=r;
+    if(number(r.fat)>0 && number(r.muscle)>0 && muscleUnit(r)==='percent' && number(r.fat)+number(r.muscle)<=100)sources.remainder=r;
+    if(readingBasal(r)>0)sources.basal=r;
+    if(number(r.rm)>0 && r.rmMethod!=='harris-benedict-1984')sources.reportedBasal=r;
+  }
+  sources.rm=sources.reportedBasal||sources.basal;
+  return sources;
+}
+let homeSources={}, panelSources={}, inspectingHistory=false;
 function allVisible() { return readings.filter(renderable).sort((a,b) => a.date.localeCompare(b.date) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || a.id.localeCompare(b.id)); }
 function visibleReadings() { return allVisible(); }
 function profile(r = {}) {
@@ -1922,7 +1953,7 @@ function saveProfilePrefs() {
     notify('Confira a idade (18–120 anos) e a altura (100–220 cm).'); return false;
   }
   profilePersonId=profilePersonId||'person_'+crypto.randomUUID();
-  const ok=writeJSON(PREFS_KEY, {_pending:true,name:cleanPersonName($('profileNameInput').value),personId:profilePersonId,sex:$('sexSelect').value, age:number($('realAgeInput').value), height:number($('heightCmInput').value)});
+  const ok=writeJSON(PREFS_KEY, {_pending:true,name:cleanPersonName($('profileNameInput').value),personId:profilePersonId,sex:$('sexSelect').value, age:number($('realAgeInput').value), height:$('heightCmInput').value===''?null:number($('heightCmInput').value)});
   renderPersonContext();if(ok)void syncAccountProfile();return ok;
 }
 function calcBmiValue(weight, height) {
@@ -1969,7 +2000,7 @@ function analyze(cur) {
   const ageValid = usesAppReference(cur,'bodyAge') && validNumber(cur.bodyAge) && cur.bodyAge >= 18 && cur.bodyAge <= 80 && Number.isFinite(p.age) && p.age >= 18 && p.age <= 80;
   const ageDiff = ageValid ? cur.bodyAge - p.age : NaN;
   const fatKg = estimatedFatMass(cur);
-  const muscleKg = validNumber(cur.muscle) ? muscleUnit(cur)==='kg'?number(cur.muscle):cur.weight * cur.muscle / 100 : NaN;
+  const muscleKg = validNumber(cur.muscle) ? muscleUnit(cur)==='kg'?number(cur.muscle):number(cur.weight) * cur.muscle / 100 : NaN;
   const neutral = {altered:false,neutral:true};
   const make = (title,status,info,whatIs,why,action) => ({title,status,...info,whatIs,why,action});
   const result = {
@@ -1997,7 +2028,7 @@ function analyze(cur) {
       `Relação entre cintura e quadril, em centímetros. Corte de referência utilizado: ${p.sex === 'F' ? '0,85 para mulheres' : '0,90 para homens'}.`,
       !Number.isFinite(ratio) ? 'Informe medidas positivas para cintura e quadril.' : ratioAltered ? 'A relação atingiu ou ultrapassou o ponto de corte para adiposidade central. O cálculo usa a razão completa, antes do arredondamento.' : 'A razão está abaixo do ponto de corte. Isso não exclui cintura elevada nem outros fatores de risco.',
       'Meça cintura e quadril com a mesma técnica e acompanhe também a cintura isoladamente. Os cortes dependem da população e do protocolo.'),
-    weight:make(`Peso corporal — ${fmt(cur.weight)} kg`,'REGISTRADO',neutral,
+    weight:make(`Peso corporal — ${fmt(cur.weight)} kg`,validNumber(cur.weight)?'REGISTRADO':'SEM DADOS',neutral,
       `Massa total do corpo. Com o percentual informado, a estimativa é de ${fmt(fatKg)} kg de gordura e ${fmt(cur.weight-fatKg)} kg de massa livre de gordura (água, órgãos, ossos e músculos).`,
       'Horário, roupas, alimentação, líquidos e conteúdo intestinal podem alterar o peso e a estimativa por bioimpedância.',
       'Compare medições em condições semelhantes, conforme o manual. Evite comparar uma leitura após treino com uma leitura em repouso.'),
@@ -2043,7 +2074,16 @@ function recomputeAll() {
     renderEvolutionChart(list); updateHolo3DState(null); setSyncStatus(); return;
   }
   const cur = currentReading, previous = list.find(r => r.id === $('compareSelect').value) || list[0];
+  panelSources=!inspectingHistory&&!compareMode&&list.at(-1)?.id===cur.id?homeSources:{};
   currentAnalyses = analyze(cur);
+  const byRecord=new Map([[cur.id,currentAnalyses]]);
+  currentAnalyses={...currentAnalyses};
+  for(const key of Object.keys(currentAnalyses)){
+    const source=panelSources[key];
+    if(!source || source.id===cur.id)continue;
+    if(!byRecord.has(source.id))byRecord.set(source.id,analyze(source));
+    currentAnalyses[key]=byRecord.get(source.id)[key];
+  }
   const a = currentAnalyses, altered = Object.keys(a).filter(k => a[k].altered);
   $('activeReadingBadge').textContent = `${dateLabel(cur.date)} • ${recordPersonName(cur)}${equipmentInfo(cur).known?' • '+equipmentInfo(cur).label:''}`;
   $('comparisonSourceNotice').textContent=sourceNotice(compareMode?[previous,cur]:[cur]);$('comparisonSourceNotice').hidden=!$('comparisonSourceNotice').textContent;
@@ -2052,28 +2092,31 @@ function recomputeAll() {
   $('inspectionDock').dataset.alert=String(altered.length>0);
   $('phenotypeBadge').textContent = altered.length ? 'Atenção' : 'Acompanhar';
   $('phenotypeBadge').className = `px-2.5 py-1 rounded-lg border text-xs font-bold shrink-0 ${altered.length ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-sky-500/15 border-sky-500/40 text-sky-300'}`;
-  const rcq = number(cur.waist) / number(cur.hip);
-  $('rcqBadge').textContent = `RCQ: ${number(cur.hip) > 0 ? fmt(rcq,2) : '—'} • ${a.whr.status}`;
-  const bmi = calcBmiValue(cur.weight,profile(cur).height), prevBmi = calcBmiValue(previous.weight,profile(previous).height);
-  const delta = (x,y,unit='',deltaUnit=unit) => !compareMode ? 'Toque para detalhes' : `Antes: ${fmt(y)}${unit} (${number(x)-number(y) > 0 ? '+' : ''}${fmt(number(x)-number(y))}${deltaUnit})`;
-  const definitions = {
-    weight:['PESO CORPORAL',`${fmt(cur.weight)} kg`,delta(cur.weight,previous.weight,' kg')],
-    fat:['GORDURA CORPORAL',`${fmt(cur.fat)}%`,delta(cur.fat,previous.fat,'%', ' p.p.')],
-    visceral:['GORDURA VISCERAL',`${fmt(cur.visceral,visceralUnit(cur)==='cm2'?1:0)} ${metricUnit(cur,'visceral')}`,comparableMetric(cur,previous,'visceral')?delta(cur.visceral,previous.visceral,' '+metricUnit(cur,'visceral')):'Índice / equipamento não comparável'],
-    rm:['METABOLISMO EM REPOUSO',`${fmt(cur.rm,0)} kcal`,delta(cur.rm,readingBasal(previous),' kcal')],
-    bmi:['IMC AUTOMÁTICO',fmt(bmi),delta(bmi,prevBmi)],
-    muscle:[muscleLabel(cur).toUpperCase(),`${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}`,comparableMetric(cur,previous,'muscle')?delta(cur.muscle,previous.muscle,metricUnit(cur,'muscle'),muscleUnit(cur)==='percent'?' p.p.':' kg'):'Unidade ou tipo de músculo diferente'],
-    bodyAge:['IDADE CORPORAL',`${fmt(cur.bodyAge,0)} anos`,comparableMetric(cur,previous,'bodyAge')?delta(cur.bodyAge,previous.bodyAge,' anos'):'Algoritmo / equipamento não comparável'],
-    whr:['CINTURA / QUADRIL',`${fmt(cur.waist)} / ${fmt(cur.hip)} cm`,'Toque para detalhes']
-  };
+  const tape=panelSources.whr||cur, rcq=number(tape.waist)/number(tape.hip);
+  $('rcqBadge').textContent = `RCQ: ${number(tape.hip) > 0 ? fmt(rcq,2) : '—'} • ${a.whr.status}`;
   const card = key => {
+    const cur=resolveReading(panelSources[key]||currentReading);
+    const rcq=number(cur.waist)/number(cur.hip);
+    const stamp=cur.id!==currentReading.id?'<small class="metric-measured-date">'+dateLabel(cur.date)+'</small>':'';
+    const bmi = calcBmiValue(cur.weight,profile(cur).height), prevBmi = calcBmiValue(previous.weight,profile(previous).height);
+    const delta = (x,y,unit='',deltaUnit=unit) => !compareMode ? 'Toque para detalhes' : `Antes: ${fmt(y)}${unit} (${number(x)-number(y) > 0 ? '+' : ''}${fmt(number(x)-number(y))}${deltaUnit})`;
+    const definitions = {
+      weight:['PESO CORPORAL',`${fmt(cur.weight)} kg`,delta(cur.weight,previous.weight,' kg')],
+      fat:['GORDURA CORPORAL',`${fmt(cur.fat)}%`,delta(cur.fat,previous.fat,'%', ' p.p.')],
+      visceral:['GORDURA VISCERAL',`${fmt(cur.visceral,visceralUnit(cur)==='cm2'?1:0)} ${metricUnit(cur,'visceral')}`,comparableMetric(cur,previous,'visceral')?delta(cur.visceral,previous.visceral,' '+metricUnit(cur,'visceral')):'Índice / equipamento não comparável'],
+      rm:['METABOLISMO EM REPOUSO',`${fmt(cur.rm,0)} kcal`,delta(cur.rm,readingBasal(previous),' kcal')],
+      bmi:['IMC AUTOMÁTICO',fmt(bmi),delta(bmi,prevBmi)],
+      muscle:[muscleLabel(cur).toUpperCase(),`${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}`,comparableMetric(cur,previous,'muscle')?delta(cur.muscle,previous.muscle,metricUnit(cur,'muscle'),muscleUnit(cur)==='percent'?' p.p.':' kg'):'Unidade ou tipo de músculo diferente'],
+      bodyAge:['IDADE CORPORAL',`${fmt(cur.bodyAge,0)} anos`,comparableMetric(cur,previous,'bodyAge')?delta(cur.bodyAge,previous.bodyAge,' anos'):'Algoritmo / equipamento não comparável'],
+      whr:['CINTURA / QUADRIL',`${fmt(cur.waist)} / ${fmt(cur.hip)} cm`,'Toque para detalhes']
+    };
     const [title,value,sub] = definitions[key], info = a[key];
     const danger=info.altered && (info.status==='MUITO ALTO'||['OBESIDADE II','OBESIDADE III'].includes(info.status));
     const glyph={weight:'weight-scale',fat:'fire-flame-curved',visceral:'atom',rm:'bolt',bmi:'calculator',muscle:'dumbbell',bodyAge:'hourglass-half',whr:'ruler-combined'}[key];
     const short={weight:'PESO',fat:'GORDURA',visceral:'VISCERAL',rm:'BASAL',bmi:'IMC AUTO',muscle:'MÚSCULO',bodyAge:'IDADE CORPORAL',whr:'CINT./QUADRIL'}[key];
     const primary={weight:fmt(cur.weight),fat:fmt(cur.fat),visceral:fmt(cur.visceral,0),rm:fmt(cur.rm,0),bmi:fmt(bmi),muscle:fmt(cur.muscle),bodyAge:fmt(cur.bodyAge,0),whr:number(cur.hip)>0?fmt(rcq,2):'—'}[key];
     const unit={weight:'kg',fat:'%',visceral:metricUnit(cur,'visceral'),rm:'kcal',bmi:'',muscle:metricUnit(cur,'muscle'),bodyAge:'anos',whr:''}[key];
-    return `<button type="button" data-metric="${key}" data-compare="${compareMode}" data-favorable="${!!info.favorable}" aria-label="${title}: ${value}. ${info.status}. Abrir detalhes" aria-pressed="${key===selectedMetricKey}" class="metric-card bio-node hud-panel ${danger?'alert-danger-border':''} ${info.altered?'alert-card altered-node':''} ${key===selectedMetricKey?'active-card active-node':''} rounded-xl p-2.5 sm:p-3 cursor-pointer"><span class="metric-title"><span class="metric-full-label">${title}</span><span class="metric-short-label" aria-hidden="true">${short}</span><i class="fa-solid fa-${glyph} metric-glyph" aria-hidden="true"></i></span><span class="metric-value">${primary}<span class="metric-unit">${unit}</span></span>${key==='fat'?`<span class="metric-estimate">${fatMassLabel(cur)}<small>Estimativa pelo percentual informado</small></span>`:''}${metricReferenceBar(key,cur,info)}<span class="metric-status ${info.altered?'text-amber-400':info.neutral?'text-sky-300':'text-emerald-400'}">${info.status}</span><span class="metric-sub">${sub}</span></button>`;
+    return `<button type="button" data-metric="${key}" data-compare="${compareMode}" data-favorable="${!!info.favorable}" aria-label="${title}: ${value}. ${info.status}. Abrir detalhes" aria-pressed="${key===selectedMetricKey}" class="metric-card bio-node hud-panel ${danger?'alert-danger-border':''} ${info.altered?'alert-card altered-node':''} ${key===selectedMetricKey?'active-card active-node':''} rounded-xl p-2.5 sm:p-3 cursor-pointer"><span class="metric-title"><span class="metric-full-label">${title}</span><span class="metric-short-label" aria-hidden="true">${short}</span><i class="fa-solid fa-${glyph} metric-glyph" aria-hidden="true"></i></span><span class="metric-value">${primary}<span class="metric-unit">${unit}</span></span>${stamp}${key==='fat'?`<span class="metric-estimate">${fatMassLabel(cur)}<small>Estimativa pelo percentual informado</small></span>`:''}${metricReferenceBar(key,cur,info)}<span class="metric-status ${info.altered?'text-amber-400':info.neutral?'text-sky-300':'text-emerald-400'}">${info.status}</span><span class="metric-sub">${sub}</span></button>`;
   };
   $('leftCardsColumn').innerHTML = ['weight','fat','visceral','rm'].map(card).join('');
   $('rightCardsColumn').innerHTML = ['bmi','muscle','bodyAge','whr'].map(card).join('');
@@ -2087,14 +2130,15 @@ function toggleCompareMode() {
   $('compareStatusLabel').textContent = `Comparar Antes × Atual: ${compareMode?'ON':'OFF'}`;
   $('btnToggleCompare').setAttribute('aria-pressed',String(compareMode)); recomputeAll();
 }
-function selectMetricDetail(key, shouldScroll = true) {
-  const info = currentAnalyses[key]; if (!info) return;
+function selectMetricDetail(key, shouldScroll = true, source = panelSources[key]) {
+  const record=source||currentReading;
+  const info = source?analyze(source)[key]:currentAnalyses[key]; if (!info) return;
   selectedMetricKey = key;
-  $('detailMetricTitle').textContent = info.title;
+  $('detailMetricTitle').textContent = info.title+(source&&source.id!==currentReading?.id?' · '+dateLabel(source.date):'');
   $('detailWhatIs').textContent = `O que é: ${info.whatIs}`;
   $('detailWhyAltered').textContent = `Como interpretar: ${info.why}`;
   $('detailActionPlan').textContent = `Como acompanhar: ${info.action}`;
-  renderClinicalReference(key,currentReading,info);
+  renderClinicalReference(key,record,info);
   $('detailStatusTag').textContent = info.status;
   $('detailStatusTag').className = `text-[10px] px-2 py-1 rounded-full font-extrabold ${info.altered?'bg-amber-500/20 text-amber-300':'bg-sky-500/15 text-sky-300'}`;
   $('selectedMetricPanel').style.borderLeftColor = info.altered ? '#f59e0b' : '#00f0ff';
@@ -2113,7 +2157,7 @@ function renderHistoryList(list) {
   $('subView-history').innerHTML='<div class="history-cards">'+cards+'</div>'+historyTelemetryTable(list);
 }
 
-function selectHistoryReading(id) { if (!visibleReadings().some(r=>r.id===id)) return; if(quickPanelState)closeQuickPanel(); selectedReadingId=id; recomputeAll(); $('sportAnalysis').open=true; $('sportAnalysis').scrollIntoView?.({behavior:'smooth',block:'start'}); }
+function selectHistoryReading(id) { if (!visibleReadings().some(r=>r.id===id)) return; if(quickPanelState)closeQuickPanel(); inspectingHistory=true; selectedReadingId=id; recomputeAll(); $('sportAnalysis').open=true; $('sportAnalysis').scrollIntoView?.({behavior:'smooth',block:'start'}); }
 async function deleteReading(id) {
   const r = readings.find(item=>item.id===id); if (!r || !confirm(`Deseja realmente excluir a pesagem de ${dateLabel(r.date)}?`)) return;
   const before = readings.map(item=>({...item}));
@@ -2193,7 +2237,7 @@ function updateGoalsBox(){
   const fat=number($('gFatSlider').value),muscle=number($('gMuscSlider').value),visceral=number($('gViscSlider').value);
   $('gFatLbl').textContent=`${fmt(fat)}%`;$('gMuscLbl').textContent=`${fmt(muscle)}%`;$('gViscLbl').textContent=`Nível ${fmt(visceral,0)}`;
   const plan=readJSON(GOALS_KEY,{})||{},configured=goalConfigured(plan),r=currentReading;
-  window.SportHome?.goal(plan,allVisible().at(-1));
+  window.SportHome?.goal(plan,homeSources.weight);
   $('goalRibbon').textContent=configured?'◎ Minhas metas · '+GOAL_OBJECTIVES[plan.objective]:'◎ Vamos definir suas metas?';
   if(!configured){
     $('goalPlanOverview').innerHTML='<div class="goal-empty"><strong>Seu próximo passo começa com uma meta.</strong><p>Escolha seu objetivo, os indicadores que quer acompanhar e um prazo.</p><button type="button" onclick="openGoalPlan()">Definir minhas metas</button></div>';
@@ -2356,18 +2400,27 @@ async function saveWeighing(event) {
   const fields={weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
   const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:'manual',createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
   for(const [key,id]of Object.entries(fields))item[key]=$(id).value===''?null:number($(id).value);
-  if(item.rm==null){item.rm=estimateRestingEnergy(item.weight,item.height,item.age,item.sex);item.rmMethod='harris-benedict-1984';}else item.rmMethod='reported';
+  if(!hasMeasurement(item)){$('saveStatus').textContent='Informe pelo menos uma medida para salvar.';return;}
+  if(item.rm==null){
+    const estimate=estimateRestingEnergy(item.weight,item.height,item.age,item.sex);
+    item.rm=Number.isFinite(estimate)?estimate:null;
+    item.rmMethod=item.rm==null?null:'harris-benedict-1984';
+  }else item.rmMethod='reported';
   const optional=['fat','muscle','visceral','bodyAge','waist','hip','armLeft','armRight','thighLeft','thighRight'];
-  if(!validDate(item.date)||!validNumber(item.weight)||!validNumber(item.height)||item.weight<=0||item.weight>500||item.height<=0||optional.some(k=>item[k]!=null&&(!validNumber(item[k])||item[k]<=0))||!validSourceFields(item)){
+  if(!validDate(item.date)||(item.weight!=null&&(!validNumber(item.weight)||item.weight<=0||item.weight>500))||(item.height!=null&&(!validNumber(item.height)||item.height<=0))||optional.some(k=>item[k]!=null&&(!validNumber(item[k])||item[k]<=0))||!validSourceFields(item)){
     $('saveStatus').textContent='Confira valores e unidades. Percentuais de gordura e músculo não podem somar mais de 100%; músculo em kg não pode superar o peso.';return;
   }
-  if(old){const previous={...old};delete previous.revisions;delete previous.ts;for(const key of Object.keys(previous))if(key.startsWith('_'))delete previous[key];item.revisions=[...(old.revisions||[]),{editedAt:new Date().toISOString(),previous}].slice(-20);item.updatedAt=new Date().toISOString();}
+  if(old){
+    for(const [key,alias] of Object.entries({weight:'peso',fat:'gordura',muscle:'musculo',bodyAge:'idadeBio',waist:'cintura',hip:'quadril',rm:'basal',height:'altura'})){
+      if(alias in item)item[alias]=item[key];
+    }
+    const previous={...old};delete previous.revisions;delete previous.ts;for(const key of Object.keys(previous))if(key.startsWith('_'))delete previous[key];item.revisions=[...(old.revisions||[]),{editedAt:new Date().toISOString(),previous}].slice(-20);item.updatedAt=new Date().toISOString();}
   saving=true;$('btnSaveWeighing').disabled=true;$('btnSaveWeighing').textContent='Salvando…';
   const before=readings;readings=old?readings.map(r=>r.id===old.id?item:r):[...readings,item];
   try{
     if(!persist()){readings=before;$('saveStatus').textContent='A medição não foi salva. Os campos foram mantidos para você tentar novamente.';return;}
-    profilePersonId=item.personId;$('profileNameInput').value=personName;$('heightCmInput').value=item.height;$('realAgeInput').value=item.age;$('sexSelect').value=item.sex;saveProfilePrefs();
-    selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');restoreWeighingViewport();
+    profilePersonId=item.personId;$('profileNameInput').value=personName;if(item.height!=null)$('heightCmInput').value=item.height;$('realAgeInput').value=item.age;$('sexSelect').value=item.sex;saveProfilePrefs();
+    inspectingHistory=false;selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');restoreWeighingViewport();
     anchorGoalBaseline(item);
     if(!old&&!goalConfigured()&&!readJSON(GOALS_KEY,{}).dismissed)openGoalPlan();
     notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':'Medição salva para '+personName+'. Acompanhe a sincronização no topo.');void flushPending();
@@ -2390,7 +2443,7 @@ function openReportModal() {
   }).join('');
   $('repEquipment').textContent='Equipamento inicial: '+equipmentInfo(first).label+' · Selecionado: '+equipmentInfo(cur).label+'. '+sourceNotice([first,cur]);
   $('repNotes').textContent=cur.notes?'Observações transcritas, sem interpretação automática: '+cur.notes:'';
-  $('repSynthesis').textContent=`Comparação entre ${dateLabel(first.date)} e a pesagem selecionada de ${dateLabel(cur.date)} • ${recordPersonName(cur)}. Peso ${fmt(cur.weight)} kg; IMC ${fmt(calcBmiValue(cur.weight,p.height))} kg/m²; gordura ${fmt(cur.fat)}% (${fatMassLabel(cur)}, estimados pelo percentual); ${muscleLabel(cur).toLowerCase()} ${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}; visceral ${fmt(cur.visceral)} ${metricUnit(cur,'visceral')}.${cur._sync==='pending'?' Registro pendente de sincronização.':''}${cur.height?'':' A altura desta pesagem antiga não estava registrada; o IMC usa a altura informada no topo.'}${cur.rmMethod==='harris-benedict-1984'?' Metabolismo em repouso calculado por Harris–Benedict revisada (1984); não é leitura do equipamento.':''}`;
+  $('repSynthesis').textContent=`Comparação entre ${dateLabel(first.date)} e a pesagem selecionada de ${dateLabel(cur.date)} • ${recordPersonName(cur)}. Peso ${fmt(cur.weight)} kg; IMC ${fmt(calcBmiValue(cur.weight,p.height))} kg/m²; gordura ${fmt(cur.fat)}% (${fatMassLabel(cur)}, estimados pelo percentual); ${muscleLabel(cur).toLowerCase()} ${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}; visceral ${fmt(cur.visceral)} ${metricUnit(cur,'visceral')}.${cur._sync==='pending'?' Registro pendente de sincronização.':''}${cur.height?'':' A altura desta pesagem não estava registrada; o IMC usa a altura informada no topo.'}${cur.rmMethod==='harris-benedict-1984'?' Metabolismo em repouso calculado por Harris–Benedict revisada (1984); não é leitura do equipamento.':''}`;
   $('reportModal').classList.remove('hidden');
 }
 
@@ -2482,20 +2535,22 @@ async function syncAccountProfile(){
 function cleanPersonName(value){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().replace(/\s+/g,' ').slice(0,80);}
 function recordPersonName(record){return cleanPersonName(record?.personName||record?.nome)||'Sem nome (registro anterior)';}
 function renderPersonContext(){
-  const all=allVisible(),latest=all.at(-1),before=all.at(-2),prefs=readJSON(PREFS_KEY,{})||{};
+  const visible=allVisible(),latest=visible.at(-1),all=visible.filter(r=>sameHomePerson(r,latest));
+  homeSources=latestMetricSources(all);
+  const weighed=all.filter(r=>number(r.weight)>0),weight=weighed.at(-1),before=weighed.at(-2),prefs=readJSON(PREFS_KEY,{})||{};
   const name=cleanPersonName($('profileNameInput').value||currentUser?.displayName||latest?.personName);
   $('personContextName').textContent=name?'Oi, '+name.split(' ')[0]+'!':'Seu acompanhamento';
   $('homePersonName').textContent=name||'SEU PERFIL';
   $('personContextMeta').textContent=currentUser?'Histórico da sua conta':'Seu acompanhamento neste aparelho';
   const height=validNumber(prefs.height)?prefs.height:latest?.height;
   $('homeHeight').textContent=validNumber(height)?fmt(height)+' cm':'Não informada';
-  $('homeWeight').textContent=latest?fmt(latest.weight)+' kg':'Sem pesagem';
+  $('homeWeight').textContent=weight?fmt(weight.weight)+' kg':latest?'—':'Sem pesagem';
   $('homeWeightDate').textContent=latest?'Pesagem de '+dateLabel(latest.date):'Adicione sua primeira pesagem';
   const plan=readJSON(GOALS_KEY,{})||{};
-  window.SportHome?.update(all,plan,{scope:CACHE_KEY,hologramTone,metricUnit,comparableMetric,calcBmiValue,profile,readingBasal,goalConfigured,goalTargets,goalMetricProgress,objectives:GOAL_OBJECTIVES});
+  window.SportHome?.update(all,plan,{scope:CACHE_KEY,sources:homeSources,dateLabel,hologramTone,metricUnit,comparableMetric,calcBmiValue,profile,readingBasal,goalConfigured,goalTargets,goalMetricProgress,objectives:GOAL_OBJECTIVES});
   $('sportAnalysis').hidden=!latest;
-  const diff=latest&&before?number(latest.weight)-number(before.weight):NaN;
-  $('homeWeightControl').textContent=!latest?'Seu acompanhamento começa na primeira pesagem.':!before?'Primeira pesagem registrada. Adicione outra para comparar a variação.':(diff===0?'Peso sem variação':(diff>0?'+':'')+fmt(diff)+' kg')+' desde '+dateLabel(before.date)+'. '+all.length+' pesagens registradas. '+sourceNotice([before,latest]);
+  const diff=weight&&before?number(weight.weight)-number(before.weight):NaN;
+  $('homeWeightControl').textContent=!latest?'Seu acompanhamento começa na primeira pesagem.':!weight?'Peso ainda não registrado.':!before?'Primeira pesagem registrada. Adicione outra para comparar a variação.':(diff===0?'Peso sem variação':(diff>0?'+':'')+fmt(diff)+' kg')+' desde '+dateLabel(before.date)+'. '+all.length+' pesagens registradas. '+sourceNotice([before,weight]);
 }
 
 function editReading(id){
@@ -2544,7 +2599,7 @@ function validateBackup(input){
   if(!input||input.format!=='biovault-backup'||input.schema!==1||!Array.isArray(input.measurements)||input.measurements.length>5000)throw Error('Use um backup JSON exportado pelo BIOSHAPE (até 5.000 registros).');
   const known=new Set(readings.map(r=>r.id));const added=[];let skipped=0;
   for(const raw of input.measurements){
-    if(!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.id!=='string'||!/^[a-zA-Z0-9_-]{1,150}$/.test(raw.id)||!validDate(raw.date)||!validNumber(raw.weight)||raw.weight<=0||raw.weight>500)throw Error('O arquivo contém uma medição inválida. Nada foi importado.');
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)||typeof raw.id!=='string'||!/^[a-zA-Z0-9_-]{1,150}$/.test(raw.id)||!validDate(raw.date)||!hasMeasurement(raw)||(raw.weight!=null&&(!validNumber(raw.weight)||raw.weight<=0||raw.weight>500)))throw Error('O arquivo contém uma medição inválida. Nada foi importado.');
     const bounds={height:[100,220],age:[18,120],fat:[0.1,100],muscle:[0.1,500],visceral:[0.1,1000],bodyAge:[1,120],rm:[1,10000],waist:[1,300],hip:[1,300],armLeft:[1,200],armRight:[1,200],thighLeft:[1,200],thighRight:[1,200]};
     for(const [key,[lo,hi]]of Object.entries(bounds))if(raw[key]!=null&&(!validNumber(raw[key])||raw[key]<lo||raw[key]>hi))throw Error('Valor inválido no backup: '+key+'. Nada foi importado.');
     if(!validSourceFields(raw))throw Error('Composição inválida no backup. Nada foi importado.');
@@ -2613,7 +2668,7 @@ async function resetAccountPassword(){
 function resetAccountView(){
   closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();closeTraining();
   hideGoalPlan();
-  readings=[];selectedReadingId=null;currentReading=null;serverSeen=false;profilePersonId=null;storageBlocked=false;
+  readings=[];selectedReadingId=null;inspectingHistory=false;currentReading=null;serverSeen=false;profilePersonId=null;storageBlocked=false;
   $('profileNameInput').value='';$('sexSelect').value='';$('realAgeInput').value='';$('heightCmInput').value='';$('trainingSummary').replaceChildren();
   $('gFatSlider').value='25';$('gMuscSlider').value='32';$('gViscSlider').value='9';
 }
@@ -2681,7 +2736,7 @@ document.addEventListener('click',event=>{
   if(event.target.closest('[data-metric-close]'))closeMetricDetail();
   if(event.target.closest('[data-metric-evolution]'))openMetricEvolution();
   const sportMetric=event.target.closest('[data-sport-metric]');
-  if(sportMetric){const last=allVisible().at(-1);if(last){selectedReadingId=last.id;recomputeAll();selectMetricDetail(sportMetric.dataset.sportMetric);}}
+  if(sportMetric){const key=sportMetric.dataset.sportMetric;if(homeSources[key]){selectMetricDetail(key,true,homeSources[key]);}}
   const sportDetail=event.target.closest('[data-sport-detail]');
   if(sportDetail){const last=allVisible().at(-1);if(last){
     selectedReadingId=last.id;recomputeAll();

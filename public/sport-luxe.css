@@ -367,3 +367,5 @@ html body{background:radial-gradient(ellipse at 50% 21%,#072139 0,#030b16 56%,#0
 #bioMap #holoPortrait:has(#sportAnalysisBody[data-ready=false]) #portraitVisceralCore{visibility:hidden!important}
 #bottomNav .sport-nav-add{background:radial-gradient(ellipse,#16455b,#0b1c2b)!important;border-color:#6fe3fc!important;box-shadow:0 0 12px #3bbde653!important}
 #bottomNav .sport-nav-add i{background:none!important;box-shadow:none!important}
+
+.metric-measured-date,#bioMap .metric-measured-date{display:block;font:500 9px/1.15 system-ui;color:#b3bfc9;white-space:nowrap}
