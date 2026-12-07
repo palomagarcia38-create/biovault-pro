@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.16</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.17</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.16
+          ↻ v5.3.17
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -675,8 +675,8 @@ body{background-color:#100f12}
     <section class="panel-dark cyber-panel hud-corners rounded-2xl p-6 text-center space-y-3">
       <div class="text-3xl" aria-hidden="true">⚖️</div>
       <h2 class="text-base font-extrabold text-white">Nenhuma pesagem registrada ainda</h2>
-      <p class="text-xs text-slate-400 max-w-md mx-auto">Comece pelo seu nome, idade e altura. No mesmo formulário, registre o peso e os dados que você tem da balança. Seu perfil ficará lembrado neste aparelho para as próximas medições.</p>
-      <button onclick="openNewWeighingModal()" class="bg-sky-500 text-slate-950 font-extrabold text-xs px-5 py-3 rounded-xl">+ Meu perfil e primeira medição</button>
+      <p class="text-xs text-slate-400 max-w-md mx-auto">Registre as medidas que você tem hoje. O BioShape lembra seu perfil para as próximas pesagens.</p>
+      <button onclick="openNewWeighingModal()" class="bg-sky-500 text-slate-950 font-extrabold text-xs px-5 py-3 rounded-xl">+ Primeira medição</button>
     </section>
   </div>
   <!-- MAPA BIOMÉTRICO INTERATIVO -->
@@ -1031,7 +1031,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.16</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.17</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1847,8 +1847,8 @@ let CACHE_KEY = 'biovault_local_readings';
 let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
-let authMode='login',authBusy=false,pendingSignupName='',guestMode=false;
-const APP_VERSION='5.3.16';
+let authMode='login',authBusy=false,guestMode=false;
+const APP_VERSION='5.3.17';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -1898,7 +1898,11 @@ function renderable(r) { return validDate(r.date) && hasMeasurement(r) && !r._de
 function sameHomePerson(a,b){
   if(!a||!b)return false;
   const name=r=>cleanPersonName(r.personName||r.nome).toLocaleLowerCase('pt-BR');
-  if(a.personId && b.personId)return a.personId===b.personId;
+  if(a.personId && b.personId){
+    if(a.personId===b.personId)return true;
+    // Older local IDs can represent the same owner after signing in.
+    return !!currentUser && [a.personId,b.personId].includes(currentUser.uid) && !!name(a) && name(a)===name(b);
+  }
   if(name(a)&&name(b))return name(a)===name(b);
   return !!currentUser || (!name(a)&&!name(b)&&!a.personId&&!b.personId);
 }
@@ -1932,7 +1936,7 @@ function setSyncStatus() {
 }
 function loadProfilePrefs() {
   const p = readJSON(PREFS_KEY, {}) || {};
-  profilePersonId=typeof p.personId==='string'?p.personId:null;
+  profilePersonId=currentUser?.uid||(typeof p.personId==='string'?p.personId:null);
   $('profileNameInput').value=cleanPersonName(p.name);
   try {
     if(!currentUser&&p.sex==null)p.sex=localStorage.getItem('bv_sex');
@@ -1952,7 +1956,7 @@ function saveProfilePrefs() {
   if (!$('realAgeInput').checkValidity() || !$('heightCmInput').checkValidity()) {
     notify('Confira a idade (18–120 anos) e a altura (100–220 cm).'); return false;
   }
-  profilePersonId=profilePersonId||'person_'+crypto.randomUUID();
+  profilePersonId=currentUser?.uid||profilePersonId||'person_'+crypto.randomUUID();
   const ok=writeJSON(PREFS_KEY, {_pending:true,name:cleanPersonName($('profileNameInput').value),personId:profilePersonId,sex:$('sexSelect').value, age:number($('realAgeInput').value), height:$('heightCmInput').value===''?null:number($('heightCmInput').value)});
   renderPersonContext();if(ok)void syncAccountProfile();return ok;
 }
@@ -2339,11 +2343,11 @@ function switchSubView(tab) {
 
 function updateWeighingProfileSummary(autoExpand=false){
   const name=cleanPersonName($('mPersonName').value),age=$('mAge').value,sex=$('mSex').value;
-  const complete=!!name&&number(age)>=18&&['F','M'].includes(sex);
+  const complete=(!!currentUser||!!name)&&number(age)>=18&&['F','M'].includes(sex);
   if(autoExpand)$('weighingProfileDetails').open=!complete;
   $('weighingProfileSummary').textContent=complete?
-    name.split(' ')[0]+' · '+age+' anos · '+(sex==='F'?'Feminino':'Masculino'):
-    'Complete nome, idade e sexo';
+    (currentUser?'':name.split(' ')[0]+' · ')+age+' anos · '+(sex==='F'?'Feminino':'Masculino'):
+    (currentUser?'Complete idade e sexo':'Complete nome, idade e sexo');
 }
 function afterWeighingLayout(callback){
   if(window.requestAnimationFrame)window.requestAnimationFrame(callback);
@@ -2374,10 +2378,14 @@ function autoCalcModalBmi() { const bmi=calcBmiValue($('mWeight').value,$('mHeig
 function openNewWeighingModal() {
   closeMetricDetail();if(saving)return;editingReadingId=null;
   $('weighingForm').reset();const prefs=readJSON(PREFS_KEY,{})||{};
-  $('weighingModalTitle').textContent='Seu perfil e nova medição';$('btnSaveWeighing').textContent='Salvar medição';
-  $('mDate').value=localDate();$('mPersonName').value=cleanPersonName(prefs.name||currentUser?.displayName||$('profileNameInput').value);
-  $('mPersonName').readOnly=!!currentUser&&!!$('mPersonName').value;
-  $('mPersonName').closest('label').hidden=!!currentUser&&!!$('mPersonName').value;
+  $('weighingModalTitle').textContent=currentUser?'Nova pesagem':'Seu perfil e nova medição';$('btnSaveWeighing').textContent='Salvar medição';
+  $('mDate').value=localDate();
+  const nameInput=$('mPersonName');
+  nameInput.value=currentUser?accountOwnerName():cleanPersonName(prefs.name||$('profileNameInput').value);
+  nameInput.disabled=!!currentUser;
+  nameInput.required=!currentUser;
+  nameInput.readOnly=!!currentUser;
+  nameInput.closest('label').hidden=!!currentUser;
   $('mAge').value=prefs.age??currentReading?.age??'';$('mSex').value=prefs.sex||currentReading?.sex||'';
   $('mHeight').value=prefs.height??currentReading?.height??'';
   $('weighingExtraDetails').open=false;updateWeighingProfileSummary(true);
@@ -2394,11 +2402,11 @@ async function saveWeighing(event) {
     afterWeighingLayout(()=>{invalid?.focus();$('weighingForm').reportValidity();scrollWeighingFieldIntoView();});
     return;
   }
-  const personName=cleanPersonName($('mPersonName').value);if(!personName){$('saveStatus').textContent='Como você se chama? Informe seu nome para identificar a medição.';return;}
+  const personName=currentUser?accountOwnerName():cleanPersonName($('mPersonName').value);if(!currentUser&&!personName){$('saveStatus').textContent='Como você se chama? Informe seu nome para identificar a medição.';return;}
   const old=editingReadingId?readings.find(r=>r.id===editingReadingId&&!r._deleted):null;
   if(editingReadingId&&(!old||inFlight.has(old.id))){$('saveStatus').textContent='Aguarde a sincronização ou reabra a medição antes de editar.';return;}
   const fields={weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
-  const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:'manual',createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
+  const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:currentUser?.uid||old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:'manual',createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
   for(const [key,id]of Object.entries(fields))item[key]=$(id).value===''?null:number($(id).value);
   if(!hasMeasurement(item)){$('saveStatus').textContent='Informe pelo menos uma medida para salvar.';return;}
   if(item.rm==null){
@@ -2423,7 +2431,7 @@ async function saveWeighing(event) {
     inspectingHistory=false;selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');restoreWeighingViewport();
     anchorGoalBaseline(item);
     if(!old&&!goalConfigured()&&!readJSON(GOALS_KEY,{}).dismissed)openGoalPlan();
-    notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':'Medição salva para '+personName+'. Acompanhe a sincronização no topo.');void flushPending();
+    notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':(currentUser?'Pesagem salva na sua conta.':'Medição salva para '+personName+'.')+' Acompanhe a sincronização no topo.');void flushPending();
   }finally{saving=false;$('btnSaveWeighing').disabled=false;$('btnSaveWeighing').textContent='Salvar medição';}
 }
 function openReportModal() {
@@ -2533,15 +2541,20 @@ async function syncAccountProfile(){
 
 // One remembered person profile; each measurement retains its own profile snapshot.
 function cleanPersonName(value){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().replace(/\s+/g,' ').slice(0,80);}
+function accountOwnerName(){
+  if(!currentUser)return '';
+  const prefs=readJSON(PREFS_KEY,{})||{};
+  return cleanPersonName(prefs.name)||cleanPersonName(currentUser.displayName);
+}
 function recordPersonName(record){return cleanPersonName(record?.personName||record?.nome)||'Sem nome (registro anterior)';}
 function renderPersonContext(){
   const visible=allVisible(),latest=visible.at(-1),all=visible.filter(r=>sameHomePerson(r,latest));
   homeSources=latestMetricSources(all);
   const weighed=all.filter(r=>number(r.weight)>0),weight=weighed.at(-1),before=weighed.at(-2),prefs=readJSON(PREFS_KEY,{})||{};
-  const name=cleanPersonName($('profileNameInput').value||currentUser?.displayName||latest?.personName);
-  $('personContextName').textContent=name?'Oi, '+name.split(' ')[0]+'!':'Seu acompanhamento';
-  $('homePersonName').textContent=name||'SEU PERFIL';
-  $('personContextMeta').textContent=currentUser?'Histórico da sua conta':'Seu acompanhamento neste aparelho';
+  const name=currentUser?accountOwnerName():cleanPersonName($('profileNameInput').value||latest?.personName);
+  $('personContextName').textContent=name?'Oi, '+name.split(' ')[0]+'!':currentUser?'Oi!':'Seu acompanhamento';
+  $('homePersonName').textContent=name||currentUser?.email||'SEU PERFIL';
+  $('personContextMeta').textContent=currentUser?(name?'Histórico da sua conta':currentUser.email||'Histórico da sua conta'):'Seu acompanhamento neste aparelho';
   const height=validNumber(prefs.height)?prefs.height:latest?.height;
   $('homeHeight').textContent=validNumber(height)?fmt(height)+' cm':'Não informada';
   $('homeWeight').textContent=weight?fmt(weight.weight)+' kg':latest?'—':'Sem pesagem';
@@ -2559,7 +2572,7 @@ function editReading(id){
   openNewWeighingModal();editingReadingId=id;
   $('weighingModalTitle').textContent='Editar medição';
   $('btnSaveWeighing').textContent='Salvar alterações';
-  $('mPersonName').value=cleanPersonName(record.personName||record.nome)||$('profileNameInput').value;
+  if(!currentUser)$('mPersonName').value=cleanPersonName(record.personName||record.nome)||$('profileNameInput').value;
   const source=equipmentInfo(record);$('mEquipmentProfile').value=source.omron?'omron':source.known?'other':'unspecified';$('mEquipment').value=record.equipment||'';$('mMuscleUnit').value=muscleUnit(record);$('mMuscleKind').value=muscleKind(record);$('mVisceralUnit').value=visceralUnit(record);$('mNotes').value=record.notes||'';updateMeasurementSourceForm();
   const p=profile(record);$('mSex').value=p.sex;$('mAge').value=p.age;
   const fields={date:'mDate',weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
@@ -2648,13 +2661,12 @@ async function submitAccountForm(event){
   try{
     await getFirebaseSDKs();await authSDK.setPersistence(authSession,authSDK.indexedDBLocalPersistence);
     if(authMode==='signup'){
-      pendingSignupName=name;
       const credential=await authSDK.createUserWithEmailAndPassword(authSession,email,password);
       await authSDK.updateProfile(credential.user,{displayName:name});
       if(currentUser?.uid===credential.user.uid){$('profileNameInput').value=name;const prefs=readJSON(PREFS_KEY,{});writeJSON(PREFS_KEY,{...prefs,name,personId:credential.user.uid});renderPersonContext();}
     }else await authSDK.signInWithEmailAndPassword(authSession,email,password);
     $('accountPassword').value='';$('authStatus').textContent='';
-  }catch(error){pendingSignupName='';$('authStatus').textContent=authErrorMessage(error);}
+  }catch(error){$('authStatus').textContent=authErrorMessage(error);}
   finally{authBusy=false;$('accountSubmit').disabled=false;}
 }
 async function resetAccountPassword(){
@@ -2681,8 +2693,8 @@ function switchAccount(user){
   if(user){
     CACHE_KEY='biovault_user_'+user.uid+'_readings';PREFS_KEY='biovault_user_'+user.uid+'_prefs';GOALS_KEY='biovault_user_'+user.uid+'_goals';
     const cached=readJSON(CACHE_KEY,[]);if(Array.isArray(cached))readings=cached.map(r=>normalize(r)).filter(Boolean);else storageBlocked=true;
-    loadProfilePrefs();const name=cleanPersonName(pendingSignupName||readJSON(PREFS_KEY,{}).name||user.displayName);
-    pendingSignupName='';if(name){$('profileNameInput').value=name;const prefs=readJSON(PREFS_KEY,{});writeJSON(PREFS_KEY,{...prefs,name,personId:user.uid});renderPersonContext();}
+    loadProfilePrefs();const name=accountOwnerName();
+    if(name){$('profileNameInput').value=name;const prefs=readJSON(PREFS_KEY,{});writeJSON(PREFS_KEY,{...prefs,name,personId:user.uid});renderPersonContext();}
     $('accountEmail').textContent=user.email||'Minha conta';$('accountLoginButton').hidden=true;$('accountLogoutButton').hidden=false;
     const legacy=readJSON('biovault_local_readings',[]);$('importDeviceButton').hidden=!Array.isArray(legacy)||!legacy.length;
     $('authScreen').hidden=true;$('appRoot').inert=false;recomputeAll();subscribeAccount();

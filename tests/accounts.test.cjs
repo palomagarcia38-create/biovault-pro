@@ -48,11 +48,26 @@ await run('account switches isolate both measurements and profile and ignore a l
 });
 await run('authenticated measurement inherits the account name and writes to the owner path',async()=>{
  const s=await setup({user:user('alice')});s.w.openNewWeighingModal();const d=s.w.document;
- assert.equal(d.getElementById('mPersonName').value,'Paloma');assert(d.getElementById('mPersonName').readOnly);assert(d.getElementById('mPersonName').closest('label').hidden);
+ assert.equal(d.getElementById('mPersonName').value,'Paloma');assert.equal(s.w.getComputedStyle(d.getElementById('mPersonName').closest('label')).display,'none');assert(d.getElementById('mPersonName').readOnly);assert(d.getElementById('mPersonName').closest('label').hidden);
  for(const [id,value]of Object.entries({mDate:'2026-11-20',mWeight:'65',mHeight:'165',mAge:'28',mSex:'F'}))d.getElementById(id).value=value;
  await s.w.saveWeighing({preventDefault(){}});await tick();
  const write=s.writes.find(x=>x.path.includes('/measurements/'));assert(write.path.startsWith('users/alice/measurements/'));assert.equal(write.payload.personId,'alice');assert.equal(write.payload.personName,'Paloma');assert(!('_sync'in write.payload));
  assert.match(d.getElementById('personContextName').textContent,/Oi, Paloma/);assert.deepEqual(s.errors,[]);s.close();
+});
+await run('legacy email-only accounts can save without a name and switching restores the next owner greeting',async()=>{
+ const s=await setup({user:{...user('alice'),displayName:null},storage:{[key('alice')]:[sample('legacy')]}});
+ const d=s.w.document,field=id=>d.getElementById(id);
+ s.w.openNewWeighingModal();
+ assert(field('mPersonName').disabled && !field('mPersonName').required);
+ assert(field('mPersonName').closest('label').hidden);
+ assert.doesNotMatch(field('weighingProfileSummary').textContent,/nome/i);
+ assert.doesNotMatch(field('personContextName').textContent,/Local/);
+ for(const [id,v] of Object.entries({mAge:'28',mHeight:'165',mSex:'F',mWeight:'65'}))field(id).value=v;
+ await s.w.saveWeighing({preventDefault(){}});await tick();
+ assert(s.writes.some(x=>x.path.includes('/measurements/')&&x.payload.personId==='alice'));
+ s.emitUser('bob');s.w.openNewWeighingModal();
+ assert.equal(field('personContextName').textContent,'Oi, Estefani!');
+ assert.equal(field('mPersonName').value,'Estefani');assert.deepEqual(s.errors,[]);s.close();
 });
 await run('a delayed upload cannot acknowledge, overwrite or expose another account cache',async()=>{
  let finish;const wait=new Promise(resolve=>finish=resolve);
