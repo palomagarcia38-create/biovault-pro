@@ -53,6 +53,22 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  assert.match(await page.locator('#biometricGrid [data-metric="visceral"] .metric-value').textContent(),/—/);
  await page.locator('#bottomNav [data-app-nav="home"]').click();
  assert.match(await page.locator('#biometricGrid [data-metric="visceral"] .metric-value').textContent(),/7/);
+ assert.equal(await page.locator('#fatMassNow').textContent(),'—');
+ assert.equal(await page.locator('#muscleMassNow').textContent(),'—');
+ await addPartial('2030-02-01',{mWeight:'80',mFat:'30',mMuscle:'35'});
+ await addPartial('2030-02-02',{mWeight:'75',mFat:'28',mMuscle:'36'});
+ await addPartial('2030-02-03',{mWeight:'70',mFat:'26',mMuscle:'37'});
+ await page.locator('#progressDetails summary').click();
+ assert.equal(await page.locator('#fatMassNow').textContent(),'≈ 18,2 kg');
+ assert.equal(await page.locator('#muscleMassNow').textContent(),'≈ 25,9 kg');
+ const changes=key=>page.locator('[data-progress="'+key+'"] td').allTextContents();
+ assert.deepEqual(await changes('fatKg'),['−2,8 kg02/02/2030','−5,8 kg01/02/2030']);
+ assert.deepEqual(await changes('muscleKg'),['−1,1 kg02/02/2030','−2,1 kg01/02/2030']);
+ assert.deepEqual(await changes('muscle'),['+1 p.p.02/02/2030','+5 p.p.01/01/2030']);
+ await page.locator('#progressReading').selectOption({label:'01/02/2030'});
+ assert.equal(await page.locator('#fatMassNow').textContent(),'≈ 24 kg');
+ assert.deepEqual(await changes('fatKg'),['—','—']);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.getByRole('button',{name:'Entrar',exact:true}).click();assert(await page.locator('#appRoot').evaluate(e=>e.inert));
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,viewports:[360,393,768],offlineInterface:true,productionWrites:0}));
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.17</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.18</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -640,7 +640,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.17
+          ↻ v5.3.18
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -668,6 +668,17 @@ body{background-color:#100f12}
         <section class="sport-chart"><header><h2>Evolução</h2><select id="sportPeriod" aria-label="Período da evolução"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option><option value="0">Todo o histórico</option></select></header><div class="sport-tabs" aria-label="Indicador do gráfico"><button type="button" data-trend="weight" aria-pressed="true">Peso</button><button type="button" data-trend="fat" aria-pressed="false">Gordura</button><button type="button" data-trend="muscle" aria-pressed="false">Músculo</button></div><div id="sportTrend"></div></section>
         <div class="sport-goal"><button type="button" id="homeAddGoal" data-home-action="goal"><i class="fa-solid fa-bullseye"></i> <span id="sportGoalTitle">Definir minha meta</span><b id="sportGoalValue"></b></button><small id="sportGoalRemaining"></small><progress id="sportGoalProgress" max="100" hidden></progress></div>
         <div class="home-actions"><button type="button" id="homeAddWeighing" class="neon-btn" data-home-action="weighing"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nova pesagem</button></div>
+        <section id="progressPanel" aria-labelledby="progressTitle" hidden>
+          <header><h2 id="progressTitle">Minhas variações</h2><label>Até a pesagem de <select id="progressReading"></select></label></header>
+          <div class="composition-masses">
+            <div><span>Gordura corporal</span><strong id="fatMassNow">—</strong><small id="fatMassSource"></small></div>
+            <div><span id="muscleMassName">Músculo</span><strong id="muscleMassNow">—</strong><small id="muscleMassSource"></small></div>
+          </div>
+          <details id="progressDetails"><summary>Comparar todos os indicadores</summary>
+            <p>Cada linha usa a última medida disponível até a data escolhida. Os percentuais variam em pontos percentuais (p.p.).</p>
+            <table><thead><tr><th scope="col">Indicador</th><th scope="col">Desde a anterior</th><th scope="col">Desde o início</th></tr></thead><tbody id="progressRows"></tbody></table>
+          </details>
+        </section>
       </section>
     </div>
   </div>
@@ -1031,7 +1042,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.17</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.18</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
@@ -1701,6 +1712,105 @@ const metricChartDefinitions=[
   {key:'waist',label:'Cintura',unit:'cm',color:'#fdba74',value:r=>number(r.waist)>0?number(r.waist):NaN},
   {key:'hip',label:'Quadril',unit:'cm',color:'#67e8f9',value:r=>number(r.hip)>0?number(r.hip):NaN}
 ];
+function muscleMassKg(r) {
+  const muscle=number(r.muscle), weight=number(r.weight);
+  if (!(muscle>0)) return NaN;
+  if (muscleUnit(r)==='kg') return muscle;
+  return weight>0 && muscle<=100 ? weight*muscle/100 : NaN;
+}
+
+const progressDefinitions=[
+  ...metricChartDefinitions,
+  {key:'fatKg',label:'Gordura em kg',unit:'kg',value:estimatedFatMass},
+  {key:'muscleKg',label:'Músculo em kg',unit:'kg',value:muscleMassKg},
+  {key:'remainder',label:'Restante da composição',unit:'%',value:r=>{
+    const fat=number(r.fat),muscle=number(r.muscle);
+    return fat>0 && muscle>0 && muscleUnit(r)==='percent' && fat+muscle<=100?100-fat-muscle:NaN;
+  }},
+  ...Object.entries({armLeft:'Braço esquerdo',armRight:'Braço direito',thighLeft:'Coxa esquerda',thighRight:'Coxa direita',height:'Altura'})
+    .map(([key,label])=>({key,label,unit:'cm',value:r=>number(r[key])}))
+];
+
+function progressValues(rows,definition) {
+  const {key}=definition;
+  const points=[];
+  for (const record of rows) {
+    const value=definition.value(record);
+    if (Number.isFinite(value) && (value>0 || (key==='remainder' && value===0))) points.push({record,value});
+  }
+  const current=points.at(-1);
+  if (!current) return {};
+  const rmType=r=>number(r.rm)>0 && r.rmMethod!=='harris-benedict-1984'?'reported':'calculated';
+  const compatible=points.slice(0,-1).filter(({record})=>{
+    if (key==='muscleKg' || key==='remainder') return muscleKind(current.record)===muscleKind(record);
+    if (key==='rm') return rmType(current.record)===rmType(record);
+    return comparableMetric(current.record,record,key);
+  });
+  return {current,previous:compatible.at(-1),first:compatible[0]};
+}
+
+let progressScope=null,progressSelection=null;
+function updateProgressPanel(rows) {
+  const panel=$('progressPanel'),select=$('progressReading');
+  const scope=JSON.stringify([CACHE_KEY,rows.at(-1)?.personId||recordPersonName(rows.at(-1))]);
+  if (scope!==progressScope) {
+    progressScope=scope;progressSelection=null;$('progressDetails').open=false;
+  }
+  panel.hidden=!rows.length;
+  const lastIndex=rows.findIndex(r=>r.id===progressSelection);
+  if (lastIndex<0) progressSelection=null;
+  const included=lastIndex<0?rows:rows.slice(0,lastIndex+1);
+  const dateCounts=new Map();
+  select.replaceChildren();
+  for (const r of rows) {
+    const count=(dateCounts.get(r.date)||0)+1;dateCounts.set(r.date,count);
+    select.prepend(new Option(dateLabel(r.date)+(count>1?' · '+count:''),r.id));
+  }
+  select.value=included.at(-1)?.id||'';
+  const format=(v,digits)=>v.toLocaleString('pt-BR',{maximumFractionDigits:digits});
+  const body=$('progressRows');
+  body.replaceChildren();
+  for (const d of progressDefinitions) {
+    const {current,previous,first}=progressValues(included,d);
+    const r=current?.record;
+    const unit=['muscle','visceral'].includes(d.key)&&r?metricUnit(r,d.key):d.key==='whr'?'':d.unit;
+    const digits=d.key==='visceral' && r && visceralUnit(r)==='cm2'?1:(d.digits??1);
+    let label=d.label;
+    if (d.key==='muscle' && r) label=muscleLabel(r);
+    const mass=d.key==='fatKg'||d.key==='muscleKg';
+    const estimated=mass && (d.key==='fatKg' || (r && muscleUnit(r)!=='kg'));
+    const amount=current?(estimated?'≈ ':'')+format(current.value,digits)+(unit?' '+unit:''):'—';
+    if (mass) {
+      const prefix=d.key==='fatKg'?'fat':'muscle';
+      $(prefix+'MassNow').textContent=amount;
+      $(prefix+'MassSource').textContent=current?(estimated?'Estimativa · ':'Informado em kg · ')+dateLabel(r.date):'Sem dados para calcular';
+      if (d.key==='muscleKg') {
+        $('muscleMassName').textContent=r?muscleLabel(r):'Músculo';
+        if (r) label=muscleLabel(r)+' em kg';
+      }
+    }
+    if (!rows.length) continue;
+    const tr=document.createElement('tr');tr.dataset.progress=d.key;
+    const name=document.createElement('th');name.scope='row';name.textContent=label;
+    const reading=document.createElement('small');
+    reading.textContent=current?amount+' · '+dateLabel(r.date):'Sem medida';
+    name.append(reading);tr.append(name);
+    const deltaUnit=unit==='%'?'p.p.':unit;
+    for (const base of [previous,first]) {
+      const cell=tr.insertCell();
+      if (!base) {cell.textContent='—';cell.setAttribute('aria-label','Sem medida anterior comparável');continue;}
+      const diff=Number((current.value-base.value).toFixed(digits));
+      cell.textContent=diff===0?'Sem mudança':(diff>0?'+':'−')+format(Math.abs(diff),digits)+(deltaUnit?' '+deltaUnit:'');
+      const stamp=document.createElement('small');stamp.textContent=dateLabel(base.record.date);cell.append(stamp);
+    }
+    body.append(tr);
+  }
+}
+document.getElementById('progressReading').addEventListener('change',event=>{
+  progressSelection=event.target.selectedIndex===0?null:event.target.value;
+  const all=allVisible();updateProgressPanel(all.filter(r=>sameHomePerson(r,all.at(-1))));
+});
+
 function chartPeriodReadings(list) {
   const days=number($('chartPeriodSelect').value);
   if(!days||!list.length)return list;
@@ -1848,7 +1958,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,guestMode=false;
-const APP_VERSION='5.3.17';
+const APP_VERSION='5.3.18';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -2560,6 +2670,7 @@ function renderPersonContext(){
   $('homeWeight').textContent=weight?fmt(weight.weight)+' kg':latest?'—':'Sem pesagem';
   $('homeWeightDate').textContent=latest?'Pesagem de '+dateLabel(latest.date):'Adicione sua primeira pesagem';
   const plan=readJSON(GOALS_KEY,{})||{};
+  updateProgressPanel(all);
   window.SportHome?.update(all,plan,{scope:CACHE_KEY,sources:homeSources,dateLabel,hologramTone,metricUnit,comparableMetric,calcBmiValue,profile,readingBasal,goalConfigured,goalTargets,goalMetricProgress,objectives:GOAL_OBJECTIVES});
   $('sportAnalysis').hidden=!latest;
   const diff=weight&&before?number(weight.weight)-number(before.weight):NaN;

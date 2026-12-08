@@ -369,3 +369,21 @@ html body{background:radial-gradient(ellipse at 50% 21%,#072139 0,#030b16 56%,#0
 #bottomNav .sport-nav-add i{background:none!important;box-shadow:none!important}
 
 .metric-measured-date,#bioMap .metric-measured-date{display:block;font:500 9px/1.15 system-ui;color:#b3bfc9;white-space:nowrap}
+
+#progressPanel {margin:14px 0 6px;padding:12px;border:1px solid #354f61;border-radius:14px;background:#0b1722;color:#eef5fa}
+#progressPanel[hidden] {display:none}
+#progressPanel header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#progressPanel h2 {font-size:16px;font-weight:700}
+#progressPanel label,#progressPanel small,#progressPanel p {font-size:11px;color:#b7c9d6}
+#progressPanel select {display:block;padding:4px;border-radius:5px;color:#edf6fb;background:#142937}
+.composition-masses {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.composition-masses>div {display:grid;align-content:start;gap:2px;padding:8px;border-left:2px solid #efb671}
+.composition-masses>div+div {border-color:#76c5f0}
+.composition-masses span {font-size:12px}
+.composition-masses strong {font-size:21px;font-variant-numeric:tabular-nums}
+#progressDetails summary {padding:10px 0;cursor:pointer;color:#a8e5f4;font-size:14px;font-weight:650}
+#progressDetails table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.35}
+#progressDetails th,#progressDetails td {padding:8px 2px;border-bottom:1px solid #2d414e;text-align:right;vertical-align:top;overflow-wrap:anywhere}
+#progressDetails th:first-child {width:38%;text-align:left}
+#progressDetails small {display:block;font-weight:400}
+#progressDetails td {font-variant-numeric:tabular-nums}
