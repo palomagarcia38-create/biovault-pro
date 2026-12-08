@@ -116,13 +116,14 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await tape.waitFor();
   assert.match(await tape.locator('[data-holo-measure="armRight"]').textContent(),/40 cm\+4 cm vs. 01\/11\/2026/);
   assert.match(await tape.locator('[data-holo-measure="armLeft"]').textContent(),/33 cm−1 cm/);
-  assert.match(await tape.locator('[data-holo-measure="thighRight"]').textContent(),/Não medida/);
+  assert.equal(await tape.locator('[data-holo-measure="thighRight"] b').textContent(),'64 cm');
+  assert.equal(await tape.locator('[data-holo-measure="thighRight"] small').textContent(),'01/11/2026');
   const bare=await body.evaluate(e=>e.toDataURL());
   await tape.locator('[data-holo-measure="armRight"]').click();
   await page.waitForFunction(s=>document.querySelector('#sportAnalysisBody').dataset.ready==='true'&&document.querySelector('#sportAnalysisBody').toDataURL()!==s,bare);
   assert.match(await tape.locator('#holoTapeDetail').textContent(),/Braço direito: 40 cm. Anterior: 36 cm/);
   await tape.locator('[data-holo-measure="thighRight"]').click();
-  assert.match(await tape.locator('#holoTapeDetail').textContent(),/não medida/);
+  assert.equal(await tape.locator('#holoTapeDetail').textContent(),'Coxa direita: 64 cm.');
   await page.locator('#holoViewToggle').click();
   await page.locator('#sportAnalysisBody[data-ready="true"][data-mode="mesh"]').waitFor();
   await tape.locator('[data-holo-measure="waist"]').click();
