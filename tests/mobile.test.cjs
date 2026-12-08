@@ -17,6 +17,8 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  assert.equal(await page.locator('#homeWeight').textContent(),'Sem pesagem');
  assert.equal(await page.locator('#homeHeight').textContent(),'Não informada');
  await page.locator('#homeAddWeighing').click();
+ await page.locator('#bioCheckIn [data-bio=skip]').click();
+ await page.locator('#bioCheckIn [data-bio=advanced]').click();
  for(const[id,value]of Object.entries({mPersonName:'Pessoa de teste',mAge:'28',mHeight:'165',mWeight:'65'}))await page.locator('#'+id).fill(value);
  await page.locator('#mSex').selectOption('F');await page.locator('#btnSaveWeighing').click();await page.locator('#newWeighingModal').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Definir mais tarde',exact:true}).click();
@@ -27,13 +29,15 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  assert.deepEqual(await page.locator('#bottomNav button span').allTextContents(),['Início','Evolução','Nova','Corpo','Metas']);
  for(const width of [360,393,768]){await page.setViewportSize({width,height:852});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:`build/dashboard-${width}.png`,fullPage:true});}
  await page.locator('[data-app-nav="settings"]').click();await page.locator('[data-app-nav="training"]').click();await page.locator('#trainingModal:not(.hidden)').waitFor();assert.match(await page.locator('#trainingSummary').textContent(),/Cadastre sua ficha/);await page.getByRole('button',{name:'Fechar treino',exact:true}).click();
- await page.locator('#bottomNav [data-app-nav="chart"]').click();await page.locator('#quickPanelBody #subView-chart').waitFor();await page.keyboard.press('Escape');
+ await page.locator('#bottomNav [data-app-nav="chart"]').click();await page.locator('#bioEvolution').waitFor();assert.match(await page.locator('#bioEvolution .bio-current').textContent(),/65/);await page.keyboard.press('Escape');
  await page.reload();await page.getByRole('button',{name:'Continuar somente neste aparelho'}).click();assert.equal(await page.locator('#personContextName').textContent(),'Oi, Pessoa!');
  // Preserve the dates and values of three independent readings after a reload.
  async function addPartial(date, fields){
    await page.locator('#homeAddWeighing').click();
+ await page.locator('#bioCheckIn [data-bio=skip]').click();
+ await page.locator('#bioCheckIn [data-bio=advanced]').click();
    await page.locator('#mDate').fill(date);
-   await page.locator('#weighingExtraDetails summary').click();
+   await page.locator('#weighingExtraDetails').evaluate(d=>{d.open=true;});
    for(const [id,v] of Object.entries(fields))await page.locator('#'+id).fill(v);
    await page.locator('#btnSaveWeighing').click();
    await page.locator('#newWeighingModal').waitFor({state:'hidden'});
@@ -58,7 +62,6 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  await addPartial('2030-02-01',{mWeight:'80',mFat:'30',mMuscle:'35'});
  await addPartial('2030-02-02',{mWeight:'75',mFat:'28',mMuscle:'36'});
  await addPartial('2030-02-03',{mWeight:'70',mFat:'26',mMuscle:'37'});
- await page.locator('#progressDetails summary').click();
  assert.equal(await page.locator('#fatMassNow').textContent(),'≈ 18,2 kg');
  assert.equal(await page.locator('#muscleMassNow').textContent(),'≈ 25,9 kg');
  const changes=key=>page.locator('[data-progress="'+key+'"] td').allTextContents();
@@ -69,6 +72,27 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  assert.equal(await page.locator('#fatMassNow').textContent(),'≈ 24 kg');
  assert.deepEqual(await changes('fatKg'),['—','—']);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.locator('#bottomNav [data-app-nav="chart"]').click();
+ const evolution=page.locator('#bioEvolution');
+ await evolution.locator('[data-bio="metric:fat"]').click();
+ await evolution.locator('[data-bio="unit:kg"]').click();
+ assert.match(await evolution.locator('.bio-current').textContent(),/≈ 18,2/);
+ const differences=await evolution.locator('.bio-comparison b').allTextContents();
+ assert.deepEqual(differences,['−2,8 kg','−5,8 kg']);
+ await evolution.locator('[data-bio="point:0"]').click();
+ assert.match(await evolution.locator('.bio-current').textContent(),/≈ 24/);
+ await page.locator('#bottomNav [data-app-nav="scan"]').click();
+ const guided=page.locator('#bioCheckIn');
+ await guided.locator('[data-bio="skip"]').click();
+ await guided.locator('[data-bio="field:mFat"]').click();
+ for (const k of ['2','5',',','1']) await guided.locator('[data-bio="key:'+k+'"]').click();
+ await guided.locator('[data-bio="continue"]').click();
+ await guided.locator('#bioDate').fill('2030-02-04');
+ await guided.locator('[data-bio="save"]').click();
+ await guided.waitFor({state:'hidden'});
+ const justFat=await page.evaluate(()=>JSON.parse(localStorage.getItem('biovault_local_readings')).find(r=>r.date==='2030-02-04'));
+ assert.equal(justFat.fat,25.1);assert.equal(justFat.weight,null);assert.equal(justFat.muscle,null);
+ await page.locator('#bottomNav [data-app-nav="home"]').click();
  await page.getByRole('button',{name:'Entrar',exact:true}).click();assert(await page.locator('#appRoot').evaluate(e=>e.inert));
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,viewports:[360,393,768],offlineInterface:true,productionWrites:0}));
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

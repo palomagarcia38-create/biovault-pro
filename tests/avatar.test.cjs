@@ -27,6 +27,8 @@ const mime={html:'text/html',js:'application/javascript',mjs:'application/javasc
   await local();
   async function weighing(values){
     await page.locator('#homeAddWeighing').click();
+    await page.locator('#bioCheckIn [data-bio=skip]').click();
+    await page.locator('#bioCheckIn [data-bio=advanced]').click();
     const tape=page.locator('#weighingTapeSection');
     await page.locator('#weighingProfileDetails').evaluate(d=>{d.open=true});
     if('mVisc' in values)await page.locator('#weighingExtraDetails').evaluate(d=>{d.open=true});

@@ -1,0 +1,112 @@
+#bioCheckIn[hidden],#bioEvolution[hidden],#progressDetails[hidden]{display:none!important}
+#bioCheckIn,#bioEvolution{--paper:#0a1018;--ink:#f5f1ee;--ice:#9fd5ee;--gold:#efc588;--edge:#515e6a;--type:Roboto,'Arial',sans-serif;color:var(--ink);font:400 16px/1.32 var(--type);color-scheme:dark}
+#bioCheckIn * ,#bioEvolution *{box-sizing:border-box}
+#bioCheckIn button,#bioEvolution button{font:inherit}
+#bioCheckIn button:focus-visible,#bioEvolution button:focus-visible,#bioEvolution select:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+#bioCheckIn{position:fixed;inset:0;z-index:152;display:flex;align-items:flex-end;justify-content:center;background:#02060ac2}
+#bioCheckCard{position:relative;background:linear-gradient(145deg,#121b27,var(--paper) 78%);border:1px solid #2c3744;border-radius:22px 22px 0 0;width:min(100%,480px);max-height:100%;overflow:auto;overscroll-behavior:contain;padding:12px clamp(15px,5.5vw,22px) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#bioCheckIn.bio-full #bioCheckCard{height:100%;border:0;border-radius:0;background:radial-gradient(ellipse at 100% 18%,#111820,var(--paper) 68%);padding-top:clamp(15px,3vh,27px);padding-bottom:clamp(18px,7vh,58px)}
+.bio-grip{width:43px;height:5px;border-radius:5px;background:#6e7987;margin:0 auto 15px;flex:none}
+.bio-header{display:flex;justify-content:center;align-items:center;position:relative;margin:0 0 14px;min-height:30px}
+.bio-header h2{font-size:24px;font-weight:650;letter-spacing:.01em;margin:0}
+.bio-full .bio-header h2{font-size:22px;font-weight:500}
+.bio-header button{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;color:var(--ink)}
+.bio-back{left:-8px}.bio-dismiss{right:-8px}
+.bio-date-wrap{display:grid;justify-content:center;margin:0 0 16px}
+.bio-date{border:1px solid #769aae;border-radius:22px;color:#eef7ff;background:#203243;display:flex;align-items:center;gap:9px;padding:0 13px;height:40px;min-width:150px;position:relative;justify-content:center;font-size:16px}
+.bio-date i{color:#c7e5f5}.bio-date input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}.bio-date:focus-within{outline:2px solid var(--ice)}
+.bio-question{font:700 clamp(24px,7vw,32px)/1.17 Georgia,'Noto Serif',serif;text-align:center;margin:0 0 16px;letter-spacing:-.02em}
+.bio-number{width:100%;border:1px solid #78a0b6;border-radius:15px;background:#131e29;height:clamp(51px,9.5vh,72px);position:relative;margin:0 0 clamp(12px,2.7vh,21px);display:flex;align-items:center;justify-content:center}
+.bio-number output{font:700 clamp(34px,6vh,46px)/1 var(--type);color:var(--ink)}
+.bio-number span{position:absolute;right:16px;color:var(--ice);font:500 22px/1 Georgia,serif}
+.bio-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 9px;margin:0 0 clamp(14px,2.7vh,22px)}
+#bioCheckIn .bio-keys button{height:clamp(35px,5.7vh,46px);font-size:25px;border:1px solid #313d49;border-radius:11px;background:linear-gradient(130deg,#212d3b,#17212d);color:var(--ink);touch-action:manipulation}
+#bioCheckIn .bio-keys button:active{background:#31495a}
+#bioCheckIn .bio-primary{background:linear-gradient(175deg,#f4cf97,#c89e62);color:#0a0907;border-radius:14px;font-size:21px;font-weight:750;min-height:clamp(46px,7vh,56px);width:100%;padding:7px}
+#bioCheckIn .bio-primary:disabled{opacity:.6}
+#bioCheckIn .bio-skip{display:block;color:var(--ice);font-size:19px;font-weight:600;margin:8px auto 0;padding:5px 12px;min-height:36px}
+.bio-choice-stack{display:grid;gap:clamp(10px,2.1vh,16px);margin-top:clamp(6px,3.2vh,28px)}
+#bioCheckIn .bio-big-choice{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:16px;min-height:clamp(60px,13.3vh,103px);text-align:left;padding:8px 16px;border:1px solid var(--edge);border-radius:17px;background:linear-gradient(145deg,#141d27,#101822);font-weight:600;font-size:clamp(18px,5.5vw,23px)}
+.bio-big-choice i{font-size:30px;color:var(--gold);text-align:center}.bio-big-choice small{font-size:12px;color:var(--ice);display:block}.bio-extra{align-self:center;padding:7px 10px;font-size:13px!important;color:#aebecd}
+.bio-actions{margin-top:auto;padding-top:clamp(12px,3vh,22px)}
+.bio-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#bioCheckIn .bio-fields button,#bioCheckIn select,.bio-menu select{max-width:100%;border:1px solid var(--edge);border-radius:12px;background:#151f29;color:var(--ink);padding:10px}
+.bio-message{font-size:13px;color:var(--gold);margin:4px 0;min-height:0}.bio-message:empty{display:none}
+#bioEvolution{position:fixed;z-index:32;inset:0;background:radial-gradient(ellipse at 20% 0%,#111720,#090f17 72%);overflow:auto;padding:clamp(19px,4vh,34px) clamp(17px,5vw,28px) 87px;overscroll-behavior:contain}
+.bio-evo-inner{max-width:650px;margin:0 auto}
+#bioEvolution h2{font:700 clamp(29px,8vw,39px)/1.12 Georgia,'Noto Serif',serif;margin:0 0 17px}
+.bio-filters{display:flex;align-items:center;gap:8px;margin:0 0 clamp(19px,4.1vh,31px)}
+#bioEvolution .bio-chip{border:1px solid #525c68;border-radius:24px;background:#141d26;white-space:nowrap;min-width:0;flex:1;font-size:clamp(12px,4.2vw,17px);padding:8px 7px}
+#bioEvolution .bio-chip[aria-pressed=true]{color:#071119;background:linear-gradient(145deg,#a9dcf0,#8cc5e1);border-color:#b0daeb}
+#bioEvolution .bio-dots{flex:0 0 42px}
+.bio-date-current{font-size:18px;color:var(--ice);font-weight:600}
+.bio-current{display:flex;align-items:baseline;gap:8px;padding:6px 0 clamp(11px,2.8vh,21px);flex-wrap:wrap}
+.bio-current strong{font:700 clamp(49px,17vw,74px)/1.06 Georgia,'Noto Serif',serif;letter-spacing:-.055em}
+.bio-current span{font:500 clamp(20px,6.5vw,36px)/1.12 Georgia,serif}
+.bio-comparison{border-top:1px solid #3c444f;min-height:clamp(59px,9.8vh,82px);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 3px;font-size:clamp(15px,5vw,21px)}
+.bio-comparison time{display:block;color:#b6bfca;font-size:.84em}.bio-comparison b{color:var(--gold);font:700 clamp(18px,6vw,30px)/1.2 Georgia,serif;text-align:right}
+.bio-chart-wrap{border-top:1px solid #3c444f;padding:20px 0 0;position:relative}
+.bio-chart-wrap canvas{display:block;height:clamp(98px,17vh,155px);width:100%}
+.bio-point-controls{display:flex;justify-content:space-between;gap:2px}.bio-point-controls button{font-size:13px!important;color:#c4ced8;padding:8px 3px}
+.bio-menu{padding:11px;margin:-10px 0 15px;border:1px solid var(--edge);border-radius:14px;background:#141c25;display:grid;gap:7px}
+.bio-menu[hidden]{display:none}.bio-menu label{display:grid;gap:4px;font-size:13px}
+.bio-note{font-size:12px;color:#abbaca;margin:6px 0}
+body.bio-evo-open{overflow:hidden}
+body.bio-evo-open #bottomNav{z-index:45;border-radius:0!important;border-width:1px 0 0!important;border-color:#303945!important;box-shadow:none!important;background:#0a1018!important}
+body.bio-evo-open #bottomNav .sport-nav-add{background:linear-gradient(145deg,#f3cd93,#bf9459)!important;border-color:#efca91!important;box-shadow:none!important}
+body.bio-evo-open #bottomNav .sport-nav-add i{color:#090a0a!important;box-shadow:none!important}
+.bio-open-prog{padding:12px 0;color:#b6e5f8;width:100%;display:flex;justify-content:space-between;align-items:center}
+@media(prefers-reduced-motion:no-preference){#bioCheckCard{animation:bio-in .17s ease-out}#bioEvolution .bio-current{animation:bio-in .15s ease-out}@keyframes bio-in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+@media(max-height:590px){.bio-question{margin-bottom:10px}.bio-grip{margin-bottom:8px}.bio-keys{margin-bottom:9px}.bio-date-wrap{margin-bottom:10px}}
+.bio-evo-date{display:flex;gap:9px;align-items:center;justify-content:space-between}.bio-unit-set{display:flex;gap:4px}#bioEvolution .bio-unit-set .bio-chip{font-size:13px;padding:5px 12px}
+#bioTapeBody{width:100%;height:clamp(135px,27vh,240px);object-fit:contain;cursor:pointer;margin-bottom:8px}
+#newWeighingModal.bio-form-behind{visibility:hidden;pointer-events:none}
+.bio-chart-wrap #bioChart{display:block;height:clamp(100px,18vh,150px);width:100%}
+.bio-chart-wrap{padding-top:9px}
+#bioEvolution h2{font-size:clamp(29px,7.8vw,37px)}
+#bioEvolution .bio-current strong{font-size:clamp(50px,16.5vw,76px)}
+#bioCheckIn .bio-big-choice{font-weight:500;grid-template-columns:46px 1fr;gap:24px}
+#bioCheckIn .bio-keys button{font-weight:400}
+#bioCheckIn .bio-number output:empty{display:none}
+#bioCheckIn .bio-icon,#bioEvolution .bio-icon{display:inline-block;width:1em;height:1em;background:currentColor;mask:var(--glyph) center/contain no-repeat;-webkit-mask:var(--glyph) center/contain no-repeat;vertical-align:-.13em}
+.bio-icon-calendar{--glyph:url(assets/check-in/calendar-days.svg)}
+.bio-icon-chevron-left{--glyph:url(assets/check-in/chevron-left.svg)}
+.bio-icon-xmark{--glyph:url(assets/check-in/x.svg)}
+.bio-icon-delete-left{--glyph:url(assets/check-in/delete.svg)}
+.bio-icon-percent{--glyph:url(assets/check-in/percent.svg)}
+.bio-icon-hand-fist{--glyph:url(assets/check-in/biceps-flexed.svg)}
+.bio-icon-ruler-horizontal{--glyph:url(assets/check-in/ruler.svg)}
+.bio-icon-ellipsis{--glyph:url(assets/check-in/ellipsis.svg)}
+#bioCheckIn .bio-big-choice .bio-icon{font-size:40px;justify-self:center}
+body.bio-evo-open #bottomNav button:not(.sport-nav-add){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#f5f1ee!important;height:68px;position:relative}
+body.bio-evo-open #bottomNav button:not(.sport-nav-add) i{background:none!important;border:0!important;box-shadow:none!important;color:inherit!important;font-size:0!important;width:29px;height:29px}
+body.bio-evo-open #bottomNav button:not(.sport-nav-add) i::before{content:"";display:block;background:currentColor;height:100%;width:100%;mask:var(--glyph) center/contain no-repeat;-webkit-mask:var(--glyph) center/contain no-repeat}
+body.bio-evo-open #bottomNav button[data-app-nav=home]{--glyph:url(assets/check-in/house.svg)}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]{--glyph:url(assets/check-in/chart-no-axes-column-increasing.svg)}
+body.bio-evo-open #bottomNav button[data-app-nav=body]{--glyph:url(assets/check-in/user-round.svg)}
+body.bio-evo-open #bottomNav button[data-app-nav=goals]{--glyph:url(assets/check-in/target.svg)}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]{color:#a7d9f0!important}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{position:absolute;content:"";height:3px;width:65%;left:17.5%;bottom:2px;border-radius:5px;background:#a7d9f0}
+/* Ajustes da referência aprovada: escala, contraste e ritmo visual. */
+@media(min-height:650px){
+  #bioCheckIn:not(.bio-full) #bioCheckCard{padding-top:14px;padding-bottom:max(23px,env(safe-area-inset-bottom));}
+  #bioCheckIn:not(.bio-full) .bio-grip{margin-bottom:18px}
+  #bioCheckIn:not(.bio-full) .bio-header{margin-bottom:16px}
+  #bioCheckIn:not(.bio-full) .bio-date-wrap{margin-bottom:18px}
+  #bioCheckIn:not(.bio-full) .bio-number{height:clamp(62px,10vh,80px);margin-bottom:21px}
+  #bioCheckIn:not(.bio-full) .bio-keys{gap:8px 10px;margin-bottom:21px}
+  #bioCheckIn:not(.bio-full) .bio-keys button{height:clamp(41px,6.2vh,52px)}
+  #bioCheckIn:not(.bio-full) .bio-primary{min-height:54px}
+  #bioCheckIn.bio-full .bio-choice-stack{margin-top:clamp(20px,4.2vh,37px);gap:15px}
+  #bioCheckIn.bio-full .bio-big-choice{min-height:clamp(84px,14vh,108px);font-weight:600;gap:22px}
+  #bioCheckIn.bio-full #bioCheckCard{padding-bottom:max(clamp(42px,8vh,66px),env(safe-area-inset-bottom))}
+}
+#bioCheckIn:not(.bio-full) .bio-number output{font-size:clamp(30px,5vh,42px)}
+#bioCheckIn .bio-big-choice .bio-icon{font-size:43px}
+#bioEvolution .bio-comparison b{font-size:clamp(23px,7vw,32px);font-weight:700;white-space:nowrap}
+#bioEvolution .bio-comparison{font-size:clamp(16px,5.2vw,21px)}
+#bioEvolution .bio-point-controls button{font-size:clamp(12px,3.7vw,15px)!important}
+#bioEvolution .bio-chart-wrap{padding-top:16px}
+body.bio-evo-open #bottomNav{min-height:78px!important;padding-bottom:env(safe-area-inset-bottom)!important}
+body.bio-evo-open #bottomNav button:not(.sport-nav-add){height:72px;font-size:12px!important}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{bottom:3px}

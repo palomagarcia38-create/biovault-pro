@@ -131,6 +131,8 @@ jobs:
           npm run build:web
           npm ci --prefix tests
           npm test
+          npx playwright install --with-deps chromium
+          npm run test:mobile
 
       - name: Build and verify signed APK
         shell: bash

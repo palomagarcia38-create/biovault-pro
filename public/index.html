@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.18</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.19</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -597,6 +597,7 @@ body{background-color:#100f12}
 </style>
   <link rel="stylesheet" href="training.css">
   <link rel="stylesheet" href="sport-luxe.css">
+  <link rel="stylesheet" href="check-in.css" />
 </head>
 <body class="pb-20">
 <section id="authScreen" aria-label="Acessar BIOSHAPE">
@@ -640,7 +641,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.18
+          ↻ v5.3.19
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -674,7 +675,7 @@ body{background-color:#100f12}
             <div><span>Gordura corporal</span><strong id="fatMassNow">—</strong><small id="fatMassSource"></small></div>
             <div><span id="muscleMassName">Músculo</span><strong id="muscleMassNow">—</strong><small id="muscleMassSource"></small></div>
           </div>
-          <details id="progressDetails"><summary>Comparar todos os indicadores</summary>
+          <button type="button" class="bio-open-prog" data-app-nav="chart">Comparar todos os indicadores <i class="fa-solid fa-chevron-right"></i></button><details id="progressDetails" hidden><summary>Comparar todos os indicadores</summary>
             <p>Cada linha usa a última medida disponível até a data escolhida. Os percentuais variam em pontos percentuais (p.p.).</p>
             <table><thead><tr><th scope="col">Indicador</th><th scope="col">Desde a anterior</th><th scope="col">Desde o início</th></tr></thead><tbody id="progressRows"></tbody></table>
           </details>
@@ -687,7 +688,7 @@ body{background-color:#100f12}
       <div class="text-3xl" aria-hidden="true">⚖️</div>
       <h2 class="text-base font-extrabold text-white">Nenhuma pesagem registrada ainda</h2>
       <p class="text-xs text-slate-400 max-w-md mx-auto">Registre as medidas que você tem hoje. O BioShape lembra seu perfil para as próximas pesagens.</p>
-      <button onclick="openNewWeighingModal()" class="bg-sky-500 text-slate-950 font-extrabold text-xs px-5 py-3 rounded-xl">+ Primeira medição</button>
+      <button onclick="window.BioCheckIn ? BioCheckIn.start() : openNewWeighingModal()" class="bg-sky-500 text-slate-950 font-extrabold text-xs px-5 py-3 rounded-xl">+ Primeira medição</button>
     </section>
   </div>
   <!-- MAPA BIOMÉTRICO INTERATIVO -->
@@ -895,7 +896,7 @@ body{background-color:#100f12}
           <input type="number" id="heightCmInput" value="" min="100" max="220" step="0.1" onchange="saveProfilePrefs(); recomputeAll()" aria-label="Altura em centímetros" class="w-14 bg-transparent text-white font-extrabold text-center outline-none mono" />
           <span class="text-slate-400">cm</span>
         </label>
-        <button onclick="openNewWeighingModal()" class="neon-btn text-slate-950 hud-font font-extrabold text-[11px] px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20">
+        <button onclick="window.BioCheckIn ? BioCheckIn.start() : openNewWeighingModal()" class="neon-btn text-slate-950 hud-font font-extrabold text-[11px] px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20">
           + Nova Pesagem
         </button>
 
@@ -1042,8 +1043,10 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.18</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.19</span><span>Histórico local e sincronização Firebase</span></footer>
 
+  <section id="bioEvolution" class="no-print" aria-label="Minha evolução" hidden></section>
+  <section id="bioCheckIn" class="no-print" role="dialog" aria-modal="true" aria-label="Nova pesagem" hidden><div id="bioCheckCard"></div></section>
   <nav id="bottomNav" class="no-print" aria-label="Navegação principal">
     <button type="button" data-app-nav="home" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Início</span></button>
     <button type="button" data-app-nav="chart"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Evolução</span></button>
@@ -1091,6 +1094,7 @@ body{background-color:#100f12}
   <script src="sport-body.js"></script>
   <script src="holo-tape.js"></script>
   <script src="sport-home.js"></script>
+  <script src="check-in.js"></script>
   <script type="module">
     const firebaseConfig = {
       apiKey: "AIzaSyBUJkLOV2b-P_Pq8dsp7rCGLV5bb-Jxgkg",
@@ -1443,12 +1447,13 @@ function inspectCurrentReading() {
 function navigateApp(destination) {
   closeTraining();if(!['chart','history'].includes(destination))closeQuickPanel();
   for(const button of document.querySelectorAll('#bottomNav [data-app-nav]')){if(button.dataset.appNav===destination)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+  if(destination!=='scan')window.BioCheckIn?.closeEvolution();
   if(destination==='home'){inspectingHistory=false;selectedReadingId=null;recomputeAll();closeQuickPanel();window.scrollTo({top:0,behavior:'smooth'});return;}
-  if(destination==='scan'){openNewWeighingModal();return;}
+  if(destination==='scan'){if(window.BioCheckIn)BioCheckIn.start();else openNewWeighingModal();return;}
   if(destination==='body'){if(!currentReading){openNewWeighingModal();return;}$('sportAnalysis').open=true;$('sportAnalysis').scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(destination==='goals'){openGoalPlan();return;}
   if(destination==='history'){openQuickPanel('history');return;}
-  if(destination==='chart'){openQuickPanel('chart');return;}
+  if(destination==='chart'){if(window.BioCheckIn){closeQuickPanel();BioCheckIn.showEvolution();}else openQuickPanel('chart');return;}
   if(destination==='training'){openTraining();return;}
   if(destination==='settings'){$('profileDrawer').open=true;$('profileDrawer').scrollIntoView({behavior:'smooth',block:'start'});}
 }
@@ -1746,7 +1751,7 @@ function progressValues(rows,definition) {
     if (key==='rm') return rmType(current.record)===rmType(record);
     return comparableMetric(current.record,record,key);
   });
-  return {current,previous:compatible.at(-1),first:compatible[0]};
+  return {current,previous:compatible.at(-1),first:compatible[0],series:[...compatible,current]};
 }
 
 let progressScope=null,progressSelection=null;
@@ -1768,6 +1773,7 @@ function updateProgressPanel(rows) {
   }
   select.value=included.at(-1)?.id||'';
   const format=(v,digits)=>v.toLocaleString('pt-BR',{maximumFractionDigits:digits});
+  window.BioCheckIn?.setHistory(rows,scope);
   const body=$('progressRows');
   body.replaceChildren();
   for (const d of progressDefinitions) {
@@ -1958,7 +1964,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,guestMode=false;
-const APP_VERSION='5.3.18';
+const APP_VERSION='5.3.19';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -2502,7 +2508,7 @@ function openNewWeighingModal() {
   $('saveStatus').textContent='';updateMeasurementSourceForm();autoCalcModalBmi();$('newWeighingModal').classList.remove('hidden');
   syncWeighingViewport();$('weighingModalTitle').focus({preventScroll:true});
 }
-function closeNewWeighingModal() { if (!saving) {$('newWeighingModal').classList.add('hidden');editingReadingId=null;restoreWeighingViewport();} }
+function closeNewWeighingModal() { if (!saving) { window.BioCheckIn?.resetFlow();$('newWeighingModal').classList.add('hidden');editingReadingId=null;restoreWeighingViewport();} }
 function pickProto(p) { if (!['Em jejum','Hidratado','Pós-treino','Final do dia'].includes(p)) return; selectedProto=p; document.querySelectorAll('.proto-opt').forEach(b=>{const active=b.textContent.includes(p);b.className=`proto-opt px-2.5 py-1.5 rounded-lg border font-bold ${active?'border-sky-500 bg-sky-500/15 text-sky-300':'border-slate-700 text-slate-400'}`;b.setAttribute('aria-pressed',String(active));}); }
 async function saveWeighing(event) {
   event.preventDefault();if(saving)return;
@@ -2789,6 +2795,7 @@ async function resetAccountPassword(){
   finally{authBusy=false;$('accountSubmit').disabled=false;}
 }
 function resetAccountView(){
+  window.BioCheckIn?.close();window.BioCheckIn?.closeEvolution();
   closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();closeTraining();
   hideGoalPlan();
   readings=[];selectedReadingId=null;inspectingHistory=false;currentReading=null;serverSeen=false;profilePersonId=null;storageBlocked=false;
@@ -2866,7 +2873,7 @@ document.addEventListener('click',event=>{
     if(sportDetail.dataset.sportDetail==='measures')openReportModal();
     else {$('sportAnalysis').open=true;$('sportAnalysis').scrollIntoView?.({behavior:'smooth'});}
   }else openNewWeighingModal();}
-  const homeAction=event.target.closest('[data-home-action]');if(homeAction?.dataset.homeAction==='weighing')openNewWeighingModal();else if(homeAction?.dataset.homeAction==='goal')openGoalPlan();
+  const homeAction=event.target.closest('[data-home-action]');if(homeAction?.dataset.homeAction==='weighing'){if(window.BioCheckIn)BioCheckIn.start();else openNewWeighingModal();}else if(homeAction?.dataset.homeAction==='goal')openGoalPlan();
   const nav=event.target.closest('[data-app-nav]');if(nav)navigateApp(nav.dataset.appNav);
   const mode=event.target.closest('[data-holo-mode]');if(mode)setHoloMode(mode.dataset.holoMode);
   const turn=event.target.closest('[data-holo-turn]');if(turn)rotateHolo(turn.dataset.holoTurn);
@@ -2875,7 +2882,7 @@ document.addEventListener('click',event=>{
   const edit=event.target.closest('[data-edit-id]');if(edit)editReading(edit.dataset.editId);
   const remove=event.target.closest('[data-delete-id]');if(remove)void deleteReading(remove.dataset.deleteId);
 });
-document.addEventListener('keydown',event=>{metricDialogKeyboard(event);if(event.key==='Escape'){closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();closeTraining();}});
+document.addEventListener('keydown',event=>{metricDialogKeyboard(event);if(event.key==='Escape'){closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();closeTraining();if(!$('bioEvolution').hidden)navigateApp('home');}});
 $('metricDetailModal').addEventListener('click',event=>{if(event.target===$('metricDetailModal'))closeMetricDetail();});
 for (const id of ['gFatSlider','gMuscSlider','gViscSlider']) $(id).addEventListener('change',saveGoals);
 window.addEventListener('online',()=>{void connectCloud();void flushPending();});
@@ -2890,6 +2897,7 @@ window.addEventListener('resize',syncWeighingViewport);
 $('weighingForm').addEventListener('focusin',()=>afterWeighingLayout(scrollWeighingFieldIntoView));
 for(const id of ['mAge','mSex','mPersonName'])$(id).addEventListener('change',()=>updateWeighingProfileSummary(false));
 initializeBottomNavigation();
+window.BioCheckIn?.init({progressDefinitions,progressValues,metricUnit,muscleUnit,visceralUnit,dateLabel,localDate,openNewWeighingModal,closeNewWeighingModal,openQuickPanel,autoCalcModalBmi,updateMeasurementSourceForm,saveWeighing,isSaving:()=>saving});
 initializeHoloControls();
 loadProfilePrefs();
 const cached=readJSON(CACHE_KEY,[]);
