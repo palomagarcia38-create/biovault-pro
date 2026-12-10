@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.20</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.21</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -642,7 +642,7 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.20
+          ↻ v5.3.21
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
 
@@ -1045,7 +1045,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.20</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.21</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <section id="biDialog" class="no-print" role="dialog" aria-modal="true" aria-labelledby="biDialogTitle" hidden><div class="bi-sheet"><header><div><span class="bi-kicker">BIOSHAPE • Body Intelligence</span><h2 id="biDialogTitle"></h2></div><button type="button" id="biClose" aria-label="Fechar">✕</button></header><div id="biComparePage" hidden><p>Modelos geométricos ilustrativos em escala comum. Circunferências registradas orientam proporções; segmentos sem medidas são estimados. Não são reconstruções anatômicas.</p><div class="bi-models"><div><label>Antes<select id="biBefore"></select></label><svg id="biBodyBefore" role="img" aria-label="Modelo ilustrativo anterior"></svg></div><div><label>Depois<select id="biAfter"></select></label><svg id="biBodyAfter" role="img" aria-label="Modelo ilustrativo posterior"></svg></div></div><label>Girar os dois modelos<input id="biRotate" type="range" min="-90" max="90" value="0" step="5"></label><p id="biCompareMessage"></p><div id="biCompareRows"></div></div><div id="biDiaryPage" hidden><p>Registros opcionais por conta, armazenados neste aparelho. Não são metas prescritas. Faça um backup para conservar uma cópia.</p><label>Data<input id="biDay" type="date"></label><form id="biDiaryForm"><div class="bi-fields"><label>Água (mL)<input name="water" type="number" inputmode="decimal" min="0" max="20000" step="1" placeholder="Opcional"></label><label>Sono (horas)<input name="sleep" type="number" inputmode="decimal" min="0" max="24" step="0.1" placeholder="Opcional"></label><label>Calorias registradas (kcal)<input name="energy" type="number" inputmode="decimal" min="0" max="15000" step="1" placeholder="Opcional"></label><label>Proteína (g)<input name="protein" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Opcional"></label><label>Carboidrato (g)<input name="carbs" type="number" inputmode="decimal" min="0" max="2000" step="0.1" placeholder="Opcional"></label><label>Gorduras (g)<input name="fat" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Opcional"></label><label>Atividade (min)<input name="activity" type="number" inputmode="decimal" min="0" max="1440" step="1" placeholder="Opcional"></label><label class="bi-wide">Refeições e alimentos<textarea name="meals" rows="3" maxlength="3000" placeholder="O que você consumiu?"></textarea></label><label class="bi-wide">Ciclo menstrual (opcional)<input name="cycle" maxlength="80" placeholder="Ex.: menstruação, sintomas, não registrar"></label><label class="bi-wide">Observações<textarea name="notes" maxlength="2000" rows="3" placeholder="Como foi o seu dia?"></textarea></label></div><div class="bi-actions"><button type="submit" class="bi-primary" id="biSaveDay">Salvar meu dia</button><button type="button" id="biExportDiary">Exportar diário</button></div><p id="biDiaryStatus" role="status"></p></form><h3>Últimos registros</h3><div id="biJournalHistory"></div></div></div></section>
   <section id="bioEvolution" class="no-print" aria-label="Minha evolução" hidden></section>
@@ -1968,7 +1968,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,guestMode=false;
-const APP_VERSION='5.3.20';
+const APP_VERSION='5.3.21';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';

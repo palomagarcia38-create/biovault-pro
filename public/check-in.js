@@ -9,6 +9,9 @@
     mWeight:['Quanto você pesa hoje?','kg','Peso'],
     mFat:['Qual foi o percentual de gordura?','%','Gordura corporal'],
     mMuscle:['Qual foi a medida de músculo?','%','Músculo'],
+    mVisc:['Qual foi o resultado de gordura visceral?','nível','Gordura visceral'],
+    mBodyAge:['Qual foi a idade corporal indicada?','anos','Idade corporal'],
+    mRm:['Qual foi o metabolismo basal indicado?','kcal/dia','Metabolismo basal'],
     mWaist:['Qual foi a medida da cintura?','cm','Cintura'],
     mHip:['Qual foi a medida do quadril?','cm','Quadril'],
     mArmLeft:['Qual foi a medida do braço esquerdo?','cm','Braço esquerdo'],
@@ -19,7 +22,8 @@
   let api,screen=null,field='mWeight',buffer='',parent='choices',opener,rows=[],scope,indicator='weight',inKg=false,selected=null,expanded=false,submitting=false;
   const flow=()=>$('bioCheckIn'), card=()=>$('bioCheckCard'), evo=()=>$('bioEvolution');
   const recordField=id=>$(id).value;
-  const unitOf=id=>id==='mMuscle'&&$('mMuscleUnit').value==='kg'?'kg':fields[id][1];
+  const unitOf=id=>id==='mMuscle'&&$('mMuscleUnit').value==='kg'?'kg':id==='mVisc'&&$('mVisceralUnit').value==='cm2'?'cm²':fields[id][1];
+  const tapeFields=['mWaist','mHip','mArmLeft','mArmRight','mThighLeft','mThighRight'];
   const filled=()=>Object.keys(fields).filter(recordField);
   function hide(restore=false) {
     flow().hidden=true; $('newWeighingModal').inert=false; screen=null; $('newWeighingModal').classList.remove('bio-form-behind');
@@ -53,6 +57,7 @@
       const keys=['1','2','3','4','5','6','7','8','9',',','0','del'];
       content='<h3 class="bio-question">'+fields[field][0]+'</h3>'+
         (field==='mMuscle'?'<label class="bio-note">Unidade <select id="bioMuscleUnit"><option value="percent">Percentual (%)</option><option value="kg">Quilos (kg)</option></select></label>':'')+
+        (field==='mVisc'?'<label class="bio-note">Unidade <select id="bioVisceralUnit"><option value="index">Índice / nível</option><option value="cm2">Área estimada (cm²)</option></select></label>':'')+
         '<div class="bio-number"><output id="bioNumber" aria-live="polite">'+esc(buffer||'—')+'</output><span id="bioUnit">'+unitOf(field)+'</span></div><div class="bio-keys" aria-label="Teclado numérico">'+keys.map(k=>btn('key:'+k,k==='del'?icon('delete-left'):k,'','aria-label="'+(k==='del'?'Apagar':k===','?'Vírgula':k)+'"')).join('')+'</div><p class="bio-message" role="status"></p>'+
         btn('continue',main?'Continuar':'Confirmar','bio-primary')+btn('skip','Hoje não','bio-skip');
     }
@@ -61,19 +66,23 @@
       const actions=(count?btn('save',weightOnly?'Salvar só o peso':'Salvar pesagem','bio-primary'):btn('save','Salvar pesagem','bio-primary','disabled'));
       if(screen==='choices'){
         const choice=(key,fa,title,subtitle)=>btn(key,icon(fa)+'<span>'+title+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'</span>','bio-big-choice');
-        const tapeCount=filled().filter(id=>!['mWeight','mFat','mMuscle'].includes(id)).length;
+        const tapeCount=filled().filter(id=>tapeFields.includes(id)).length;
         content='<h3 class="bio-question">O que você mediu hoje?</h3><div class="bio-choice-stack">'+
           choice('field:mFat','percent','Gordura corporal',recordField('mFat')?recordField('mFat').replace('.',',')+' %':'')+
           choice('field:mMuscle','hand-fist','Músculo',recordField('mMuscle')?recordField('mMuscle').replace('.',',')+' '+unitOf('mMuscle'):'')+
+          choice('field:mVisc','percent','Gordura visceral',recordField('mVisc')?recordField('mVisc').replace('.',',')+' '+unitOf('mVisc'):'')+
+          choice('field:mBodyAge','calendar','Idade corporal',recordField('mBodyAge')?recordField('mBodyAge')+' anos':'')+
+          choice('field:mRm','percent','Metabolismo basal',recordField('mRm')?recordField('mRm')+' kcal/dia':'')+
           choice('tape','ruler-horizontal','Medidas com fita',tapeCount?tapeCount+' registrada'+(tapeCount===1?'':'s'):'')+
-          '</div>'+btn('advanced','Outros resultados','bio-extra');
+          '</div>'+btn('advanced','Outros resultados e editar perfil (idade real, altura, sexo)','bio-extra');
       }else{
-        content='<h3 class="bio-question">Qual região você mediu?</h3><canvas id="bioTapeBody" aria-label="Figura ilustrativa para selecionar a região; use também os botões abaixo"></canvas><div class="bio-fields">'+Object.entries(fields).slice(3).map(([id,f])=>btn('field:'+id,f[2]+(recordField(id)?'<br>'+esc(recordField(id).replace('.',','))+' cm':''),'')).join('')+'</div>'+btn('choose','Voltar aos resultados','bio-skip');
+        content='<h3 class="bio-question">Qual região você mediu?</h3><canvas id="bioTapeBody" aria-label="Figura ilustrativa para selecionar a região; use também os botões abaixo"></canvas><div class="bio-fields">'+Object.entries(fields).filter(([id])=>tapeFields.includes(id)).map(([id,f])=>btn('field:'+id,f[2]+(recordField(id)?'<br>'+esc(recordField(id).replace('.',','))+' cm':''),'')).join('')+'</div>'+btn('choose','Voltar aos resultados','bio-skip');
       }
       content+='<div class="bio-actions"><p class="bio-message" role="status"></p>'+actions+'</div>';
     }
     card().innerHTML=header+content;
     if(field==='mMuscle'&&$('bioMuscleUnit'))$('bioMuscleUnit').value=$('mMuscleUnit').value;
+    if($('bioVisceralUnit'))$('bioVisceralUnit').value=$('mVisceralUnit').value;
     if(screen==='tape'){
       const canvas=$('bioTapeBody');
       const taps={waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
@@ -201,6 +210,7 @@
     });
     flow().addEventListener('change',event=>{
       if(event.target.id==='bioDate'&&event.target.value){$('mDate').value=event.target.value;$('bioDateLabel').textContent=($('mDate').value===api.localDate()?'Hoje · ':'')+shortDate($('mDate').value);}
+      if(event.target.id==='bioVisceralUnit'){$('mVisceralUnit').value=event.target.value;api.updateMeasurementSourceForm();$('bioUnit').textContent=unitOf(field);}
       if(event.target.id==='bioMuscleUnit'){$('mMuscleUnit').value=event.target.value;api.updateMeasurementSourceForm();$('bioUnit').textContent=unitOf(field);}
     });
     flow().addEventListener('keydown',event=>{

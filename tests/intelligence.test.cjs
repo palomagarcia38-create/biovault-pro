@@ -14,3 +14,7 @@ assert.equal(validateDay({date:'2026-12-10',sleep:25}),null);
 assert.deepEqual(validateDay({date:'2026-12-10',water:0,notes:'teste'}),{date:'2026-12-10',water:0,notes:'teste'});
 assert.equal(validateDay({date:'2026-12-10',water:'100'}),null);
 console.log('Body Intelligence: 11 checks passed');
+const checkin=require('node:fs').readFileSync(require('node:path').join(__dirname,'../public/check-in.js'),'utf8');
+for(const id of ['mVisc','mBodyAge','mRm']){assert.ok(checkin.includes("choice('field:"+id+"'"));assert.ok(checkin.includes(id+':['));}
+assert.ok(checkin.includes('bioVisceralUnit'));assert.ok(checkin.includes('tapeFields.includes(id)'));
+console.log('Complete guided measurement field checks passed');

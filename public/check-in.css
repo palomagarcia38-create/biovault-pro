@@ -110,3 +110,11 @@ body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{position:absolute
 body.bio-evo-open #bottomNav{min-height:78px!important;padding-bottom:env(safe-area-inset-bottom)!important}
 body.bio-evo-open #bottomNav button:not(.sport-nav-add){height:72px;font-size:12px!important}
 body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{bottom:3px}
+
+/* Compact complete measurement selection: all bioimpedance values remain directly accessible. */
+#bioCheckIn.bio-full .bio-choice-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;flex-shrink:0}
+#bioCheckIn.bio-full .bio-big-choice{grid-template-columns:24px minmax(0,1fr);min-height:66px;gap:7px;padding:9px 8px;font-size:clamp(12px,3.6vw,16px);line-height:1.25}
+#bioCheckIn.bio-full .bio-big-choice .bio-icon{font-size:22px}
+#bioCheckIn.bio-full .bio-big-choice:last-child{grid-column:1/-1;min-height:52px}
+#bioCheckIn .bio-extra{white-space:normal;text-align:center;flex-shrink:0}
+#bioCheckIn .bio-actions{flex-shrink:0}
