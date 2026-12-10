@@ -1,0 +1,33 @@
+
+#biIntelligence,#biDialog{font-family:inherit;color:#f5f2e9;font-size:14px}
+#biIntelligence{margin:14px 0;padding:16px;border:1px solid #b9a25c55;border-radius:24px;background:linear-gradient(145deg,#172330,#0b121d 70%);box-shadow:0 8px 30px #0003}
+#biIntelligence .bi-kicker,#biDialog .bi-kicker{font-size:10px;letter-spacing:.16em;color:#efd080;font-weight:800;text-transform:uppercase}
+#biHeadline{font-size:20px;font-weight:800;line-height:1.25;margin:8px 0}
+#biExplanation,#biDialog p{color:#b9c5d2;line-height:1.55;font-size:12px}
+.bi-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}
+#biDates{color:#b8c5d1;font-size:11px}
+#biIntelligence select,#biDialog select,#biDialog input:not([type=range]),#biDialog textarea{box-sizing:border-box;width:100%;min-width:0;background:#101e2b;color:#f5f2e9;border:1px solid #42515c;border-radius:12px;padding:10px;font-size:16px}
+#biIntelligence select{width:auto;max-width:100%;font-size:12px}
+#biStats,.bi-fields,.bi-models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#biStats div,.bi-models>div{padding:12px;background:#ffffff08;border:1px solid #ffffff16;border-radius:16px}
+#biStats span,.bi-fields label,.bi-models label{display:block;font-size:11px;color:#b9c5d2}
+#biStats strong{display:block;font-size:20px;margin-top:3px;color:#f1d58d;font-variant-numeric:tabular-nums}
+.bi-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#biIntelligence button,#biDialog button{min-height:44px;border-radius:13px;background:#26333f;color:#f6f0e1;padding:10px 14px;font-weight:700;border:1px solid #ffffff20;cursor:pointer}
+#biIntelligence button:disabled,#biDialog button:disabled{opacity:.45;cursor:default}
+#biIntelligence .bi-primary,#biDialog .bi-primary{background:#e8ca77;color:#18202a;border-color:#e8ca77}
+#biDialog[hidden],#biDialog [hidden]{display:none!important}
+#biDialog{position:fixed;inset:0;z-index:99999;background:#050a10d9;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom))}
+.bi-open{overflow:hidden!important}
+.bi-sheet{width:min(100%,680px);border-radius:24px;padding:18px;background:#101923;border:1px solid #52606b;box-shadow:0 12px 60px #0009}
+.bi-sheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+#biDialogTitle{font-size:22px;font-weight:800;line-height:1.2}
+.bi-models>div{text-align:center;padding:8px}.bi-models svg{width:100%;height:240px;margin-top:8px;background:radial-gradient(ellipse,#bfa85d18,transparent 70%)}
+#biRotate{width:100%;accent-color:#e8ca77}
+#biCompareRows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:10px 0;border-bottom:1px solid #ffffff18}
+#biCompareRows small{grid-row:2;color:#b9c5d2}#biCompareRows b{grid-row:1/3;grid-column:2;align-self:center;color:#efd080}
+.bi-fields label{padding-top:8px}.bi-wide{grid-column:1/-1}
+#biJournalHistory{display:grid;gap:6px;margin-top:8px}#biJournalHistory button{text-align:left}
+#biDiaryStatus{min-height:24px;color:#efd080!important}#biDialog h3{margin-top:20px;font-weight:800}
+@media(max-width:370px){.bi-models svg{height:190px}#biStats strong{font-size:17px}}
+@media print{#biIntelligence,#biDialog{display:none!important}}

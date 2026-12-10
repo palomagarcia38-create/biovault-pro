@@ -2,7 +2,7 @@
   "name": "biovault-regression-tests",
   "private": true,
   "scripts": {
-    "test": "node biovault.test.cjs"
+    "test": "node biovault.test.cjs && node intelligence.test.cjs"
   },
   "devDependencies": {
     "jsdom": "26.1.0",

@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const {pair,summary,validateDay}=require('../public/body-intelligence.js');
+const a={id:'a',weight:80,fat:30,muscle:30,waist:90,equipment:'Omron'};
+const b={id:'b',weight:78,fat:27,muscle:33,waist:86,equipment:'Omron'};
+assert.equal(pair(a,b).find(x=>x.key==='weight').delta,-2);
+assert.ok(Math.abs(pair(a,b).find(x=>x.key==='fatKg').delta+2.94)<1e-8);
+assert.match(summary(a,b).title,/recomposição/);
+assert.equal(pair(a,{id:'c',fat:25}).some(x=>x.key==='fatKg'),false);
+assert.equal(pair(a,{...b,muscleKind:'total'}).some(x=>x.key==='muscleKg'),false);
+assert.equal(summary(a,{...b,equipment:'Other'}).changedDevice,true);
+assert.equal(pair(a,a).length,0);
+assert.equal(validateDay({date:'2026-02-30',water:10}),null);
+assert.equal(validateDay({date:'2026-12-10',sleep:25}),null);
+assert.deepEqual(validateDay({date:'2026-12-10',water:0,notes:'teste'}),{date:'2026-12-10',water:0,notes:'teste'});
+assert.equal(validateDay({date:'2026-12-10',water:'100'}),null);
+console.log('Body Intelligence: 11 checks passed');
