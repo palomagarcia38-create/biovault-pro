@@ -123,7 +123,15 @@
       else {renderFlow();card().querySelector('.bio-message').textContent=$('saveStatus').textContent;}
     } finally{submitting=false;}
   }
+  let plotTimer=0,plotIndex=null;
+  function clearPlot(){
+    clearTimeout(plotTimer);plotTimer=0;plotIndex=null;
+    const tip=$('bioPlotTip'),hint=$('bioPlotHint');
+    if(tip){tip.hidden=true;tip.textContent='';}if(hint)hint.hidden=false;
+    evo().querySelectorAll('[data-plot-index]').forEach(n=>n.classList.remove('bio-plot-active'));
+  }
   function closeEvolution() {
+    clearPlot();
     evo().hidden=true;document.body.classList.remove('bio-evo-open');
   }
   function showEvolution() {
@@ -140,6 +148,7 @@
     return d.key==='whr'?'':d.unit;
   }
   function renderEvolution(enter=false) {
+    clearPlot();
     const def=api.progressDefinitions.find(x=>x.key===(inKg?indicator+'Kg':indicator))||api.progressDefinitions[0];
     const i=rows.findIndex(r=>r.id===selected);
     let dataRows=rows;
@@ -152,45 +161,69 @@
     const u=statUnit(def,current?.record);
     const digits=def.key==='visceral'&&current&&api.visceralUnit(current.record)==='cm2'?1:(def.digits??1);
     const mass=inKg&&(indicator==='fat'||(current&&api.muscleUnit(current.record)!=='kg'));
-    const row=(label,v)=>{
-      const diff=v?Number((current.value-v.value).toFixed(digits)):NaN;
-      const delta=Number.isFinite(diff)?(diff===0?'Sem mudança':(diff<0?'−':'+')+format(Math.abs(diff),digits)+(u?' '+(u==='%'?'p.p.':u):'')):'—';
-      return '<div class="bio-comparison"><div>'+label+'<time>'+esc(v?shortDate(v.record.date):'Sem referência')+'</time></div><b>'+delta+'</b></div>';
-    };
+    const valueText=p=>p?format(p.value,digits)+(u?' '+u:''):'—';
+    const change=v=>v&&current?Number((current.value-v.value).toFixed(digits)):null;
+    const deltaText=v=>{const diff=change(v);return diff===null?'Sem referência':diff===0?'Sem mudança':format(Math.abs(diff),digits)+(u?' '+(u==='%'?'p.p.':u):'');};
+    const direction=v=>{const diff=change(v);return diff===null?'':diff<0?'a menos':diff>0?'a mais':'';};
+    const arrow=v=>{const diff=change(v);return diff===null||diff===0?'':diff<0?'↓':'↑';};
+    const relative=v=>indicator==='weight'&&v&&v.value>0?format(Math.abs((current.value-v.value)/v.value*100),1)+'%':'';
+    const tone=v=>indicator==='weight'&&change(v)<0?' bio-positive':'';
+    const detail=v=>direction(v)+(relative(v)?(direction(v)?' · ':'')+relative(v):'');
+    const row=(label,v)=>'<div class="bio-comparison bio-summary-card"><div class="bio-summary-label">'+esc(label)+'</div><div class="bio-delta'+tone(v)+'"><span aria-hidden="true">'+arrow(v)+'</span><b>'+esc(deltaText(v))+'</b></div><small>'+esc(detail(v))+'</small><time>'+esc(v&&current?shortDate(v.record.date)+' → '+shortDate(current.record.date):'Sem referência anterior')+'</time></div>';
     const tabs=[['weight','Peso'],['fat','Gordura'],['muscle','Músculo']].map(([key,name])=>btn('metric:'+key,name,'bio-chip','aria-pressed="'+(indicator===key)+'"')).join('');
     const extra=api.progressDefinitions.filter(d=>!['weight','muscle','fat','fatKg','muscleKg'].includes(d.key));
-    const more=btn('more',icon('ellipsis'),'bio-chip bio-dots','aria-label="Outros indicadores e datas" aria-expanded="'+expanded+'" aria-pressed="'+!['weight','fat','muscle'].includes(indicator)+'"');
+    const more=btn('more','Outros','bio-chip bio-dots','aria-label="Outros indicadores e datas" aria-expanded="'+expanded+'" aria-pressed="'+!['weight','fat','muscle'].includes(indicator)+'"');
     const menu='<div class="bio-menu" '+(expanded?'':'hidden')+'><label>Outros indicadores<select id="bioOther"><option value="">Escolher</option>'+extra.map(d=>'<option value="'+d.key+'" '+(d.key===indicator?'selected':'')+'>'+esc(d.label)+'</option>').join('')+'</select></label><label>Data da pesagem<select id="bioReading"><option value="">Mais recente</option>'+[...rows].reverse().map(r=>'<option value="'+esc(r.id)+'" '+(r.id===selected?'selected':'')+'>'+esc(api.dateLabel(r.date))+'</option>').join('')+'</select></label>'+btn('longcharts','Gráficos detalhados','bio-chip')+'</div>';
     const toggle=['fat','muscle'].includes(indicator)?'<div class="bio-unit-set" aria-label="Unidade">'+btn('unit:percent','%','bio-chip','aria-pressed="'+!inKg+'"')+btn('unit:kg','kg','bio-chip','aria-pressed="'+inKg+'"')+'</div>':'';
     const dates=points.length<=3?points:[points[0],points[Math.floor(points.length/2)],points.at(-1)];
-    const charts=points.length?'<div class="bio-chart-wrap">'+chartMarkup(points,current)+'<div class="bio-point-controls">'+dates.map((p,n)=>btn('point:'+points.indexOf(p),esc(shortDate(p.record.date)),'','data-position="'+n+'"')).join('')+'</div></div>':'';
-    evo().innerHTML='<div class="bio-evo-inner"><h2 tabindex="-1">Minha evolução</h2><div class="bio-filters" aria-label="Indicador">'+tabs+more+'</div>'+menu+
+    const charts=points.length?'<div class="bio-chart-wrap"><div class="bio-chart-head"><strong>Histórico</strong><span>'+points.length+' '+(points.length===1?'registro':'registros')+'</span></div><div class="bio-tooltip-slot"><span id="bioPlotHint">Toque em um ponto para ver o valor</span><div id="bioPlotTip" role="status" aria-live="polite" hidden></div></div>'+chartMarkup(points,digits)+'<div class="bio-point-controls">'+dates.map((p,n)=>btn('point:'+points.indexOf(p),esc(shortDate(p.record.date)),'','data-position="'+n+'"')).join('')+'</div></div>':'';
+    const weight=indicator==='weight',initial=first||current;
+    const recap=current?'<div class="bio-recap"><div><small>Valor inicial</small><strong>'+esc(valueText(initial))+'</strong><time>'+esc(shortDate(initial.record.date))+'</time></div><div class="bio-recap-total"><small>Variação total</small><strong>'+esc((arrow(first)?arrow(first)+' ':'')+deltaText(first))+'</strong><time>'+esc(direction(first))+'</time></div><div><small>Último valor</small><strong>'+esc(valueText(current))+'</strong><time>'+esc(shortDate(current.record.date))+'</time></div></div>':'';
+    evo().innerHTML='<div class="bio-evo-inner"><div class="bio-evo-brand">BIOSHAPE <span>COMPOSIÇÃO CORPORAL</span></div><h2 tabindex="-1">Minha <em>evolução</em></h2><p class="bio-evo-subtitle">Acompanhe suas medidas ao longo do tempo</p><div class="bio-filters" aria-label="Indicador">'+tabs+more+'</div>'+menu+
       (!['weight','fat','muscle'].includes(indicator)?'<p class="bio-note">'+esc(def.label)+'</p>':'')+
-      '<div class="bio-evo-date"><div class="bio-date-current">'+esc(current?shortDate(current.record.date)+' '+current.record.date.slice(0,4):'Sem medida nesta unidade')+'</div>'+toggle+'</div>'+
-      '<div class="bio-current" aria-live="polite"><strong>'+(current?(mass?'≈ ':'')+format(current.value,digits):'—')+'</strong><span>'+esc(u)+'</span></div>'+row('Desde a anterior',previous)+row('Desde o início',first)+charts+'</div>';
-    if(points.length)bindChart(points,current);
+      '<div class="bio-evo-date">'+toggle+(selected?btn('latest','Voltar à última','bio-chip'):'')+'</div>'+
+      '<div class="bio-hero"><div><span class="bio-hero-label">'+(selected?'Valor na data':weight?'Peso atual':'Valor registrado')+'</span><div class="bio-current" aria-live="polite"><strong>'+(current?(mass?'≈ ':'')+format(current.value,digits):'—')+'</strong><span>'+esc(u)+'</span></div><div class="bio-date-current">'+esc(current?shortDate(current.record.date)+' '+current.record.date.slice(0,4):'Sem medida nesta unidade')+'</div></div><div class="bio-hero-total"><span class="bio-hero-label">Evolução total</span><strong class="bio-delta'+tone(first)+'">'+arrow(first)+' '+esc(deltaText(first))+'</strong><small>'+esc(detail(first))+'</small></div></div><div class="bio-summary-grid">'+row('Desde a última pesagem',previous)+row('Desde o início',first)+'</div>'+charts+recap+(points.length?'<p class="bio-chart-guide">Toque novamente, fora do gráfico ou aguarde para fechar o valor.</p>':'')+'</div>';
+    if(points.length)bindChart(points,current,def,digits);
     if(enter)evo().querySelector('h2').focus({preventScroll:true});
     evo()._points=points;
   }
-  function chartMarkup(points,current) {
-    const w=360,h=125, vals=points.map(p=>p.value);
-    const max=Math.max(...vals),min=Math.min(...vals),span=Math.max(max-min,Math.abs(max)*.035,.02);
-    const pxy=points.map((p,j)=>[points.length>1?20+j*320/(points.length-1):w/2,66+(max-p.value)/span*54-(max-min)/span*27]);
-    return '<svg id="bioChart" viewBox="0 0 360 125" tabindex="0" role="img" aria-label="Gráfico de evolução. Use os botões de data ou toque nos pontos."><path d="M0 124H360" stroke="#515963"/><polyline points="'+pxy.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#a6ddef" stroke-width="2"/>'+pxy.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(selected&&points[j].record.id===current?.record.id?6.5:5)+'" fill="#a6ddef"/>').join('')+'</svg>';
+  function plotGeometry(points){
+    const vals=points.map(p=>p.value),max=Math.max(...vals),min=Math.min(...vals);
+    const spread=Math.max(max-min,Math.abs(max)*.035,.02),lo=Math.max(0,min-spread*.18),hi=max+spread*.18+(max===min?spread*.65:0);
+    return {lo,hi,xy:points.map((p,j)=>[points.length>1?48+j*294/(points.length-1):195,18+(hi-p.value)/(hi-lo)*116])};
   }
-  function bindChart(points,current) {
-    const graph=$('bioChart');
+  function chartMarkup(points,digits){
+    const {lo,hi,xy}=plotGeometry(points);
+    const ticks=Array.from({length:5},(_,i)=>{const y=18+i*29,v=hi-(hi-lo)*i/4;return '<line x1="43" y1="'+y+'" x2="349" y2="'+y+'" stroke="#ffffff" stroke-opacity=".12"/><text x="39" y="'+(y+3)+'" text-anchor="end" fill="#bbc4cf" font-size="10">'+esc(format(v,digits))+'</text>';}).join('');
+    const line=xy.map(p=>p.join(',')).join(' ');
+    const area=xy.length>1?'<polygon points="'+xy[0][0]+',134 '+line+' '+xy.at(-1)[0]+',134" fill="url(#bioGoldFade)"/>':'';
+    return '<svg id="bioChart" viewBox="0 0 360 144" tabindex="0" role="img" aria-label="Gráfico de evolução. Toque nos pontos ou use as setas do teclado."><defs><linearGradient id="bioGoldFade" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#f4c46e" stop-opacity=".48"/><stop offset="1" stop-color="#f4c46e" stop-opacity=".02"/></linearGradient></defs>'+ticks+area+'<polyline points="'+line+'" fill="none" stroke="#f5ce87" stroke-width="2.4" stroke-linejoin="round"/>'+xy.map(([x,y],j)=>'<g data-plot-index="'+j+'"><circle class="bio-plot-halo" cx="'+x+'" cy="'+y+'" r="9" fill="#f5ce87" opacity="0"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#a87b36" stroke="#fff0cb" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="transparent"/></g>').join('')+'</svg>';
+  }
+  function bindChart(points,current,def,digits){
+    const graph=$('bioChart'),{xy}=plotGeometry(points);
+    function showPoint(j){
+      if(plotIndex===j){clearPlot();return;}clearPlot();
+      const p=points[j];if(!p)return;
+      plotIndex=j;
+      const tip=$('bioPlotTip'),hint=$('bioPlotHint'),u=statUnit(def,p.record);
+      const approximate=def.key==='fatKg'||(def.key==='muscleKg'&&api.muscleUnit(p.record)!=='kg');
+      tip.innerHTML='<time>'+esc(api.dateLabel(p.record.date))+'</time><strong>'+esc((approximate?'≈ ':'')+format(p.value,digits)+(u?' '+u:''))+'</strong><button type="button" aria-label="Fechar valor" data-bio="dismissplot">×</button>';
+      tip.hidden=false;hint.hidden=true;graph.querySelector('[data-plot-index="'+j+'"]')?.classList.add('bio-plot-active');
+      plotTimer=setTimeout(clearPlot,4500);
+    }
     graph.addEventListener('click',event=>{
-      const b=graph.getBoundingClientRect();
-      const svgX=(event.clientX-b.left-b.width/2)/Math.min(b.width/360,b.height/125)+180;
-      const j=Math.max(0,Math.min(points.length-1,Math.round((svgX-20)/320*(points.length-1))));
-      selected=points[j].record.id;renderEvolution();
+      const b=graph.getBoundingClientRect(),scale=Math.min(b.width/360,b.height/144);if(!scale)return;
+      const x=(event.clientX-b.left-b.width/2)/scale+180,y=(event.clientY-b.top-b.height/2)/scale+72;
+      let j=-1,dist=Infinity;
+      xy.forEach(([px,py],i)=>{const distance=Math.hypot(x-px,y-py);if(distance<dist){j=i;dist=distance;}});
+      if(j>=0&&dist<=Math.max(14,22/scale))showPoint(j);else clearPlot();
     });
     graph.addEventListener('keydown',event=>{
-      if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      if(event.key==='Escape'&&plotIndex!==null){event.stopPropagation();clearPlot();return;}
+      if(!['ArrowLeft','ArrowRight','Enter',' '].includes(event.key))return;
       event.preventDefault();
-      const pos=points.findIndex(p=>p.record.id===current?.record.id);
-      selected=points[Math.max(0,Math.min(points.length-1,pos+(event.key==='ArrowLeft'?-1:1)))].record.id;renderEvolution();$('bioChart')?.focus();
+      const pos=plotIndex??Math.max(0,points.findIndex(p=>p.record.id===current?.record.id));
+      showPoint(Math.max(0,Math.min(points.length-1,pos+(event.key==='ArrowLeft'?-1:event.key==='ArrowRight'?1:0))));
     });
   }
   function init(config) {
@@ -226,6 +259,8 @@
     evo().addEventListener('click',event=>{
       const a=event.target.closest('[data-bio]')?.dataset.bio;if(!a)return;
       const [k,v]=a.split(':');
+      if(k==='dismissplot'){clearPlot();return;}
+      if(k==='latest')selected=null;
       if(k==='metric'){indicator=v;inKg=false;if(v==='muscle'&&!rows.some(r=>api.muscleUnit(r)==='percent'&&Number(r.muscle)>0)&&rows.some(r=>Number(r.muscle)>0))inKg=true;}
       if(k==='unit')inKg=v==='kg';
       if(k==='more')expanded=!expanded;
@@ -240,6 +275,7 @@
       renderEvolution();
       $(event.target.id)?.focus({preventScroll:true});
     });
+    document.addEventListener('click',event=>{if(plotIndex!==null&&!event.target.closest('#bioChart,#bioPlotTip'))clearPlot();});
     window.addEventListener('resize',()=>{if(!evo().hidden)renderEvolution();});
   }
   window.BioCheckIn={init,start,close,resetFlow:()=>{if(screen)hide(true);},showEvolution,closeEvolution,setHistory};

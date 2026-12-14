@@ -118,3 +118,58 @@ body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{bottom:3px}
 #bioCheckIn.bio-full .bio-big-choice:last-child{grid-column:1/-1;min-height:52px}
 #bioCheckIn .bio-extra{white-space:normal;text-align:center;flex-shrink:0}
 #bioCheckIn .bio-actions{flex-shrink:0}
+
+
+/* Gold evolution dashboard; the value occupies a reserved strip, never covers plotted points. */
+#bioEvolution{--gold:#f3cc85;padding:clamp(15px,3vh,26px) clamp(12px,4vw,25px) calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 48% 0%,#191a1d,#090e15 64%)}
+#bioEvolution .bio-evo-brand{font-weight:800;letter-spacing:.12em;color:#f3cc85;font-size:15px;text-align:center;margin:0 0 13px}
+#bioEvolution .bio-evo-brand span{display:block;font-size:8px;letter-spacing:.2em;color:#d4d0c9;margin-top:2px}
+#bioEvolution h2{font:750 clamp(26px,7.2vw,38px)/1.12 var(--type);margin:0 0 4px;letter-spacing:-.035em}
+#bioEvolution h2 em{color:var(--gold);font-style:normal}
+#bioEvolution .bio-evo-subtitle{font-size:12px;color:#c1c6ce;margin:0 0 15px}
+#bioEvolution .bio-filters{gap:6px;margin:0 0 12px}
+#bioEvolution .bio-chip{font-size:clamp(11px,3.4vw,16px);padding:9px 6px;border-color:#4b4b4c}
+#bioEvolution .bio-dots{flex:1}
+#bioEvolution .bio-chip[aria-pressed=true]{background:linear-gradient(145deg,#ffe5a7,#d6a44e);border-color:#f5d18b;color:#1a1208;font-weight:750;box-shadow:0 0 12px #c68e382c}
+#bioEvolution .bio-evo-date:empty{display:none}
+#bioEvolution .bio-evo-date{margin-bottom:8px}
+#bioEvolution .bio-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;border:1px solid #ac824b;border-radius:17px;padding:13px;background:linear-gradient(135deg,#76512555,#181b20 55%,#a4743033);box-shadow:inset 0 0 17px #cc9d3020;margin-bottom:9px;align-items:center}
+#bioEvolution .bio-hero-label{font-size:12px;color:#f1e9de;display:block}
+#bioEvolution .bio-current{padding:3px 0;gap:4px;flex-wrap:nowrap;animation:none}
+#bioEvolution .bio-current strong{font:750 clamp(26px,8.1vw,44px)/1.05 var(--type);letter-spacing:-.055em;overflow-wrap:anywhere;min-width:0}
+#bioEvolution .bio-current span{font:500 clamp(11px,3.6vw,20px)/1 var(--type);white-space:normal}
+#bioEvolution .bio-date-current{font-size:11px;color:#c6c9cf;font-weight:400}
+#bioEvolution .bio-hero-total{border-left:1px solid #ad884958;padding-left:11px;min-width:0}
+#bioEvolution .bio-hero-total strong{display:block;font-size:clamp(17px,5.4vw,29px);line-height:1.18;margin:5px 0;overflow-wrap:anywhere}
+#bioEvolution .bio-hero-total small{font-size:11px;color:#c7c9cc}
+#bioEvolution .bio-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#bioEvolution .bio-summary-card{min-height:0;display:block;padding:10px 10px 9px;border:1px solid #63543d;border-radius:14px;background:linear-gradient(135deg,#70522733,#131b24 75%);font-size:12px}
+#bioEvolution .bio-summary-label{font-size:clamp(11px,3vw,14px);color:#eee9e4;font-weight:600}
+#bioEvolution .bio-delta{color:#f3cc85}
+#bioEvolution .bio-positive{color:#86e58c}
+#bioEvolution .bio-summary-card .bio-delta{display:flex;align-items:baseline;gap:5px;margin:5px 0 0}
+#bioEvolution .bio-summary-card b{font:750 clamp(16px,5vw,26px)/1.2 var(--type);color:inherit;white-space:normal;text-align:left;overflow-wrap:anywhere}
+#bioEvolution .bio-summary-card small{display:block;color:#d1d4d8;font-size:11px;min-height:14px}
+#bioEvolution .bio-summary-card time{font-size:10px;color:#aeb7c0;margin-top:4px}
+#bioEvolution .bio-chart-wrap{background:linear-gradient(145deg,#191b20,#10151d);border:1px solid #564b3e;border-radius:15px;padding:11px 7px 5px;overflow:hidden}
+#bioEvolution .bio-chart-head{display:flex;justify-content:space-between;align-items:center;padding:0 7px;font-size:13px}
+#bioEvolution .bio-chart-head span{font-size:10px;color:#b6bec8}
+#bioEvolution .bio-tooltip-slot{height:49px;display:flex;justify-content:center;align-items:center;font-size:11px;color:#aeb9c6}
+#bioEvolution #bioPlotTip{display:flex;align-items:center;gap:9px;max-width:100%;border:1px solid #f1c66e;border-radius:10px;padding:5px 8px;background:#272017;color:#fff4de;box-shadow:0 0 13px #d4a44b35}
+#bioEvolution #bioPlotTip[hidden],#bioEvolution #bioPlotHint[hidden]{display:none!important}
+#bioEvolution #bioPlotTip time{font-size:11px}
+#bioEvolution #bioPlotTip strong{font-size:16px;font-weight:750}
+#bioEvolution #bioPlotTip button{font-size:22px;line-height:1;min-width:27px;color:#f4d090}
+#bioEvolution #bioChart{height:auto;aspect-ratio:360/144;width:100%;display:block;cursor:pointer;touch-action:manipulation;outline-offset:-2px}
+#bioEvolution .bio-plot-active .bio-plot-halo{opacity:.55}
+#bioEvolution .bio-point-controls{padding-left:12%;padding-right:3%}
+#bioEvolution .bio-point-controls button{font-size:11px!important;min-height:28px}
+#bioEvolution .bio-recap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#bioEvolution .bio-recap>div{min-width:0;border:1px solid #4b4d51;border-radius:12px;padding:9px 5px;text-align:center;background:#141b24}
+#bioEvolution .bio-recap>div.bio-recap-total{border-color:#b58b4c;background:linear-gradient(145deg,#72501f70,#25201c);color:#f3cc85}
+#bioEvolution .bio-recap small,#bioEvolution .bio-recap time{display:block;font-size:10px;color:#c1c8d1}
+#bioEvolution .bio-recap strong{display:block;font-size:clamp(11px,3.8vw,20px);line-height:1.25;margin:5px 0;overflow-wrap:anywhere}
+#bioEvolution .bio-chart-guide{text-align:center;font-size:11px;color:#b8c1cd;padding:9px 6px;margin:8px 0;border:1px solid #3b424b;border-radius:14px}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]{color:#f3cc85!important}
+body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{background:#f3cc85}
+@media(max-width:345px){#bioEvolution .bio-hero{padding:9px;gap:7px}#bioEvolution .bio-hero-total{padding-left:7px}#bioEvolution .bio-summary-card{padding:8px 6px}}
