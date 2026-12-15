@@ -80,7 +80,9 @@ const {chromium}=require('playwright');const http=require('node:http');const fs=
  const differences=await evolution.locator('.bio-comparison b').allTextContents();
  assert.deepEqual(differences,['2,8 kg','5,8 kg']);
  const before=await evolution.locator('.bio-current').textContent();
- const dot=evolution.locator('#bioChart [data-plot-index="0"] circle').last();
+ assert.equal(await page.locator("#bioEvolutionChart").count(),1);
+ assert.equal(await page.locator("#bioChart").count(),1);
+ const dot=evolution.locator('#bioEvolutionChart [data-plot-index="0"] circle').last();
  await dot.click();
  assert.match(await evolution.locator('#bioPlotTip').textContent(),/01\/02\/2030.*24 kg/);
  assert.equal(await evolution.locator('.bio-current').textContent(),before);

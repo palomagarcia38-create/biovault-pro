@@ -197,10 +197,10 @@
     const ticks=Array.from({length:5},(_,i)=>{const y=18+i*29,v=hi-(hi-lo)*i/4;return '<line x1="43" y1="'+y+'" x2="349" y2="'+y+'" stroke="#ffffff" stroke-opacity=".12"/><text x="39" y="'+(y+3)+'" text-anchor="end" fill="#bbc4cf" font-size="10">'+esc(format(v,digits))+'</text>';}).join('');
     const line=xy.map(p=>p.join(',')).join(' ');
     const area=xy.length>1?'<polygon points="'+xy[0][0]+',134 '+line+' '+xy.at(-1)[0]+',134" fill="url(#bioGoldFade)"/>':'';
-    return '<svg id="bioChart" viewBox="0 0 360 144" tabindex="0" role="img" aria-label="Gráfico de evolução. Toque nos pontos ou use as setas do teclado."><defs><linearGradient id="bioGoldFade" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#f4c46e" stop-opacity=".48"/><stop offset="1" stop-color="#f4c46e" stop-opacity=".02"/></linearGradient></defs>'+ticks+area+'<polyline points="'+line+'" fill="none" stroke="#f5ce87" stroke-width="2.4" stroke-linejoin="round"/>'+xy.map(([x,y],j)=>'<g data-plot-index="'+j+'"><circle class="bio-plot-halo" cx="'+x+'" cy="'+y+'" r="9" fill="#f5ce87" opacity="0"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#a87b36" stroke="#fff0cb" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="transparent"/></g>').join('')+'</svg>';
+    return '<svg id="bioEvolutionChart" viewBox="0 0 360 144" tabindex="0" role="img" aria-label="Gráfico de evolução. Toque nos pontos ou use as setas do teclado."><defs><linearGradient id="bioGoldFade" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#f4c46e" stop-opacity=".48"/><stop offset="1" stop-color="#f4c46e" stop-opacity=".02"/></linearGradient></defs>'+ticks+area+'<polyline points="'+line+'" fill="none" stroke="#f5ce87" stroke-width="2.4" stroke-linejoin="round"/>'+xy.map(([x,y],j)=>'<g data-plot-index="'+j+'"><circle class="bio-plot-halo" cx="'+x+'" cy="'+y+'" r="9" fill="#f5ce87" opacity="0"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#a87b36" stroke="#fff0cb" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="transparent"/></g>').join('')+'</svg>';
   }
   function bindChart(points,current,def,digits){
-    const graph=$('bioChart'),{xy}=plotGeometry(points);
+    const graph=$('bioEvolutionChart'),{xy}=plotGeometry(points);
     function showPoint(j){
       if(plotIndex===j){clearPlot();return;}clearPlot();
       const p=points[j];if(!p)return;
@@ -275,7 +275,7 @@
       renderEvolution();
       $(event.target.id)?.focus({preventScroll:true});
     });
-    document.addEventListener('click',event=>{if(plotIndex!==null&&!event.target.closest('#bioChart,#bioPlotTip'))clearPlot();});
+    document.addEventListener('click',event=>{if(plotIndex!==null&&!event.target.closest('#bioEvolutionChart,#bioPlotTip'))clearPlot();});
     window.addEventListener('resize',()=>{if(!evo().hidden)renderEvolution();});
   }
   window.BioCheckIn={init,start,close,resetFlow:()=>{if(screen)hide(true);},showEvolution,closeEvolution,setHistory};

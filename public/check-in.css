@@ -61,7 +61,7 @@ body.bio-evo-open #bottomNav .sport-nav-add i{color:#090a0a!important;box-shadow
 .bio-evo-date{display:flex;gap:9px;align-items:center;justify-content:space-between}.bio-unit-set{display:flex;gap:4px}#bioEvolution .bio-unit-set .bio-chip{font-size:13px;padding:5px 12px}
 #bioTapeBody{width:100%;height:clamp(135px,27vh,240px);object-fit:contain;cursor:pointer;margin-bottom:8px}
 #newWeighingModal.bio-form-behind{visibility:hidden;pointer-events:none}
-.bio-chart-wrap #bioChart{display:block;height:clamp(100px,18vh,150px);width:100%}
+.bio-chart-wrap #bioEvolutionChart{display:block;height:clamp(100px,18vh,150px);width:100%}
 .bio-chart-wrap{padding-top:9px}
 #bioEvolution h2{font-size:clamp(29px,7.8vw,37px)}
 #bioEvolution .bio-current strong{font-size:clamp(50px,16.5vw,76px)}
@@ -160,7 +160,7 @@ body.bio-evo-open #bottomNav button[data-app-nav=chart]::after{bottom:3px}
 #bioEvolution #bioPlotTip time{font-size:11px}
 #bioEvolution #bioPlotTip strong{font-size:16px;font-weight:750}
 #bioEvolution #bioPlotTip button{font-size:22px;line-height:1;min-width:27px;color:#f4d090}
-#bioEvolution #bioChart{height:auto;aspect-ratio:360/144;width:100%;display:block;cursor:pointer;touch-action:manipulation;outline-offset:-2px}
+#bioEvolution #bioEvolutionChart{height:auto;aspect-ratio:360/144;width:100%;display:block;cursor:pointer;touch-action:manipulation;outline-offset:-2px}
 #bioEvolution .bio-plot-active .bio-plot-halo{opacity:.55}
 #bioEvolution .bio-point-controls{padding-left:12%;padding-right:3%}
 #bioEvolution .bio-point-controls button{font-size:11px!important;min-height:28px}
