@@ -46,6 +46,7 @@ public final class MainActivity extends Activity {
   private static final String UPDATES="https://palomagarcia38-create.github.io/biovault-pro/public/updates/";
   private static final int PICK_FILE=11, SAVE_EXPORT=12, UNKNOWN_SOURCES=13;
   private WebView web;
+  private OkokDiscovery okok;
   private ValueCallback<Uri[]> fileCallback;
   private byte[] pendingExport;
   private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -54,6 +55,7 @@ public final class MainActivity extends Activity {
 
   @Override public void onCreate(Bundle saved) {
     super.onCreate(saved);
+    okok=new OkokDiscovery(this);
     getWindow().setStatusBarColor(Color.rgb(2,6,17));
     getWindow().setNavigationBarColor(Color.rgb(2,6,17));
     // Keep status/cutout/keyboard insets, while navigation is revealed transiently by swipe.
@@ -119,7 +121,10 @@ public final class MainActivity extends Activity {
   private WebResourceResponse missing(){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",new HashMap<>(),new ByteArrayInputStream(new byte[0]));}
   private void toast(String message){runOnUiThread(()->Toast.makeText(this,message,Toast.LENGTH_LONG).show());}
   private void updateStatus(String message){runOnUiThread(()->{if(!isFinishing())web.evaluateJavascript("document.getElementById('updateStatus').textContent="+JSONObject.quote(message),null);});}
+  @Override protected void onStop(){if(okok!=null)okok.stop();super.onStop();}
+  @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==OkokDiscovery.PERMISSIONS){boolean granted=results.length>0;for(int result:results)granted&=result==PackageManager.PERMISSION_GRANTED;if(granted)okok.start();else toast("Permissão Bluetooth não concedida.");}}
   public final class Bridge {
+    @JavascriptInterface public void diagnoseOkok(){runOnUiThread(()->{if(!isFinishing())okok.start();});}
     @JavascriptInterface public void printReport(){runOnUiThread(()->{
       PrintManager printer=(PrintManager)getSystemService(PRINT_SERVICE);printer.print("BIOSHAPE — acompanhamento",web.createPrintDocumentAdapter("BIOSHAPE"),null);
     });}
@@ -209,5 +214,5 @@ public final class MainActivity extends Activity {
     if("true".equals(visible))web.evaluateJavascript("if(document.getElementById('photoViewer')?.open)document.getElementById('photoViewer').close();else if(!document.getElementById('trainingModal').classList.contains('hidden'))window.BioshapeTraining?.back();else if(!document.getElementById('goalPlanModal').classList.contains('hidden'))deferGoalPlan();else if(document.getElementById('bioEvolution')?.hidden===false && document.getElementById('newWeighingModal').classList.contains('hidden') && document.getElementById('quickPanelModal').classList.contains('hidden'))navigateApp('home');else{closeMetricDetail();closeQuickPanel();closeNewWeighingModal();closeReportModal();closeImportBackup();}",null);
     else new AlertDialog.Builder(this).setTitle("Sair do BIOSHAPE?").setMessage("Suas pesagens continuarão salvas.").setNegativeButton("Continuar",null).setPositiveButton("Sair",(dialog,which)->finish()).show();
   });}
-  @Override protected void onDestroy(){if(fileCallback!=null)fileCallback.onReceiveValue(null);web.removeJavascriptInterface("BioVaultNative");web.destroy();worker.shutdownNow();super.onDestroy();}
+  @Override protected void onDestroy(){if(okok!=null)okok.stop();if(fileCallback!=null)fileCallback.onReceiveValue(null);web.removeJavascriptInterface("BioVaultNative");web.destroy();worker.shutdownNow();super.onDestroy();}
 }
