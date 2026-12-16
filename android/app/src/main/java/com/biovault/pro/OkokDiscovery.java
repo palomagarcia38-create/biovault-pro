@@ -49,7 +49,7 @@ final class OkokDiscovery {
       scanner=adapter.getBluetoothLeScanner();
       if(scanner==null){message("Bluetooth LE indisponível.");return;}
       frames.clear();running=true;
-      dialog=new AlertDialog.Builder(activity).setTitle("Diagnóstico da balança OKOK")
+      dialog=new AlertDialog.Builder(activity).setTitle("Diagnóstico OKOK · CT-8241")
         .setMessage("Feche o OKOK, suba descalça na balança e aguarde até a medição terminar. A busca dura 40 segundos. Nenhuma pesagem será salva nesta etapa.")
         .setNegativeButton("Cancelar",(d,w)->stop()).setOnCancelListener(d->stop()).create();
       dialog.show();
@@ -77,6 +77,16 @@ final class OkokDiscovery {
       if(low==0xc0||low==0xca||low==0xff)candidate=true;
       payload.append(String.format(Locale.ROOT,"%04X:",id));
       for(byte b:value)payload.append(String.format(Locale.ROOT,"%02X",b&255));
+      // Diagnostic hypothesis only; variant and encryption remain unverified on CT-8241.
+      if(low==0xc0&&value.length==13){
+        int weightRaw=((value[0]&255)<<8)|(value[1]&255);
+        int impedanceRaw=((value[2]&255)<<8)|(value[3]&255);
+        boolean finalFlag=(value[5]&1)!=0;
+        double kg=weightRaw/100.0, ohm=impedanceRaw/10.0;
+        if(finalFlag&&kg>=10&&kg<=250&&ohm>=100&&ohm<=1500){
+          payload.append(String.format(Locale.ROOT," [hipótese C0: %.2f kg; %.1f ohm; final]",kg,ohm));
+        }
+      }
       payload.append(' ');
     }
     String services=String.valueOf(record.getServiceUuids());
