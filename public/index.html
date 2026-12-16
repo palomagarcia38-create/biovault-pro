@@ -931,6 +931,8 @@ body{background-color:#100f12}
       </div>
 
       <form id="weighingForm" onsubmit="saveWeighing(event)" novalidate class="space-y-3 text-xs">
+        <button type="button" id="okokDiagnosticButton" hidden onclick="window.BioVaultNative?.diagnoseOkok()" class="w-full rounded-xl border border-sky-600 bg-sky-900/30 p-3 font-bold text-sky-200">Bluetooth · Testar compatibilidade OKOK</button>
+        <script>if(typeof window.BioVaultNative?.diagnoseOkok==='function')document.getElementById('okokDiagnosticButton').hidden=false;</script>
 <details id="weighingProfileDetails" class="weighing-details" open><summary>Meu perfil <small id="weighingProfileSummary">Nome, idade e sexo</small></summary><fieldset class="measurement-section"><legend>Perfil</legend>
 <label class="person-field">Seu nome<input id="mPersonName" type="text" maxlength="80" autocomplete="name" placeholder="Ex.: Paloma" required /></label>
 <div class="person-form-grid"><label class="person-field">Idade (anos)<input id="mAge" type="number" min="18" max="120" step="1" required oninput="autoCalcModalBmi()" /></label>
