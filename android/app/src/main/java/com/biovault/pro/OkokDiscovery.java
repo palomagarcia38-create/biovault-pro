@@ -66,7 +66,7 @@ final class OkokDiscovery {
     ScanRecord record=result.getScanRecord();if(record==null)return;
     String name=record.getDeviceName();if(name==null)name="";
     String lower=name.toLowerCase(Locale.ROOT);
-    boolean candidate=lower.contains("okok")||lower.contains("chipsea")||lower.contains("scale")||lower.startsWith("yoda")||lower.equals("adv");
+    boolean candidate=lower.contains("okok")||lower.contains("chipsea")||lower.contains("scale")||lower.startsWith("yoda")||lower.equals("adv")||lower.contains("ct-8241");
     SparseArray<byte[]> data=record.getManufacturerSpecificData();
     StringBuilder payload=new StringBuilder();
     for(int i=0;i<data.size();i++){
@@ -74,24 +74,18 @@ final class OkokDiscovery {
       // Android splits the first two manufacturer bytes into an ID. The low byte
       // can be a Chipsea frame marker; this is discovery only, not a decoder.
       int low=id&255;
-      if(low==0xc0||low==0xca||low==0xff)candidate=true;
+      if(low==0xc0||low==0xca)candidate=true;
       payload.append(String.format(Locale.ROOT,"%04X:",id));
       for(byte b:value)payload.append(String.format(Locale.ROOT,"%02X",b&255));
-      // Diagnostic hypothesis only; variant and encryption remain unverified on CT-8241.
-      if(low==0xc0&&value.length==13){
-        int weightRaw=((value[0]&255)<<8)|(value[1]&255);
-        int impedanceRaw=((value[2]&255)<<8)|(value[3]&255);
-        boolean finalFlag=(value[5]&1)!=0;
-        double kg=weightRaw/100.0, ohm=impedanceRaw/10.0;
-        if(finalFlag&&kg>=10&&kg<=250&&ohm>=100&&ohm<=1500){
-          payload.append(String.format(Locale.ROOT," [hipótese C0: %.2f kg; %.1f ohm; final]",kg,ohm));
-        }
-      }
       payload.append(' ');
     }
     String services=String.valueOf(record.getServiceUuids());
     if(services.contains("0000fff0")||services.contains("0000ffb0")||services.contains("0000181b")||services.contains("0000181d"))candidate=true;
     if(!candidate)return;
+    for(java.util.Map.Entry<android.os.ParcelUuid,byte[]> entry:record.getServiceData().entrySet()){
+      payload.append(" Serviço ").append(entry.getKey()).append(':');
+      for(byte b:entry.getValue())payload.append(String.format(Locale.ROOT,"%02X",b&255));
+    }
     String line="Nome: "+(name.isEmpty()?"sem nome":name)+" | Serviços: "+services+" | Fabricante: "+payload;
     if(frames.size()<100)frames.put(line,line);
   }
