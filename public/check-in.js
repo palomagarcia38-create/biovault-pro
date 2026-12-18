@@ -95,7 +95,7 @@
   function handleKey(k) {
     if(k==='del')buffer=buffer.slice(0,-1);
     else if(k===','&&!buffer.includes(','))buffer=(buffer||'0')+',';
-    else if(/^\d$/.test(k)&&buffer.length<7&&(!buffer.includes(',')||buffer.split(',')[1].length<1))buffer=(buffer==='0'?'':buffer)+k;
+    else if(/^\d$/.test(k)&&buffer.length<7&&(!buffer.includes(',')||buffer.split(',')[1].length<(field==='mWeight'?2:1)))buffer=(buffer==='0'?'':buffer)+k;
     $('bioNumber').textContent=buffer||'—'; card().querySelector('.bio-message').textContent='';
   }
   function advance(skip=false) {

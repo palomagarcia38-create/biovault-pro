@@ -66,6 +66,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Test OKOK Bluetooth weight protocol
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/okok-tests"
+          javac -d "$RUNNER_TEMP/okok-tests" android/app/src/main/java/com/biovault/pro/OkokWeightProtocol.java tests/java/OkokWeightProtocolTest.java
+          java -cp "$RUNNER_TEMP/okok-tests" com.biovault.pro.OkokWeightProtocolTest
+
       - name: Prepare Android SDK from GitHub runner
         shell: bash
         run: |
@@ -131,6 +138,7 @@ jobs:
           npm run build:web
           npm ci --prefix tests
           npm test
+          node tests/okok-weight.test.cjs
           npx playwright install --with-deps chromium
           npm run test:mobile
 

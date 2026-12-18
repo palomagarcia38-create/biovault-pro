@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#020611" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BIOSHAPE • Sport Luxe v5.3.23</title>
+  <title>BIOSHAPE • Sport Luxe v5.3.24</title>
   <link rel="stylesheet" href="vendor/tailwind.css" />
   <script src="vendor/chart.umd.js"></script>
   <link rel="stylesheet" href="vendor/fontawesome.css">
@@ -642,14 +642,14 @@ body{background-color:#100f12}
           </div>
         </div>
         <button onclick="checkForAppUpdate()" id="updateAppButton" title="Buscar atualização" class="brand-refresh px-2.5 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">
-          ↻ v5.3.23
+          ↻ v5.3.24
         </button><button class="sport-settings" type="button" data-app-nav="settings" aria-label="Configurações"><i class="fa-solid fa-gear"></i></button>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="okokHomeDiagnostic" hidden onclick="window.BioVaultNative?.diagnoseOkok()" class="rounded-xl border border-sky-600 bg-sky-900/30 p-2 text-xs font-bold text-sky-200"><i class="fa-brands fa-bluetooth-b" aria-hidden="true"></i> Testar balança OKOK</button>
+        <button type="button" id="okokHomeDiagnostic" hidden onclick="window.beginOkokWeighing?.()" class="rounded-xl border border-sky-600 bg-sky-900/30 p-2 text-xs font-bold text-sky-200"><i class="fa-brands fa-bluetooth-b" aria-hidden="true"></i> Pesar por Bluetooth</button>
         <button type="button" id="vitalsOpen" hidden onclick="window.BioshapeVitals?.open()" class="rounded-xl border border-rose-500 bg-rose-900/30 p-2 text-xs font-bold text-rose-200"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Pressão e glicemia</button>
       </div>
-      <script>if(typeof window.BioVaultNative?.diagnoseOkok==='function')document.getElementById('okokHomeDiagnostic').hidden=false;</script>
+      <script>if(typeof window.BioVaultNative?.startOkokWeighing==='function')document.getElementById('okokHomeDiagnostic').hidden=false;</script>
     </div>
   </header>
 
@@ -944,7 +944,7 @@ body{background-color:#100f12}
 </fieldset></details><fieldset class="measurement-section"><legend>Pesagem</legend>
 <p class="form-hint">Preencha pelo menos uma medida. Se hoje mediu só a gordura, por exemplo, pode deixar o peso em branco.
 </p><div class="weighing-primary-grid">
-          <label class="block text-[11px] text-slate-400">Peso (kg)<input type="number" step=".1" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
+          <label class="block text-[11px] text-slate-400">Peso (kg)<input type="number" step=".01" min="1" max="500" id="mWeight" oninput="autoCalcModalBmi()" class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
           <label class="block text-[11px] text-slate-400">Data<input type="date" id="mDate" required class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-slate-700 text-white" /></label>
           <label class="block text-[11px] text-sky-400">Altura (cm)<input type="number" step=".1" min="100" max="220" id="mHeight" oninput="autoCalcModalBmi()" class="w-full mt-1 px-2 py-2 rounded-xl bg-[#07101f] border border-sky-500/50 font-bold mono text-white" inputmode="decimal" /></label>
         </div>
@@ -1050,7 +1050,7 @@ body{background-color:#100f12}
       <div class="quick-panel-footer"><button type="button" onclick="closeQuickPanel()" class="hud-quick-button">Fechar</button></div>
     </section>
   </div>
-  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.23</span><span>Histórico local e sincronização Firebase</span></footer>
+  <footer id="appFooter" class="no-print"><span>BIOSHAPE • Bioimpedância multimarca • v5.3.24</span><span>Histórico local e sincronização Firebase</span></footer>
 
   <section id="biDialog" class="no-print" role="dialog" aria-modal="true" aria-labelledby="biDialogTitle" hidden><div class="bi-sheet"><header><div><span class="bi-kicker">BIOSHAPE • Body Intelligence</span><h2 id="biDialogTitle"></h2></div><button type="button" id="biClose" aria-label="Fechar">✕</button></header><div id="biComparePage" hidden><p>Modelos geométricos ilustrativos em escala comum. Circunferências registradas orientam proporções; segmentos sem medidas são estimados. Não são reconstruções anatômicas.</p><div class="bi-models"><div><label>Antes<select id="biBefore"></select></label><svg id="biBodyBefore" role="img" aria-label="Modelo ilustrativo anterior"></svg></div><div><label>Depois<select id="biAfter"></select></label><svg id="biBodyAfter" role="img" aria-label="Modelo ilustrativo posterior"></svg></div></div><label>Girar os dois modelos<input id="biRotate" type="range" min="-90" max="90" value="0" step="5"></label><p id="biCompareMessage"></p><div id="biCompareRows"></div></div><div id="biDiaryPage" hidden><p>Registros opcionais por conta, armazenados neste aparelho. Não são metas prescritas. Faça um backup para conservar uma cópia.</p><label>Data<input id="biDay" type="date"></label><form id="biDiaryForm"><div class="bi-fields"><label>Água (mL)<input name="water" type="number" inputmode="decimal" min="0" max="20000" step="1" placeholder="Opcional"></label><label>Sono (horas)<input name="sleep" type="number" inputmode="decimal" min="0" max="24" step="0.1" placeholder="Opcional"></label><label>Calorias registradas (kcal)<input name="energy" type="number" inputmode="decimal" min="0" max="15000" step="1" placeholder="Opcional"></label><label>Proteína (g)<input name="protein" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Opcional"></label><label>Carboidrato (g)<input name="carbs" type="number" inputmode="decimal" min="0" max="2000" step="0.1" placeholder="Opcional"></label><label>Gorduras (g)<input name="fat" type="number" inputmode="decimal" min="0" max="1000" step="0.1" placeholder="Opcional"></label><label>Atividade (min)<input name="activity" type="number" inputmode="decimal" min="0" max="1440" step="1" placeholder="Opcional"></label><label class="bi-wide">Refeições e alimentos<textarea name="meals" rows="3" maxlength="3000" placeholder="O que você consumiu?"></textarea></label><label class="bi-wide">Ciclo menstrual (opcional)<input name="cycle" maxlength="80" placeholder="Ex.: menstruação, sintomas, não registrar"></label><label class="bi-wide">Observações<textarea name="notes" maxlength="2000" rows="3" placeholder="Como foi o seu dia?"></textarea></label></div><div class="bi-actions"><button type="submit" class="bi-primary" id="biSaveDay">Salvar meu dia</button><button type="button" id="biExportDiary">Exportar diário</button></div><p id="biDiaryStatus" role="status"></p></form><h3>Últimos registros</h3><div id="biJournalHistory"></div></div></div></section>
   <section id="bioEvolution" class="no-print" aria-label="Minha evolução" hidden></section>
@@ -1194,12 +1194,12 @@ function estimateRestingEnergy(weight,height,age,sex) {
 }
 function readingBasal(record) {
   if(validNumber(record?.rm)&&number(record.rm)>0)return number(record.rm);
-  if(!record)return NaN;
+  if(!record||record.entryMethod==='bluetooth-okok')return NaN;
   const p=profile(record);return estimateRestingEnergy(record.weight,p.height,p.age,p.sex);
 }
 function resolveReading(record) {
   if(!record)return null;
-  if(validNumber(record.rm)&&number(record.rm)>0)return record;
+  if((validNumber(record.rm)&&number(record.rm)>0)||record.entryMethod==='bluetooth-okok')return record;
   return {...record,rm:readingBasal(record),rmMethod:'harris-benedict-1984'};
 }
 function migrateLegacyCache() {
@@ -1316,7 +1316,7 @@ function toggleHoloScan() {
 function historyTelemetryTable(list) {
   return `<div class="history-table-wrap"><table class="history-telemetry"><thead><tr><th>Data</th><th>Peso</th><th>IMC</th><th>Gordura</th><th>Visceral</th><th>Músculo</th><th>RCQ</th><th>Idade corporal</th><th>Ações</th></tr></thead><tbody>${[...list].reverse().map(r=>{
     const ratio=r.hip>0?r.waist/r.hip:NaN;
-    return `<tr data-selected="${r.id===selectedReadingId}"><td>${dateLabel(r.date)}<br><small>${escapeHTML(recordPersonName(r))}</small></td><td>${fmt(r.weight)} kg</td><td>${fmt(calcBmiValue(r.weight,profile(r).height))}</td><td>${fmt(r.fat)}%</td><td>${fmt(r.visceral,visceralUnit(r)==='cm2'?1:0)} ${metricUnit(r,'visceral')}</td><td>${fmt(r.muscle)} ${metricUnit(r,'muscle')}</td><td>${fmt(ratio,2)}</td><td>${fmt(r.bodyAge,0)} anos</td><td><button type="button" data-reading-id="${escapeHTML(r.id)}">Selecionar</button> <button type="button" data-edit-id="${escapeHTML(r.id)}">Editar</button> <button type="button" data-delete-id="${escapeHTML(r.id)}" aria-label="Excluir pesagem de ${dateLabel(r.date)}">Excluir</button></td></tr>`;
+    return `<tr data-selected="${r.id===selectedReadingId}"><td>${dateLabel(r.date)}<br><small>${escapeHTML(recordPersonName(r))}</small></td><td>${fmtWeight(r.weight)} kg</td><td>${fmt(calcBmiValue(r.weight,profile(r).height))}</td><td>${fmt(r.fat)}%</td><td>${fmt(r.visceral,visceralUnit(r)==='cm2'?1:0)} ${metricUnit(r,'visceral')}</td><td>${fmt(r.muscle)} ${metricUnit(r,'muscle')}</td><td>${fmt(ratio,2)}</td><td>${fmt(r.bodyAge,0)} anos</td><td><button type="button" data-reading-id="${escapeHTML(r.id)}">Selecionar</button> <button type="button" data-edit-id="${escapeHTML(r.id)}">Editar</button> <button type="button" data-delete-id="${escapeHTML(r.id)}" aria-label="Excluir pesagem de ${dateLabel(r.date)}">Excluir</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
@@ -1657,11 +1657,11 @@ function applyConversationalKnowledge(result,record) {
       intro=`Você registrou ${fmt(value)}%. Para ${p.sex==='F'?'mulheres':'homens'} de ${fmt(p.age,0)} anos, a faixa normal usada vai de ${fmt(limits[0])}% a ${fmt(upper)}%. `;
       if(high(info.status))intro+=`Seu resultado está ${fmt(value-upper)} ponto(s) percentual(is) acima desse limite. `;
       if(info.status==='BAIXO')intro+=`São ${fmt(limits[0]-value)} ponto(s) percentual(is) abaixo do início da faixa. `;
-    }else if(key==='bmi')intro=`Com ${fmt(record.weight)} kg e ${fmt(p.height)} cm, seu IMC é ${fmt(calcBmiValue(record.weight,p.height))} kg/m² (${info.status.toLowerCase()}). `;
+    }else if(key==='bmi')intro=`Com ${fmtWeight(record.weight)} kg e ${fmt(p.height)} cm, seu IMC é ${fmt(calcBmiValue(record.weight,p.height))} kg/m² (${info.status.toLowerCase()}). `;
     else if(key==='visceral')intro=`Você registrou nível ${fmt(record.visceral,0)}; a faixa de acompanhamento adotada no app vai de 1 a 9 na escala 1–30. `;
     else if(key==='bodyAge')intro=`O registro informa ${fmt(record.bodyAge,0)} anos e sua idade registrada é ${fmt(p.age,0)}. `+(validNumber(record.bodyAge)&&(record.bodyAge<18||record.bodyAge>80)?'Esse valor de idade corporal está fora da faixa exibida pelo HBF-514C (18–80 anos); confira a transcrição. O valor salvo foi mantido. ':'');
     else if(key==='whr'&&number(record.hip)>0)intro=`Sua cintura é ${fmt(record.waist)} cm e seu quadril ${fmt(record.hip)} cm: a relação é ${fmt(record.waist/record.hip,2)}. `;
-    else if(key==='weight')intro=`Sua pesagem foi de ${fmt(record.weight)} kg. `;
+    else if(key==='weight')intro=`Sua pesagem foi de ${fmtWeight(record.weight)} kg. `;
     else if(key==='rm')intro=`O registro traz ${fmt(record.rm,0)} kcal por dia em repouso${record.rmMethod==='harris-benedict-1984'?', calculadas por equação':', como estimativa informada'}. `;
     info.conversationHeadline=selected.headline;
     info.why=intro+selected.meaning;
@@ -1716,7 +1716,7 @@ function metricDialogKeyboard(event) {
 
 let metricCharts=[];
 const metricChartDefinitions=[
-  {key:'weight',label:'Peso corporal',unit:'kg',color:'#00f0ff',value:r=>number(r.weight)},
+  {key:'weight',label:'Peso corporal',unit:'kg',digits:2,color:'#00f0ff',value:r=>number(r.weight)},
   {key:'fat',label:'Gordura corporal',unit:'%',deltaUnit:'p.p.',color:'#fbbf24',value:r=>number(r.fat)},
   {key:'muscle',label:'Músculo esquelético',unit:'%',deltaUnit:'p.p.',color:'#34d399',value:r=>number(r.muscle)},
   {key:'visceral',label:'Gordura visceral',unit:'nível',digits:0,color:'#fb7185',value:r=>number(r.visceral)},
@@ -1950,7 +1950,7 @@ function clinicalRanges(key,record,info) {
   }else if(key==='bodyAge') {
     ranges=[row('Idade informada',`${fmt(p.age,0)} anos`),row('Idade do visor',`${fmt(record.bodyAge,0)} anos`)];note='Comparação numérica da idade informada no exame com a idade cadastrada. Não há faixa clínica universal nem garantia de reversão em anos.';
   }else if(key==='weight') {
-    const fat=estimatedFatMass(record);ranges=[row('Peso registrado',`${fmt(record.weight)} kg`),row('Gordura estimada',`${fmt(fat)} kg`),row('Livre de gordura',`${fmt(number(record.weight)-fat)} kg`)];note='Massa livre de gordura inclui músculos, água, ossos e órgãos. Os compartimentos são estimados.';
+    const fat=estimatedFatMass(record);ranges=[row('Peso registrado',`${fmtWeight(record.weight)} kg`),row('Gordura estimada',`${fmt(fat)} kg`),row('Livre de gordura',`${fmt(number(record.weight)-fat)} kg`)];note='Massa livre de gordura inclui músculos, água, ossos e órgãos. Os compartimentos são estimados.';
   }else {
     ranges=[row('Repouso estimado',`${fmt(record.rm,0)} kcal/dia`)];note=record.rmMethod==='harris-benedict-1984'?'Calculado por Harris–Benedict revisada (1984), sem leitura do visor. Não representa todo o gasto diário nem uma meta calórica.':'Sem faixa universal de normalidade. Não representa todo o gasto diário nem uma meta calórica.';
   }
@@ -1974,7 +1974,7 @@ let PREFS_KEY = 'biovault_prefs';
 let GOALS_KEY = 'biovault_goals';
 let authSDK=null,authSession=null,currentUser=null,authReady=false,sdkPromise=null,accountEpoch=0,profileUnsubscribe=null;
 let authMode='login',authBusy=false,guestMode=false;
-const APP_VERSION='5.3.23';
+const APP_VERSION='5.3.24';
 const UPDATE_MANIFEST='https://palomagarcia38-create.github.io/biovault-pro/public/updates/latest.json';
 let readings = [], selectedReadingId = null, compareMode = false;
 let selectedMetricKey = 'bmi', selectedProto = 'Em jejum', activeTab = 'alerts';
@@ -1986,6 +1986,7 @@ const inFlight = new Set();
 const number = v => v === '' || v == null ? NaN : Number(v);
 const validNumber = v => Number.isFinite(number(v));
 const fmt = (v, digits = 1) => validNumber(v) ? number(v).toFixed(digits) : '—';
+const fmtWeight=v=>validNumber(v)?fmt(v,Math.abs(number(v)*10-Math.round(number(v)*10))>1e-7?2:1):'—';
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateLabel = value => validDate(value) ? value.split('-').reverse().join('/') : 'Data não informada';
 function validDate(value) {
@@ -2135,7 +2136,7 @@ function analyze(cur) {
   const make = (title,status,info,whatIs,why,action) => ({title,status,...info,whatIs,why,action});
   const result = {
     bmi:make(`IMC automático — ${fmt(bmi)} kg/m²`,bi.label,{altered:bi.isAltered,neutral:bi.neutral},
-      `Relaciona peso e altura: ${fmt(cur.weight)} kg ÷ (${fmt(p.height)} cm / 100)². Referência para adultos: 18,5 a menos de 25 kg/m².${cur.height ? '' : ' Este registro antigo usa a altura informada no topo.'}`,
+      `Relaciona peso e altura: ${fmtWeight(cur.weight)} kg ÷ (${fmt(p.height)} cm / 100)². Referência para adultos: 18,5 a menos de 25 kg/m².${cur.height ? '' : ' Este registro antigo usa a altura informada no topo.'}`,
       bi.neutral ? 'Confira a altura e a idade para interpretar o índice.' : bi.isAltered ? `O cálculo está na faixa ${bi.label.toLowerCase()}. O IMC não separa gordura, músculo e líquidos; músculo alto não permite atribuir sozinho a causa do IMC elevado.` : 'O cálculo está na faixa de referência para adultos. Isso não avalia todos os aspectos da saúde.',
       'Compare com cintura, composição corporal e histórico. Avalie mudanças alimentares com orientação individual.'),
     fat:make(`Gordura corporal — ${fmt(cur.fat)}% (${fmt(fatKg)} kg estimados)`,fi.status,fi,
@@ -2158,7 +2159,7 @@ function analyze(cur) {
       `Relação entre cintura e quadril, em centímetros. Corte de referência utilizado: ${p.sex === 'F' ? '0,85 para mulheres' : '0,90 para homens'}.`,
       !Number.isFinite(ratio) ? 'Informe medidas positivas para cintura e quadril.' : ratioAltered ? 'A relação atingiu ou ultrapassou o ponto de corte para adiposidade central. O cálculo usa a razão completa, antes do arredondamento.' : 'A razão está abaixo do ponto de corte. Isso não exclui cintura elevada nem outros fatores de risco.',
       'Meça cintura e quadril com a mesma técnica e acompanhe também a cintura isoladamente. Os cortes dependem da população e do protocolo.'),
-    weight:make(`Peso corporal — ${fmt(cur.weight)} kg`,validNumber(cur.weight)?'REGISTRADO':'SEM DADOS',neutral,
+    weight:make(`Peso corporal — ${fmtWeight(cur.weight)} kg`,validNumber(cur.weight)?'REGISTRADO':'SEM DADOS',neutral,
       `Massa total do corpo. Com o percentual informado, a estimativa é de ${fmt(fatKg)} kg de gordura e ${fmt(cur.weight-fatKg)} kg de massa livre de gordura (água, órgãos, ossos e músculos).`,
       'Horário, roupas, alimentação, líquidos e conteúdo intestinal podem alterar o peso e a estimativa por bioimpedância.',
       'Compare medições em condições semelhantes, conforme o manual. Evite comparar uma leitura após treino com uma leitura em repouso.'),
@@ -2170,7 +2171,7 @@ function analyze(cur) {
   if(muscleUnit(cur)==='kg')result.muscle.title=muscleLabel(cur)+' — '+fmt(cur.muscle)+' kg';
   for(const key of ['fat','muscle','visceral','bodyAge'])if(!usesAppReference(cur,key)){const info=result[key];Object.assign(info,{title:(key==='muscle'?muscleLabel(cur):key==='fat'?'Gordura corporal':key==='visceral'?'Gordura visceral':'Idade corporal')+' — '+fmt(cur[key],key==='bodyAge'?0:1)+' '+metricUnit(cur,key),status:validNumber(cur[key])?'SEM REFERÊNCIA':'SEM DADOS',altered:false,neutral:true,whatIs:'Resultado informado em '+metricUnit(cur,key)+'. A definição, o método e as faixas dependem do equipamento ou laudo. Não há conversão automática entre índices, área e percentuais.',why:'A referência adotada usa percentual de músculo esquelético e nível visceral 1–30; ela não se aplica a outras unidades ou à massa muscular total.',action:'Confira o indicador, a unidade e as referências do laudo. Compare em condições semelhantes e leve seu histórico à avaliação profissional.',conversationHeadline:'Seu registro, com a referência do equipamento'});}
   const output=applyConversationalKnowledge(result,cur);
-  if(Number.isFinite(fatKg))output.fat.whatIs+=' Massa de gordura estimada: '+fmt(cur.weight)+' kg × '+fmt(cur.fat)+'% ÷ 100 = '+fmt(fatKg)+' kg. É uma conversão do percentual informado, não uma medição direta.';
+  if(Number.isFinite(fatKg))output.fat.whatIs+=' Massa de gordura estimada: '+fmtWeight(cur.weight)+' kg × '+fmt(cur.fat)+'% ÷ 100 = '+fmt(fatKg)+' kg. É uma conversão do percentual informado, não uma medição direta.';
   output.bodyAge.whatIs='Idade corporal informada no exame. A comparação com a idade cadastrada é numérica; o algoritmo do equipamento não mede envelhecimento biológico.';
   output.bodyAge.why=ageValid?'Diferença de '+(ageDiff>0?'+':'')+ageDiff+' ano(s) em relação à idade cadastrada. Não representa diagnóstico, longevidade ou previsão de resultado.':'Valor fora da faixa de comparação adotada (18–80 anos), ou idade não informada. O dado original permanece preservado.';
   output.bodyAge.conversationHeadline='Idade corporal informada no exame';
@@ -2179,7 +2180,7 @@ function analyze(cur) {
 function populateCompareDropdown(list = visibleReadings()) {
   const previous = $('compareSelect').value;
   $('compareSelect').replaceChildren();
-  for (const r of list) { const option = document.createElement('option'); option.value = r.id; option.textContent = `${dateLabel(r.date)} (${fmt(r.weight)} kg)`; $('compareSelect').append(option); }
+  for (const r of list) { const option = document.createElement('option'); option.value = r.id; option.textContent = `${dateLabel(r.date)} (${fmtWeight(r.weight)} kg)`; $('compareSelect').append(option); }
   if (list.some(r => r.id === previous)) $('compareSelect').value = previous;
   $('compareSelect').disabled = !list.length;
 }
@@ -2231,7 +2232,7 @@ function recomputeAll() {
     const bmi = calcBmiValue(cur.weight,profile(cur).height), prevBmi = calcBmiValue(previous.weight,profile(previous).height);
     const delta = (x,y,unit='',deltaUnit=unit) => !compareMode ? 'Toque para detalhes' : `Antes: ${fmt(y)}${unit} (${number(x)-number(y) > 0 ? '+' : ''}${fmt(number(x)-number(y))}${deltaUnit})`;
     const definitions = {
-      weight:['PESO CORPORAL',`${fmt(cur.weight)} kg`,delta(cur.weight,previous.weight,' kg')],
+      weight:['PESO CORPORAL',`${fmtWeight(cur.weight)} kg`,delta(cur.weight,previous.weight,' kg')],
       fat:['GORDURA CORPORAL',`${fmt(cur.fat)}%`,delta(cur.fat,previous.fat,'%', ' p.p.')],
       visceral:['GORDURA VISCERAL',`${fmt(cur.visceral,visceralUnit(cur)==='cm2'?1:0)} ${metricUnit(cur,'visceral')}`,comparableMetric(cur,previous,'visceral')?delta(cur.visceral,previous.visceral,' '+metricUnit(cur,'visceral')):'Índice / equipamento não comparável'],
       rm:['METABOLISMO EM REPOUSO',`${fmt(cur.rm,0)} kcal`,delta(cur.rm,readingBasal(previous),' kcal')],
@@ -2244,7 +2245,7 @@ function recomputeAll() {
     const danger=info.altered && (info.status==='MUITO ALTO'||['OBESIDADE II','OBESIDADE III'].includes(info.status));
     const glyph={weight:'weight-scale',fat:'fire-flame-curved',visceral:'atom',rm:'bolt',bmi:'calculator',muscle:'dumbbell',bodyAge:'hourglass-half',whr:'ruler-combined'}[key];
     const short={weight:'PESO',fat:'GORDURA',visceral:'VISCERAL',rm:'BASAL',bmi:'IMC AUTO',muscle:'MÚSCULO',bodyAge:'IDADE CORPORAL',whr:'CINT./QUADRIL'}[key];
-    const primary={weight:fmt(cur.weight),fat:fmt(cur.fat),visceral:fmt(cur.visceral,0),rm:fmt(cur.rm,0),bmi:fmt(bmi),muscle:fmt(cur.muscle),bodyAge:fmt(cur.bodyAge,0),whr:number(cur.hip)>0?fmt(rcq,2):'—'}[key];
+    const primary={weight:fmtWeight(cur.weight),fat:fmt(cur.fat),visceral:fmt(cur.visceral,0),rm:fmt(cur.rm,0),bmi:fmt(bmi),muscle:fmt(cur.muscle),bodyAge:fmt(cur.bodyAge,0),whr:number(cur.hip)>0?fmt(rcq,2):'—'}[key];
     const unit={weight:'kg',fat:'%',visceral:metricUnit(cur,'visceral'),rm:'kcal',bmi:'',muscle:metricUnit(cur,'muscle'),bodyAge:'anos',whr:''}[key];
     return `<button type="button" data-metric="${key}" data-compare="${compareMode}" data-favorable="${!!info.favorable}" aria-label="${title}: ${value}. ${info.status}. Abrir detalhes" aria-pressed="${key===selectedMetricKey}" class="metric-card bio-node hud-panel ${danger?'alert-danger-border':''} ${info.altered?'alert-card altered-node':''} ${key===selectedMetricKey?'active-card active-node':''} rounded-xl p-2.5 sm:p-3 cursor-pointer"><span class="metric-title"><span class="metric-full-label">${title}</span><span class="metric-short-label" aria-hidden="true">${short}</span><i class="fa-solid fa-${glyph} metric-glyph" aria-hidden="true"></i></span><span class="metric-value">${primary}<span class="metric-unit">${unit}</span></span>${stamp}${key==='fat'?`<span class="metric-estimate">${fatMassLabel(cur)}<small>Estimativa pelo percentual informado</small></span>`:''}${metricReferenceBar(key,cur,info)}<span class="metric-status ${info.altered?'text-amber-400':info.neutral?'text-sky-300':'text-emerald-400'}">${info.status}</span><span class="metric-sub">${sub}</span></button>`;
   };
@@ -2283,7 +2284,7 @@ function renderClinicalAlerts(keys) {
 }
 function renderHistoryList(list) {
   $('histCountBadge').textContent = list.length;
-  const cards = [...list].reverse().map(r => `<div class="bg-[#07101f] border ${r.id===selectedReadingId?'border-sky-500':'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2"><button type="button" data-reading-id="${escapeHTML(r.id)}" class="text-left flex-1 min-w-0"><span class="block font-bold text-white mono">${dateLabel(r.date)} • ${fmt(r.weight)} kg (IMC ${fmt(calcBmiValue(r.weight,profile(r).height))})</span><span class="block text-[11px] text-slate-400">Gordura: ${fmt(r.fat)}% • Músculo: ${fmt(r.muscle)} ${metricUnit(r,'muscle')} • Visceral: ${fmt(r.visceral,visceralUnit(r)==='cm2'?1:0)} ${metricUnit(r,'visceral')} • ${escapeHTML(equipmentInfo(r).label)} • ${escapeHTML(recordPersonName(r))}${r._sync==='pending'?' • Pendente de sincronização':''}</span></button><button type="button" data-edit-id="${escapeHTML(r.id)}">Editar</button> <button type="button" data-delete-id="${escapeHTML(r.id)}" aria-label="Excluir pesagem de ${dateLabel(r.date)}" class="px-2.5 py-2 rounded-lg bg-rose-500/15 text-rose-400 font-bold text-[11px]">Excluir</button></div>`).join('') || '<p class="text-slate-400">Nenhuma pesagem neste filtro.</p>';
+  const cards = [...list].reverse().map(r => `<div class="bg-[#07101f] border ${r.id===selectedReadingId?'border-sky-500':'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2"><button type="button" data-reading-id="${escapeHTML(r.id)}" class="text-left flex-1 min-w-0"><span class="block font-bold text-white mono">${dateLabel(r.date)} • ${fmtWeight(r.weight)} kg (IMC ${fmt(calcBmiValue(r.weight,profile(r).height))})</span><span class="block text-[11px] text-slate-400">Gordura: ${fmt(r.fat)}% • Músculo: ${fmt(r.muscle)} ${metricUnit(r,'muscle')} • Visceral: ${fmt(r.visceral,visceralUnit(r)==='cm2'?1:0)} ${metricUnit(r,'visceral')} • ${escapeHTML(equipmentInfo(r).label)} • ${escapeHTML(recordPersonName(r))}${r._sync==='pending'?' • Pendente de sincronização':''}</span></button><button type="button" data-edit-id="${escapeHTML(r.id)}">Editar</button> <button type="button" data-delete-id="${escapeHTML(r.id)}" aria-label="Excluir pesagem de ${dateLabel(r.date)}" class="px-2.5 py-2 rounded-lg bg-rose-500/15 text-rose-400 font-bold text-[11px]">Excluir</button></div>`).join('') || '<p class="text-slate-400">Nenhuma pesagem neste filtro.</p>';
   $('subView-history').innerHTML='<div class="history-cards">'+cards+'</div>'+historyTelemetryTable(list);
 }
 
@@ -2518,9 +2519,51 @@ function openNewWeighingModal() {
   $('saveStatus').textContent='';updateMeasurementSourceForm();autoCalcModalBmi();$('newWeighingModal').classList.remove('hidden');
   syncWeighingViewport();$('weighingModalTitle').focus({preventScroll:true});
 }
+
+let okokPending=null;
+window.beginOkokWeighing=function(){
+  if(!currentUser||!authReady){notify('Entre na sua conta para salvar a pesagem Bluetooth com segurança.');return;}
+  if(storageBlocked){notify('O histórico local está protegido. Resolva o erro de armazenamento antes de pesar.');return;}
+  if(saving||okokPending||!$('newWeighingModal').classList.contains('hidden'))return;
+  const prefs=readJSON(PREFS_KEY,{})||{},age=number(prefs.age??currentReading?.age),sex=prefs.sex||currentReading?.sex;
+  if(!accountOwnerName()||!Number.isInteger(age)||age<18||age>120||!['F','M'].includes(sex)){
+    notify('Complete seu perfil (nome, idade e sexo) antes da primeira pesagem Bluetooth.');return;
+  }
+  if(typeof window.BioVaultNative?.startOkokWeighing!=='function'){
+    notify('Atualize o aplicativo Android para pesar por Bluetooth.');return;
+  }
+  const token=crypto.randomUUID();
+  okokPending={uid:currentUser.uid,epoch:accountEpoch,token};
+  $('okokHomeDiagnostic').disabled=true;
+  notify('Aguardando a balança Bluetooth…');
+  try{window.BioVaultNative.startOkokWeighing(currentUser.uid,token);}
+  catch(error){okokPending=null;$('okokHomeDiagnostic').disabled=false;notify('Não foi possível iniciar a pesagem Bluetooth.');}
+};
+window.onOkokWeightResult=async function(token,hundredths,status){
+  const request=okokPending;
+  if(!request||request.token!==token)return;
+  okokPending=null;$('okokHomeDiagnostic').disabled=false;
+  if(!currentUser||currentUser.uid!==request.uid||accountEpoch!==request.epoch)return;
+  if(!Number.isInteger(hundredths)||hundredths<100||hundredths>50000){notify(String(status||'Nenhuma pesagem recebida.'));return;}
+  if(saving||storageBlocked||!$('newWeighingModal').classList.contains('hidden')){
+    notify('A pesagem Bluetooth não foi gravada. Finalize o registro em andamento e tente novamente.');return;
+  }
+  const kg=hundredths/100,now=Date.now();
+  if(readings.some(r=>!r._deleted&&r.personId===request.uid&&r.entryMethod==='bluetooth-okok'&&r.date===localDate()&&Math.round(number(r.weight)*100)===hundredths&&now-Date.parse(r.createdAt)>=0&&now-Date.parse(r.createdAt)<120000)){
+    notify('Peso de '+fmtWeight(kg)+' kg já registrado recentemente. Nenhuma duplicidade foi criada.');return;
+  }
+  openNewWeighingModal();
+  $('mWeight').value=kg.toFixed(2);
+  $('mEquipment').value='OKOK · Yoda1 (Bluetooth)';
+  autoCalcModalBmi();
+  const saved=await saveWeighing({preventDefault(){}},'bluetooth-okok');
+  if(saved)notify('Peso de '+fmtWeight(kg)+' kg salvo automaticamente na sua conta. Outros indicadores não foram recebidos.');
+  else notify('Não foi possível salvar automaticamente. Confira o peso recebido no formulário.');
+};
+
 function closeNewWeighingModal() { if (!saving) { window.BioCheckIn?.resetFlow();$('newWeighingModal').classList.add('hidden');editingReadingId=null;restoreWeighingViewport();} }
 function pickProto(p) { if (!['Em jejum','Hidratado','Pós-treino','Final do dia'].includes(p)) return; selectedProto=p; document.querySelectorAll('.proto-opt').forEach(b=>{const active=b.textContent.includes(p);b.className=`proto-opt px-2.5 py-1.5 rounded-lg border font-bold ${active?'border-sky-500 bg-sky-500/15 text-sky-300':'border-slate-700 text-slate-400'}`;b.setAttribute('aria-pressed',String(active));}); }
-async function saveWeighing(event) {
+async function saveWeighing(event,entryMethod='manual') {
   event.preventDefault();if(saving)return;
   if(!$('weighingForm').checkValidity()){
     const invalid=$('weighingForm').querySelector('input:invalid,select:invalid,textarea:invalid');
@@ -2532,10 +2575,11 @@ async function saveWeighing(event) {
   const old=editingReadingId?readings.find(r=>r.id===editingReadingId&&!r._deleted):null;
   if(editingReadingId&&(!old||inFlight.has(old.id))){$('saveStatus').textContent='Aguarde a sincronização ou reabra a medição antes de editar.';return;}
   const fields={weight:'mWeight',height:'mHeight',fat:'mFat',muscle:'mMuscle',visceral:'mVisc',bodyAge:'mBodyAge',rm:'mRm',waist:'mWaist',hip:'mHip',armLeft:'mArmLeft',armRight:'mArmRight',thighLeft:'mThighLeft',thighRight:'mThighRight'};
-  const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:currentUser?.uid||old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:'manual',createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
+  const item={...old,id:old?.id||'bv_'+crypto.randomUUID(),date:$('mDate').value,personName,personId:currentUser?.uid||old?.personId||profilePersonId||'person_'+crypto.randomUUID(),sex:$('mSex').value,age:number($('mAge').value),measurementSchema:2,equipment:$('mEquipment').value.trim().slice(0,120)||null,muscleUnit:$('mMuscleUnit').value,muscleKind:$('mMuscleKind').value,visceralUnit:$('mVisceralUnit').value,notes:$('mNotes').value.trim(),entryMethod:old?.entryMethod||(entryMethod==='bluetooth-okok'?'bluetooth-okok':'manual'),createdAt:old?.createdAt||new Date().toISOString(),_sync:'pending',_revision:crypto.randomUUID()};
   for(const [key,id]of Object.entries(fields))item[key]=$(id).value===''?null:number($(id).value);
   if(!hasMeasurement(item)){$('saveStatus').textContent='Informe pelo menos uma medida para salvar.';return;}
-  if(item.rm==null){
+  if(item.rm==null&&item.entryMethod==='bluetooth-okok')item.rmMethod=null;
+  else if(item.rm==null){
     const estimate=estimateRestingEnergy(item.weight,item.height,item.age,item.sex);
     item.rm=Number.isFinite(estimate)?estimate:null;
     item.rmMethod=item.rm==null?null:'harris-benedict-1984';
@@ -2557,7 +2601,7 @@ async function saveWeighing(event) {
     inspectingHistory=false;selectedReadingId=item.id;editingReadingId=null;recomputeAll();$('newWeighingModal').classList.add('hidden');restoreWeighingViewport();
     anchorGoalBaseline(item);
     if(!old&&!goalConfigured()&&!readJSON(GOALS_KEY,{}).dismissed)openGoalPlan();
-    notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':(currentUser?'Pesagem salva na sua conta.':'Medição salva para '+personName+'.')+' Acompanhe a sincronização no topo.');void flushPending();
+    notify(old?'Medição atualizada. A versão anterior foi preservada no backup.':(currentUser?'Pesagem salva na sua conta.':'Medição salva para '+personName+'.')+ ' Acompanhe a sincronização no topo.');void flushPending();return true;
   }finally{saving=false;$('btnSaveWeighing').disabled=false;$('btnSaveWeighing').textContent='Salvar medição';}
 }
 function openReportModal() {
@@ -2577,14 +2621,14 @@ function openReportModal() {
   }).join('');
   $('repEquipment').textContent='Equipamento inicial: '+equipmentInfo(first).label+' · Selecionado: '+equipmentInfo(cur).label+'. '+sourceNotice([first,cur]);
   $('repNotes').textContent=cur.notes?'Observações transcritas, sem interpretação automática: '+cur.notes:'';
-  $('repSynthesis').textContent=`Comparação entre ${dateLabel(first.date)} e a pesagem selecionada de ${dateLabel(cur.date)} • ${recordPersonName(cur)}. Peso ${fmt(cur.weight)} kg; IMC ${fmt(calcBmiValue(cur.weight,p.height))} kg/m²; gordura ${fmt(cur.fat)}% (${fatMassLabel(cur)}, estimados pelo percentual); ${muscleLabel(cur).toLowerCase()} ${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}; visceral ${fmt(cur.visceral)} ${metricUnit(cur,'visceral')}.${cur._sync==='pending'?' Registro pendente de sincronização.':''}${cur.height?'':' A altura desta pesagem não estava registrada; o IMC usa a altura informada no topo.'}${cur.rmMethod==='harris-benedict-1984'?' Metabolismo em repouso calculado por Harris–Benedict revisada (1984); não é leitura do equipamento.':''}`;
+  $('repSynthesis').textContent=`Comparação entre ${dateLabel(first.date)} e a pesagem selecionada de ${dateLabel(cur.date)} • ${recordPersonName(cur)}. Peso ${fmtWeight(cur.weight)} kg; IMC ${fmt(calcBmiValue(cur.weight,p.height))} kg/m²; gordura ${fmt(cur.fat)}% (${fatMassLabel(cur)}, estimados pelo percentual); ${muscleLabel(cur).toLowerCase()} ${fmt(cur.muscle)} ${metricUnit(cur,'muscle')}; visceral ${fmt(cur.visceral)} ${metricUnit(cur,'visceral')}.${cur._sync==='pending'?' Registro pendente de sincronização.':''}${cur.height?'':' A altura desta pesagem não estava registrada; o IMC usa a altura informada no topo.'}${cur.rmMethod==='harris-benedict-1984'?' Metabolismo em repouso calculado por Harris–Benedict revisada (1984); não é leitura do equipamento.':''}`;
   $('reportModal').classList.remove('hidden');
 }
 
 function closeReportModal() { $('reportModal').classList.add('hidden'); }
 function shareWhatsApp() {
   if(!currentReading)return;const r=currentReading,p=profile(r);
-  const message=`${recordPersonName(r)} • BIOSHAPE • ${equipmentInfo(r).label} (${dateLabel(r.date)})\n• Peso: ${fmt(r.weight)} kg | Altura: ${fmt(p.height)} cm | IMC: ${fmt(calcBmiValue(r.weight,p.height))}\n• Gordura: ${fmt(r.fat)}% (${fatMassLabel(r)}, estimativa) | ${muscleLabel(r)}: ${fmt(r.muscle)} ${metricUnit(r,'muscle')}\n• Visceral: ${fmt(r.visceral)} ${metricUnit(r,'visceral')} | Idade corporal: ${fmt(r.bodyAge,0)} anos\nEstimativas do equipamento; sem diagnóstico.`;
+  const message=`${recordPersonName(r)} • BIOSHAPE • ${equipmentInfo(r).label} (${dateLabel(r.date)})\n• Peso: ${fmtWeight(r.weight)} kg | Altura: ${fmt(p.height)} cm | IMC: ${fmt(calcBmiValue(r.weight,p.height))}\n• Gordura: ${fmt(r.fat)}% (${fatMassLabel(r)}, estimativa) | ${muscleLabel(r)}: ${fmt(r.muscle)} ${metricUnit(r,'muscle')}\n• Visceral: ${fmt(r.visceral)} ${metricUnit(r,'visceral')} | Idade corporal: ${fmt(r.bodyAge,0)} anos\nEstimativas do equipamento; sem diagnóstico.`;
   window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
 }
 
@@ -2683,7 +2727,7 @@ function renderPersonContext(){
   $('personContextMeta').textContent=currentUser?(name?'Histórico da sua conta':currentUser.email||'Histórico da sua conta'):'Seu acompanhamento neste aparelho';
   const height=validNumber(prefs.height)?prefs.height:latest?.height;
   $('homeHeight').textContent=validNumber(height)?fmt(height)+' cm':'Não informada';
-  $('homeWeight').textContent=weight?fmt(weight.weight)+' kg':latest?'—':'Sem pesagem';
+  $('homeWeight').textContent=weight?fmtWeight(weight.weight)+' kg':latest?'—':'Sem pesagem';
   $('homeWeightDate').textContent=latest?'Pesagem de '+dateLabel(latest.date):'Adicione sua primeira pesagem';
   const plan=readJSON(GOALS_KEY,{})||{};
   updateProgressPanel(all);
